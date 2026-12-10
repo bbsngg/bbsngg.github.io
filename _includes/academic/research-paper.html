@@ -1,0 +1,9 @@
+{% assign work_file = include.entry[0] | prepend: '_publications/' | append: '.md' %}
+{% assign work = site.publications | where: 'path', work_file | first %}
+{% if work %}
+<a class="research-paper {{ include.position }}" href="{{ work.paper_url | escape }}" title="{{ work.title | escape }}">
+  <span class="research-title">{{ include.entry[1] | escape }}</span>
+  <span class="research-role role-{{ work.author_role | default: 'coauthor' }}">{% case work.author_role %}{% when 'first' %}First author{% when 'co-first' %}Co-first author{% else %}Co-author{% endcase %}</span>
+  {% if include.entry[2] %}<span class="research-desc">{{ include.entry[2] | escape }}</span>{% endif %}
+</a>
+{% endif %}

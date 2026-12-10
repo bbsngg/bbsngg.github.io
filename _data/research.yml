@@ -1,48 +1,56 @@
-# File stem, display name, and optional second research theme.
-- id: learning
-  name: Language & learning
-  papers:
-    - [s11390-022-2029-5, STAM]
-    - [978-3-031-44693-1_3, Intent prompting]
-    - ['2309.12053', AceGPT]
-    - ['2503.06072', LLM post-training]
-    - ['2607.15933', Vector quantization]
-- id: agents
-  name: Agent learning & reasoning
-  papers:
-    - [tracegym, TraceGym, learning]
-    - ['2606.06741', OpenSkill, learning]
-    - ['2610.20951', LEV]
-    - ['2604.08523', ClawBench, evaluation]
-    - ['2505.23450', Agentic Robot, multimodal]
-- id: multimodal
-  name: Multimodal understanding
-  papers:
-    - ['2409.02889', LongLLaVA]
-    - ['2409.10994', TRIM]
-    - ['2404.18532', MileBench, evaluation]
-    - ['2412.14203', BlenderLLM]
-    - ['2503.14504', Preference alignment, learning]
-- id: discovery
-  name: AI for scientific discovery
-  papers:
-    - [dr-claw, Dr. Claw, agents]
-    - ['2605.23204', AutoResearch AI]
-    - ['2610.21046', PremiseCheck, evaluation]
-    - ['2603.28589', Medical AI Scientist, medicine]
-- id: evaluation
-  name: Evaluation & feedback
-  papers:
-    - ['2311.13951', MLLM-Bench, multimodal]
-    - ['2411.03823', MM-Detect, multimodal]
-    - ['2603.24961', ScratchMath, multimodal]
-    - ['2502.13789', MathCCS, agents]
-    - ['2510.06231', CML-Bench]
-- id: medicine
-  name: Medical AI
-  papers:
-    - ['2311.09774', HuatuoGPT-II, learning]
-    - ['2308.08833', CMB]
-    - ['2602.10367', LiveMedBench, evaluation]
-    - ['2412.20070', Med-MAT, multimodal]
-    - ['2507.03698', SAMed-2, multimodal]
+# Each connection names a shared research problem, not a software dependency.
+stages:
+  - question: Learn from experience
+    top: ['2606.06741', OpenSkill, "Build reusable skills and practice tasks from web resources."]
+    bottom: [tracegym, TraceGym, "Recreate agents’ failures as tasks they can retry."]
+    shared: Practice tasks
+    bridge: Reusable skills
+    connection: "OpenSkill learns skills from the web. Dr. Claw lets agents reuse skills across research tasks."
+    comparison: "OpenSkill creates practice tasks from documentation. TraceGym starts from a failed attempt and reconstructs the environment."
+  - question: Run experiments
+    top: [dr-claw, Dr. Claw, "Keep plans, code and research decisions together as agents work."]
+    bottom: ['2603.28589', Medical AI Scientist, "Turn clinical questions into experiments and manuscripts."]
+    shared: Research workflows
+    bridge: Manuscripts
+    connection: "Dr. Claw supports writing a paper. PremiseCheck asks whether reviewers’ claims agree with what the paper says."
+    comparison: "Medical AI Scientist pairs clinical and engineering reasoning. Dr. Claw tackles the broader problem of keeping research workflows traceable."
+  - question: Verify claims
+    top: ['2610.21046', PremiseCheck, "Check each premise of a peer review against the paper."]
+    bottom: ['2610.20951', LEV, "Vary reasoning depth to spend less compute on easy decisions."]
+    shared: Decision models
+    comparison: "PremiseCheck uses a decision model to verify each premise. LEV studies how much computation a decision needs."
+other:
+  - title: Related work in 2026
+    papers:
+      - ['2603.24961', ScratchMath]
+      - ['2604.08523', ClawBench]
+      - ['2605.23204', AutoResearch AI]
+      - ['2602.10367', LiveMedBench]
+      - ['2607.15933', Vector quantization]
+  - title: Long contexts & reliable evaluation
+    context: "LongLLaVA was evaluated on MileBench. TRIM tackles the cost of processing images by reducing visual tokens."
+    papers:
+      - ['2404.18532', MileBench]
+      - ['2409.02889', LongLLaVA]
+      - ['2409.10994', TRIM]
+      - ['2411.03823', MM-Detect]
+      - ['2311.13951', MLLM-Bench]
+      - ['2503.14504', Preference alignment]
+  - title: Medical language & vision
+    papers:
+      - ['2308.08833', CMB]
+      - ['2311.09774', HuatuoGPT-II]
+      - ['2412.20070', Med-MAT]
+      - ['2507.03698', SAMed-2]
+  - title: Language learning & adaptation
+    papers:
+      - [978-3-031-44693-1_3, Intent prompting]
+      - [s11390-022-2029-5, STAM]
+      - ['2309.12053', AceGPT]
+      - ['2503.06072', LLM post-training]
+  - title: Education, design & embodied agents
+    papers:
+      - ['2502.13789', MathCCS]
+      - ['2412.14203', BlenderLLM]
+      - ['2510.06231', CML-Bench]
+      - ['2505.23450', Agentic Robot]

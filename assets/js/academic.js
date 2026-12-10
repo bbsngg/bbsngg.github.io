@@ -20,24 +20,55 @@
   });
   const map = document.querySelector('.research-map');
   if (map) {
-    const note = map.querySelector('.map-note');
-    const topics = [...map.querySelectorAll('.map-topic')];
-    const branches = [...map.querySelectorAll('.map-branches path')];
-    const showThemes = (link) => {
-      const primary = link?.closest('.map-topic');
-      const secondId = link?.querySelector('.topic-dot')?.dataset.themeId;
-      const secondary = topics.find(topic => topic.dataset.themeId === secondId);
-      const active = [primary, secondary].filter(Boolean);
-      topics.forEach(topic => topic.classList.toggle('is-related', active.includes(topic)));
-      branches.forEach(path => path.classList.toggle('is-related',
-        active.some(topic => topic.dataset.themeId === path.dataset.themeId)));
-      note.textContent = link ? [link.textContent, ...active.map(topic => topic.querySelector('h3').textContent)].join(' · ') : '';
-    };
-    map.querySelectorAll('.map-papers a').forEach(link => {
-      link.addEventListener('mouseenter', () => showThemes(link));
-      link.addEventListener('mouseleave', () => showThemes(map.querySelector('a:focus-visible')));
-      link.addEventListener('focus', () => showThemes(link));
-      link.addEventListener('blur', () => showThemes(null));
+    const note = map.querySelector('.research-note');
+    const overview = note.textContent;
+    const flow = map.querySelector('.research-flow');
+    const narrow = window.matchMedia('(max-width: 767px)');
+    let selected = null;
+    const edges = [...map.querySelectorAll('.research-edge')].map(label => {
+      const edge = document.createElement('button');
+      edge.type = 'button';
+      edge.className = label.className;
+      edge.textContent = label.textContent;
+      edge.dataset.note = label.dataset.note;
+      edge.setAttribute('aria-pressed', 'false');
+      edge.setAttribute('aria-controls', note.id);
+      label.replaceWith(edge);
+      const pair = edge.classList.contains('vertical-edge')
+        ? [edge.previousElementSibling, edge.nextElementSibling]
+        : [edge.previousElementSibling, edge.nextElementSibling].map(stage => stage.querySelector('.primary'));
+      edge.setAttribute('aria-label', edge.textContent + ' — ' +
+        pair.map(paper => paper.querySelector('.research-title').textContent).join(' and '));
+      return { edge, pair };
+    });
+    function explain(active) {
+      const anchor = active && narrow.matches ? active.edge : flow;
+      if (anchor.nextElementSibling !== note) anchor.after(note);
+      note.textContent = active ? active.edge.dataset.note : overview;
+      map.querySelectorAll('.is-linked').forEach(paper => paper.classList.remove('is-linked'));
+      active?.pair.forEach(paper => paper.classList.add('is-linked'));
+      edges.forEach(item => item.edge.setAttribute('aria-pressed', String(item === selected)));
+    }
+    narrow.addEventListener('change', () => explain(selected));
+    edges.forEach(item => {
+      const { edge } = item;
+      edge.addEventListener('click', () => {
+        selected = selected === item ? null : item;
+        explain(selected);
+      });
+      edge.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse' && !narrow.matches) explain(item);
+      });
+      edge.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse' && !narrow.matches) explain(selected);
+      });
+      edge.addEventListener('focus', () => {
+        if (edge.matches(':focus-visible')) explain(item);
+      });
+      edge.addEventListener('blur', () => explain(selected));
+      edge.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { selected = null; explain(null); }
+      });
     });
   }
   const topLink = document.querySelector('.back-to-top');
