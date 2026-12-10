@@ -1,5 +1,5 @@
 {% for group in include.coverage %}
-<p class="publication-coverage muted">
+<p class="publication-coverage muted" data-coverage="{{ group.icon | escape }}">
   <span class="coverage-label">
     {% if group.icon %}{% include academic/icon.html name=group.icon %}{% endif %}
     {{ group.label | escape }}
@@ -7,12 +7,9 @@
   {% if group.links %}
     <span class="coverage-links">
       {% for outlet in group.links %}
-      <a href="{{ outlet.url | escape }}"{% if group.language %} hreflang="{{ group.language | escape }}"{% endif %}>
-        {% if outlet.icon %}{% include academic/icon.html name=outlet.icon %}{% endif %}
-        {{ outlet.label | escape }}
-      </a>
+      {% include academic/publication-link.html outlet=outlet language=group.language %}
       {% if outlet.daily_rank %}
-      <span class="coverage-label">{% include academic/icon.html name="award" %} #{{ outlet.daily_rank }} Paper of the Day</span>
+      <span class="coverage-label daily-rank">{% include academic/icon.html name="award" %} #{{ outlet.daily_rank }} Paper of the Day</span>
       {% endif %}
       {% endfor %}
     </span>

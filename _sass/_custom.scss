@@ -698,6 +698,15 @@ h1, h2, h3, h4, h5, h6,
     gap: 5px;
   }
 
+  .hf-mark { width: 18px; height: 17px; }
+  a[href^="https://huggingface.co/"] { color: #8a5000; }
+  a[hreflang="zh-CN"] {
+    color: #116441;
+    background: #e6f7ef;
+    border-radius: 5px;
+    padding: 1px 8px;
+  }
+
   .icon {
     fill: none;
     color: var(--accent);

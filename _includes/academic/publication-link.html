@@ -1,0 +1,12 @@
+{% assign link_url = include.outlet.url | default: include.resource[1] %}
+{% assign first_character = link_url | slice: 0 %}
+<a href="{% if first_character == '/' %}{{ link_url | relative_url | escape }}{% else %}{{ link_url | escape }}{% endif %}"{% if include.language %} hreflang="{{ include.language | escape }}"{% endif %}>
+  {% if link_url contains '://huggingface.co/' %}
+  <img class="hf-mark" src="{{ '/images/huggingface.svg' | relative_url }}" width="18" height="17" alt="">
+  {% elsif link_url contains '://github.com/' %}
+  {% include academic/icon.html name="github" %}
+  {% elsif include.outlet.icon %}
+  {% include academic/icon.html name=include.outlet.icon %}
+  {% endif %}
+  {{ include.outlet.label | default: include.resource[0] | escape }}{% if include.resource %} <span aria-hidden="true">↗</span>{% endif %}
+</a>

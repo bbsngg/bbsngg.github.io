@@ -14,8 +14,7 @@
     {% include academic/tldr.html item=item %}
     <div class="publication-links">
       {% for link in item.links %}
-      {% assign first_character = link[1] | slice: 0 %}
-      <a href="{% if first_character == '/' %}{{ link[1] | relative_url }}{% else %}{{ link[1] }}{% endif %}">{{ link[0] | escape }} <span aria-hidden="true">↗</span></a>
+      {% include academic/publication-link.html resource=link %}
       {% endfor %}
     </div>
     {% include academic/publication-coverage.html coverage=item.coverage %}
