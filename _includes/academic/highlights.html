@@ -12,13 +12,20 @@
     <div class="research-flow">
       {% for stage in research.stages %}
       <div class="research-stage" data-stage="{{ forloop.index }}">
+        {% include academic/research-illustration.html stage=forloop.index %}
         <h3>{{ stage.question }}</h3>
         {% include academic/research-paper.html entry=stage.top position="primary" %}
         <span class="research-edge vertical-edge" data-note="{{ stage.comparison | escape }}">{{ stage.shared }}</span>
         {% include academic/research-paper.html entry=stage.bottom position="secondary" %}
       </div>
       {% if stage.bridge %}
-      <span class="research-edge horizontal-edge" data-note="{{ stage.connection | escape }}">{{ stage.bridge }}</span>
+      <span class="research-edge horizontal-edge" data-note="{{ stage.connection | escape }}">
+        <svg class="research-curve" viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M1 35 C64 35 62 10 120 10 S176 35 239 35" vector-effect="non-scaling-stroke"/>
+          <path class="curve-ends" d="M1 35h.01 M239 35h.01" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <span>{{ stage.bridge }}</span>
+      </span>
       {% endif %}
       {% endfor %}
     </div>

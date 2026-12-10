@@ -29,7 +29,7 @@
       const edge = document.createElement('button');
       edge.type = 'button';
       edge.className = label.className;
-      edge.textContent = label.textContent;
+      edge.replaceChildren(...label.childNodes);
       edge.dataset.note = label.dataset.note;
       edge.setAttribute('aria-pressed', 'false');
       edge.setAttribute('aria-controls', note.id);
@@ -37,7 +37,7 @@
       const pair = edge.classList.contains('vertical-edge')
         ? [edge.previousElementSibling, edge.nextElementSibling]
         : [edge.previousElementSibling, edge.nextElementSibling].map(stage => stage.querySelector('.primary'));
-      edge.setAttribute('aria-label', edge.textContent + ' — ' +
+      edge.setAttribute('aria-label', edge.textContent.trim() + ' — ' +
         pair.map(paper => paper.querySelector('.research-title').textContent).join(' and '));
       return { edge, pair };
     });

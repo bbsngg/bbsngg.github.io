@@ -1,0 +1,46 @@
+{% comment %}Small, theme-aware illustrations for the three steps in the research workflow.{% endcomment %}
+<svg class="stage-art" viewBox="0 0 132 94" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+  {% case include.stage %}
+  {% when 1 %}
+    <!-- An open manual and a loop for practice. -->
+    <path class="art-wash" d="M17 60C11 40 27 15 55 10c31-6 56 8 61 31 7 31-25 44-55 44-22 0-39-7-44-25Z"/>
+    <g transform="rotate(-7 65 52)">
+      <path class="art-shadow" d="M20 36q24-5 44 7 21-12 47-7v40q-26-5-47 5-21-10-44-5Z"/>
+      <path class="art-page" d="M24 31q23-4 40 8 19-12 43-8v40q-24-3-43 7-18-10-40-7Z"/>
+      <path class="art-page" d="M29 25q20 0 35 12v38Q49 63 29 65Zm35 12q18-13 38-12v40Q82 63 64 75Z"/>
+      <path d="M36 36q10 1 20 7m-20 1q10 1 20 7m-20 1q7 0 13 4" opacity=".68"/>
+      <path class="art-fill" d="M48 28v16l5-2 5 5V33Z"/>
+      <path d="m73 57 6-8 6 4 9-13m-6 0h6v6" stroke-width="2.6"/>
+    </g>
+    <path d="M39 19C47 4 71 2 79 17m-1-8 1 8-8-1" stroke-width="2.2"/>
+  {% when 2 %}
+    <!-- Experiments combine executable code with a lab notebook. -->
+    <path class="art-wash" d="M17 52C14 27 42 6 68 8c27 1 49 24 46 44-3 25-28 34-52 33-24-1-43-10-45-33Z"/>
+    <g transform="rotate(-5 57 45)">
+      <rect x="21" y="18" width="72" height="54" rx="5" class="art-page"/>
+      <path d="M21 30h72"/>
+      <path d="M29 24h.2m5 0h.2m5 0h.2" stroke-width="3.3"/>
+      <path d="m39 40-7 6 7 6m16-12 7 6-7 6m-5-15-6 18" stroke-width="2.5"/>
+      <path d="M32 62h11m5 0h19" opacity=".6"/>
+    </g>
+    <g transform="rotate(8 91 58)">
+      <path class="art-page" d="M83 30h16v5h-2v13l15 24q4 8-6 8H76q-10 0-6-8l15-24V35h-2Z"/>
+      <path class="art-fill" d="M80 61q6-4 11 0t11 0l8 13q1 4-4 4H76q-5 0-4-4Z"/>
+      <path d="M85 35h12m-12 8h5m-7 8h5"/>
+      <path d="M84 69h.1m9 3h.1m6-6h.1" stroke="var(--surface)" stroke-width="3.4"/>
+    </g>
+    <circle cx="102" cy="20" r="3"/><circle cx="93" cy="11" r="2"/>
+  {% when 3 %}
+    <!-- A review checked against its source. -->
+    <path class="art-wash" d="M14 43C16 21 43 7 69 12c34 6 48 17 48 38 0 22-26 36-53 35-30-1-52-18-50-42Z"/>
+    <g transform="rotate(-9 57 46)">
+      <rect x="30" y="20" width="53" height="59" rx="3" class="art-shadow"/>
+      <path class="art-page" d="M38 13h39l13 13v44q0 4-4 4H38q-3 0-3-3V16q0-3 3-3Z"/>
+      <path d="M77 13v13h13M44 26h20M44 35h30M44 43h17M44 51h11M44 59h13"/>
+    </g>
+    <path class="art-fill" d="m96 63 5-5 17 16q3 3 0 6t-6 0Z"/>
+    <circle cx="83" cy="48" r="21" class="art-page"/>
+    <circle cx="83" cy="48" r="16.5" class="art-wash"/>
+    <path d="m75 48 6 6 11-13" stroke-width="3.7"/>
+  {% endcase %}
+</svg>
