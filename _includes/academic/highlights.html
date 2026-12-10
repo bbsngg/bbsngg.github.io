@@ -1,22 +1,45 @@
+{% assign themes = site.data.research %}
 <section class="home-section" aria-labelledby="highlights">
-  <div class="section-heading"><h2 id="highlights">{% include academic/icon.html name="research" %} Research Highlights</h2><span>Agents & scientific discovery</span></div>
-  <div class="highlight-grid">
-    {% assign highlights = site.publications | where_exp: 'paper', 'paper.highlight_order != nil' | sort: 'highlight_order' %}
-    {% for paper in highlights %}
-    <article class="card highlight-card{% if forloop.first %} highlight-featured{% endif %}">
-      <a class="highlight-image" href="{{ paper.paper_url }}" tabindex="-1" aria-hidden="true"><img src="{{ paper.cover | relative_url }}" alt="" width="480" height="270" loading="lazy"></a>
-      <div class="highlight-body">
-        <span class="venue-badge">{{ paper.pub | strip_html }}</span>
-        <h3><a href="{{ paper.paper_url }}">{{ paper.short_title }}</a></h3>
-        <p>{{ paper.abstract }}</p>
-        <div class="publication-links">
-          {% for link in paper.links limit: 3 %}
-            {% include academic/publication-link.html resource=link %}
+  <div class="section-heading">
+    <h2 id="highlights">{% include academic/icon.html name="research" %} Research Overview</h2>
+    <a href="{{ '/publications/' | relative_url }}">All publications →</a>
+  </div>
+  <figure class="card research-map" aria-labelledby="highlights">
+    <div class="map-tree">
+      <div class="map-core">
+        <svg class="map-branches" viewBox="0 0 300 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          {% for theme in themes %}
+          <path data-theme-id="{{ theme.id }}" vector-effect="non-scaling-stroke" d="{% case forloop.index %}{% when 1 %}M0 50 C85 50 54 150 150 150{% when 2 %}M300 50 C215 50 246 150 150 150{% when 3 %}M0 150 H150{% when 4 %}M300 150 H150{% when 5 %}M0 250 C85 250 54 150 150 150{% when 6 %}M300 250 C215 250 246 150 150 150{% endcase %}"/>
           {% endfor %}
-          {% if paper.links.News %}<a href="{{ paper.links.News }}">Media coverage <span aria-hidden="true">↗</span></a>{% endif %}
+        </svg>
+        <div class="map-center">
+          <svg viewBox="0 0 60 36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M6 18 22 5 38 31 54 18 38 5 22 31 6 18ZM22 5H38M22 31H38M6 18H54" opacity=".65"/>
+            <g fill="currentColor"><circle cx="6" cy="18" r="2.6"/><circle cx="54" cy="18" r="2.6"/><circle cx="22" cy="5" r="2.6"/><circle cx="38" cy="5" r="2.6"/><circle cx="22" cy="31" r="2.6"/><circle cx="38" cy="31" r="2.6"/></g>
+          </svg>
+          <span>Language models<br> &amp; agents</span>
         </div>
       </div>
-    </article>
-    {% endfor %}
-  </div>
+      {% for theme in themes %}
+      <div class="map-topic" data-theme-id="{{ theme.id }}">
+        <h3>{{ theme.name | escape }}</h3>
+        <ul class="map-papers list-unstyled">
+          {% for entry in theme.papers %}
+          {% assign file = entry[0] | prepend: '_publications/' | append: '.md' %}
+          {% assign paper = site.publications | where: 'path', file | first %}
+          {% assign related = nil %}
+          {% if entry[2] %}{% assign related = themes | where: 'id', entry[2] | first %}{% endif %}
+          {% if paper %}
+          <li><a href="{{ paper.paper_url | escape }}" title="{{ paper.title | escape }}" aria-label="{{ entry[1] | escape }} — {{ paper.title | escape }}{% if related %}. Also in {{ related.name | escape }}{% endif %}">{{ entry[1] | escape }}{% if related %}<span class="topic-dot" data-theme-id="{{ related.id }}" title="Also in {{ related.name | escape }}" aria-hidden="true"></span>{% endif %}</a></li>
+          {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+    <figcaption>
+      <span class="map-hint"><span class="map-key" aria-hidden="true"></span> A colored dot beside a paper marks a second research theme.</span>
+      <span class="map-note"></span>
+    </figcaption>
+  </figure>
 </section>

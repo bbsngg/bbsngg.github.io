@@ -17,10 +17,8 @@ redirect_from:
     <dl>{% for skill in site.data.profile.skills %}<dt>{{ skill[0] }}</dt><dd>{{ skill[1] }}</dd>{% endfor %}</dl>
   </section>
   <div class="closing-grid">
-    <div class="closing-stack">
-      {% include academic/grants.html %}
-      {% include academic/awards.html %}
-    </div>
+    {% include academic/grants.html %}
+    {% include academic/awards.html %}
     {% include academic/service.html %}
   </div>
 </div>

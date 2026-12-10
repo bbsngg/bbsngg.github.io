@@ -22,10 +22,8 @@ redirect_from:
   <p class="browse-all"><a href="{{ '/publications/' | relative_url }}">Browse all publications →</a></p>
 </section>
 <div class="closing-grid">
-  <div class="closing-stack">
-    {% include academic/grants.html %}
-    {% include academic/awards.html %}
-  </div>
+  {% include academic/grants.html %}
+  {% include academic/awards.html %}
   {% include academic/service.html %}
 </div>
 <div class="visitor-map">

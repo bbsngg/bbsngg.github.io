@@ -1,19 +1,12 @@
 - date: Nov 2026
-  summary: Gave a talk and live demo of Dr. Claw at Lehigh's Agentic AI Meetup
-  text: "\U0001F3A4 Gave a talk and live demo, *Dr. Claw: One AI Workspace for the
-    Whole Research Process*, at Lehigh's Agentic AI Meetup. [Code](https://github.com/OpenLAIR/dr-claw)"
+  summary: Dr. Claw talk and live demo at Lehigh’s Agentic AI Meetup
+  text: "🎤 Presented [Dr. Claw](https://github.com/OpenLAIR/dr-claw) at Lehigh’s Agentic AI Meetup with a live demo."
 - date: Oct 2026
-  text: "\U0001F4C3 [TraceGym](/files/TraceGym.pdf), my Salesforce AI Research internship
-    work, turns terminal agents' failures into training environments."
+  text: "📃 My Salesforce AI Research project [TraceGym](/files/TraceGym.pdf) turns agent failures into training environments."
 - date: Aug 2026
-  summary: Three papers accepted to EMNLP 2026
-  text: "\U0001F389\U0001F389 Three papers accepted to [EMNLP'26](https://2026.emnlp.org/):
-    [OpenSkill](https://openlair.github.io/openskill/) to the main conference, [Dr.
-    Claw](https://github.com/OpenLAIR/dr-claw) to the System Demonstrations Track,
-    and [ClawBench](https://claw-bench.com) to Findings!"
+  text: "🎉 [EMNLP 2026](https://2026.emnlp.org/) accepted [OpenSkill](https://openlair.github.io/openskill/) (main), [Dr. Claw](https://github.com/OpenLAIR/dr-claw) (demo), and [ClawBench](https://claw-bench.com) (Findings)."
 - date: June 2026
-  text: "\U0001F334 Started a summer research internship at [Salesforce AI Research](https://www.salesforceairesearch.com/)
-    in Palo Alto!"
+  text: "🌴 Started a summer internship at [Salesforce AI Research](https://www.salesforceairesearch.com/) in Palo Alto."
 - date: June 2026
   text: "\U0001F9BE [OpenSkill](https://openlair.github.io/openskill/) released —
     open-world self-evolution for LLM agents! [\U0001F4C3 paper](https://arxiv.org/abs/2606.06741),

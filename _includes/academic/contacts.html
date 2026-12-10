@@ -26,7 +26,7 @@
         {% assign contact_label = 'X / Twitter' %}
     {% endcase %}
     {% if contact_url %}
-    <a class="contact-link contact-{{ kind }}" href="{{ contact_url | escape }}" aria-label="{% if kind == 'email' and include.rail != true %}Email {{ site.data.profile.email | escape }}{% else %}{{ contact_label }}{% endif %}" {% if include.rail %}title="{{ contact_label }}"{% endif %}>
+    <a class="contact-link contact-{{ kind }}" href="{{ contact_url | escape }}" aria-label="{% if kind == 'email' and include.rail != true %}Email {{ site.data.profile.email | escape }}{% else %}{{ contact_label }}{% endif %}" title="{{ contact_label }}">
       {% include academic/icon.html name=kind %}
       <span class="contact-label">{% if kind == 'email' and include.rail != true %}{{ site.data.profile.email | escape }}{% else %}{{ contact_label }}{% endif %}</span>
       {% unless include.rail %}<span class="contact-arrow" aria-hidden="true">↗</span>{% endunless %}

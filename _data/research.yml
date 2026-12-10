@@ -1,0 +1,48 @@
+# File stem, display name, and optional second research theme.
+- id: learning
+  name: Language & learning
+  papers:
+    - [s11390-022-2029-5, STAM]
+    - [978-3-031-44693-1_3, Intent prompting]
+    - ['2309.12053', AceGPT]
+    - ['2503.06072', LLM post-training]
+    - ['2607.15933', Vector quantization]
+- id: agents
+  name: Agent learning & reasoning
+  papers:
+    - [tracegym, TraceGym, learning]
+    - ['2606.06741', OpenSkill, learning]
+    - ['2610.20951', LEV]
+    - ['2604.08523', ClawBench, evaluation]
+    - ['2505.23450', Agentic Robot, multimodal]
+- id: multimodal
+  name: Multimodal understanding
+  papers:
+    - ['2409.02889', LongLLaVA]
+    - ['2409.10994', TRIM]
+    - ['2404.18532', MileBench, evaluation]
+    - ['2412.14203', BlenderLLM]
+    - ['2503.14504', Preference alignment, learning]
+- id: discovery
+  name: AI for scientific discovery
+  papers:
+    - [dr-claw, Dr. Claw, agents]
+    - ['2605.23204', AutoResearch AI]
+    - ['2610.21046', PremiseCheck, evaluation]
+    - ['2603.28589', Medical AI Scientist, medicine]
+- id: evaluation
+  name: Evaluation & feedback
+  papers:
+    - ['2311.13951', MLLM-Bench, multimodal]
+    - ['2411.03823', MM-Detect, multimodal]
+    - ['2603.24961', ScratchMath, multimodal]
+    - ['2502.13789', MathCCS, agents]
+    - ['2510.06231', CML-Bench]
+- id: medicine
+  name: Medical AI
+  papers:
+    - ['2311.09774', HuatuoGPT-II, learning]
+    - ['2308.08833', CMB]
+    - ['2602.10367', LiveMedBench, evaluation]
+    - ['2412.20070', Med-MAT, multimodal]
+    - ['2507.03698', SAMed-2, multimodal]
