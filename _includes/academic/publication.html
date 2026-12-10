@@ -18,6 +18,7 @@
       <a href="{% if first_character == '/' %}{{ link[1] | relative_url }}{% else %}{{ link[1] }}{% endif %}">{{ link[0] | escape }} <span aria-hidden="true">↗</span></a>
       {% endfor %}
     </div>
+    {% include academic/wechat-coverage.html coverage=item.wechat_coverage %}
     {% include academic/bibtex.html item=item %}
   </div>
 </article>

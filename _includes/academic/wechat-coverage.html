@@ -1,0 +1,10 @@
+{% if include.coverage %}
+<p class="publication-coverage muted">
+  <span>Media coverage on WeChat (in Chinese)</span>
+  <span class="coverage-links">
+    {% for outlet in include.coverage %}
+    <a href="{{ outlet[1] | escape }}" hreflang="zh-CN">{{ outlet[0] | escape }}</a>
+    {% endfor %}
+  </span>
+</p>
+{% endif %}

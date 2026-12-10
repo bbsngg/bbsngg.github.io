@@ -239,6 +239,9 @@ summary:hover { color: var(--accent-dark); }
 .publication-links a { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; border: 1px solid var(--accent-border); padding: 3px 10px; border-radius: 5px; line-height: 1.7; }
 .publication-links a:hover { background: var(--accent-soft); text-decoration: none; }
 .publication-links a span { font-weight: 400; }
+.publication-coverage, .coverage-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.publication-coverage { margin: 10px 0 0; font-size: 13px; }
+.publication-coverage a { font-weight: 700; }
 .paper-details { padding: 28px; }
 .browse-all { text-align: center; margin: 26px 0 0; font-size: 14px; }
 /* Contribution and citation tools */
