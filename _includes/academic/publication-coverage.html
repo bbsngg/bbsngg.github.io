@@ -1,9 +1,15 @@
 {% for group in include.coverage %}
 <p class="publication-coverage muted">
-  <span>{{ group.label | escape }}</span>
+  <span class="coverage-label">
+    {% if group.icon %}{% include academic/icon.html name=group.icon %}{% endif %}
+    {{ group.label | escape }}
+  </span>
   <span class="coverage-links">
     {% for outlet in group.links %}
-    <a href="{{ outlet[1] | escape }}"{% if group.language %} hreflang="{{ group.language | escape }}"{% endif %}>{{ outlet[0] | escape }}</a>
+    <a href="{{ outlet.url | escape }}"{% if group.language %} hreflang="{{ group.language | escape }}"{% endif %}>
+      {% if outlet.icon %}{% include academic/icon.html name=outlet.icon %}{% endif %}
+      {{ outlet.label | escape }}
+    </a>
     {% endfor %}
   </span>
 </p>
