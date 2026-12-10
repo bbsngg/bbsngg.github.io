@@ -1,13 +1,19 @@
 {% for group in include.coverage %}
-<p class="publication-coverage muted" data-coverage="{{ group.icon | escape }}">
+<p class="publication-coverage muted" data-coverage="{{ group.icon | escape }}"{% if include.compact %} role="group" aria-label="{{ group.label | escape }}"{% endif %}>
+  {% unless include.compact and group.icon == "service" %}
   <span class="coverage-label">
     {% if group.icon %}{% include academic/icon.html name=group.icon %}{% endif %}
-    {{ group.label | escape }}
+    {% if include.compact and group.language == "zh-CN" %}
+      {% if group.icon == "wechat" %}WeChat{% else %}Media{% endif %} (Chinese)
+    {% else %}
+      {{ group.label | escape }}
+    {% endif %}
   </span>
+  {% endunless %}
   {% if group.links %}
     <span class="coverage-links">
       {% for outlet in group.links %}
-      {% include academic/publication-link.html outlet=outlet language=group.language %}
+      {% include academic/publication-link.html outlet=outlet language=group.language compact=include.compact %}
       {% if outlet.daily_rank %}
       <span class="coverage-label daily-rank">{% include academic/icon.html name="award" %} #{{ outlet.daily_rank }} Paper of the Day</span>
       {% endif %}

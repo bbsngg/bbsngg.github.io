@@ -1,6 +1,14 @@
 {% assign link_url = include.outlet.url | default: include.resource[1] %}
 {% assign first_character = link_url | slice: 0 %}
-<a href="{% if first_character == '/' %}{{ link_url | relative_url | escape }}{% else %}{{ link_url | escape }}{% endif %}"{% if include.language %} hreflang="{{ include.language | escape }}"{% endif %}>
+{% assign link_label = include.outlet.label | default: include.resource[0] %}
+{% assign icon_only = false %}
+{% if include.compact %}
+  {% if include.outlet.icon == 'twitter' or include.outlet.icon == 'linkedin' %}{% assign icon_only = true %}{% endif %}
+{% endif %}
+<a href="{% if first_character == '/' %}{{ link_url | relative_url | escape }}{% else %}{{ link_url | escape }}{% endif %}"
+  {% if icon_only %}class="social-icon"{% endif %}
+  {% if include.compact %}title="{{ link_label | escape }}" aria-label="{{ link_label | escape }}"{% endif %}
+  {% if include.language %}hreflang="{{ include.language | escape }}"{% endif %}>
   {% if link_url contains '://huggingface.co/' %}
   <img class="hf-mark" src="{{ '/images/huggingface.svg' | relative_url }}" width="18" height="17" alt="">
   {% elsif link_url contains '://github.com/' %}
@@ -8,5 +16,5 @@
   {% elsif include.outlet.icon %}
   {% include academic/icon.html name=include.outlet.icon %}
   {% endif %}
-  {{ include.outlet.label | default: include.resource[0] | escape }}{% if include.resource %} <span aria-hidden="true">↗</span>{% endif %}
+  {% if include.compact and link_url contains '://huggingface.co/papers/' %}Daily Papers{% elsif icon_only == false %}{{ link_label | escape }}{% endif %}{% if include.resource %} <span aria-hidden="true">↗</span>{% endif %}
 </a>
