@@ -686,6 +686,27 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
+.page__content .publication-coverage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+
+  .coverage-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .icon {
+    fill: none;
+    color: var(--accent);
+    flex-shrink: 0;
+    height: 1em;
+    top: 0;
+  }
+}
+
 /*
    Visitor map and other centred blocks
    ========================================================================== */

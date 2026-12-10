@@ -32,7 +32,16 @@ links:
   Paper: https://arxiv.org/abs/2609.00365
   Project: https://openlair.github.io/dr-claw/
   Code: https://github.com/OpenLAIR/dr-claw
-  News: https://engineering.lehigh.edu/news/article/meet-dr-claw-open-source-ai-assistant-revolutionizing-research-workflow
+  News: https://engineering.lehigh.edu/research/resolve/fall-2026/meet-dr-claw
+coverage:
+  - label: Community
+    icon: service
+    links:
+      - label: Hugging Face Daily Papers
+        url: https://huggingface.co/papers/2609.00365
+        icon: news
+  - label: Talk and live demo at Lehigh’s Agentic AI Meetup · Nov 6, 2026
+    icon: experience
 list_order: 10
 catalog: true
 cover: "/images/pubs/dr-claw.jpg"
@@ -60,4 +69,4 @@ tldr_source: https://arxiv.org/abs/2609.00365
 ---
 {{ page.authors | join: ', ' }}
 
-[Paper]({{ page.paper_url }}) · [Project]({{ page.links.Project }}) · [Code]({{ page.links.Code }}) · [News]({{ page.links.News }})
+[Paper]({{ page.paper_url }}) · [Project]({{ page.links.Project }}) · [Code]({{ page.links.Code }}) · [Lehigh Engineering]({{ page.links.News }})

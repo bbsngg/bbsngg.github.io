@@ -4,13 +4,18 @@
     {% if group.icon %}{% include academic/icon.html name=group.icon %}{% endif %}
     {{ group.label | escape }}
   </span>
-  <span class="coverage-links">
-    {% for outlet in group.links %}
-    <a href="{{ outlet.url | escape }}"{% if group.language %} hreflang="{{ group.language | escape }}"{% endif %}>
-      {% if outlet.icon %}{% include academic/icon.html name=outlet.icon %}{% endif %}
-      {{ outlet.label | escape }}
-    </a>
-    {% endfor %}
-  </span>
+  {% if group.links %}
+    <span class="coverage-links">
+      {% for outlet in group.links %}
+      <a href="{{ outlet.url | escape }}"{% if group.language %} hreflang="{{ group.language | escape }}"{% endif %}>
+        {% if outlet.icon %}{% include academic/icon.html name=outlet.icon %}{% endif %}
+        {{ outlet.label | escape }}
+      </a>
+      {% if outlet.daily_rank %}
+      <span class="coverage-label">{% include academic/icon.html name="award" %} #{{ outlet.daily_rank }} Paper of the Day</span>
+      {% endif %}
+      {% endfor %}
+    </span>
+  {% endif %}
 </p>
 {% endfor %}
