@@ -1,0 +1,10 @@
+{% for group in include.coverage %}
+<p class="publication-coverage muted">
+  <span>{{ group.label | escape }}</span>
+  <span class="coverage-links">
+    {% for outlet in group.links %}
+    <a href="{{ outlet[1] | escape }}"{% if group.language %} hreflang="{{ group.language | escape }}"{% endif %}>{{ outlet[0] | escape }}</a>
+    {% endfor %}
+  </span>
+</p>
+{% endfor %}

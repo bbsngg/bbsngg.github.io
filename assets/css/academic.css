@@ -241,7 +241,7 @@ summary:hover { color: var(--accent-dark); }
 .publication-links a span { font-weight: 400; }
 .publication-coverage, .coverage-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .publication-coverage { margin: 10px 0 0; font-size: 13px; }
-.publication-coverage a { font-weight: 700; }
+.publication-coverage a { font-weight: 700; white-space: nowrap; }
 .paper-details { padding: 28px; }
 .browse-all { text-align: center; margin: 26px 0 0; font-size: 14px; }
 /* Contribution and citation tools */
