@@ -9,7 +9,6 @@ redirect_from:
 ---
 {% include academic/latest.html %}
 {% include academic/profile.html %}
-{% include academic/highlights.html %}
 {% include academic/experience.html %}
 {% include academic/news.html %}
 <section class="home-section" aria-labelledby="publications">

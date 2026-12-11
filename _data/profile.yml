@@ -24,11 +24,6 @@ background_bio: <p>I was a research intern at <a href="https://www.salesforceair
   Benyou Wang</a> at the <a href="https://freedomintelligence.github.io/">CUHK-Shenzhen
   NLP group</a> and earned my master’s degree at <a href="https://nlp.nju.edu.cn/">Nanjing
   University</a>.</p>
-topics:
-- LLM Agents
-- AI for Scientific Discovery
-- Multimodal LLMs
-- Medical LLMs
 education:
 - name: Lehigh University
   institution: lehigh

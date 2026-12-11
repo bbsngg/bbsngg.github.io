@@ -9,13 +9,12 @@
     {% if site.data.profile.portrait_url %}
     <div class="profile-portrait"><img src="{{ site.data.profile.portrait_url | relative_url }}" class="portrait" alt="{{ site.data.profile.primary_name }}" width="200" height="200" fetchpriority="high"></div>
     {% endif %}
-    {% include academic/contacts.html %}
     <div class="profile-content">
       <div class="text-profile-bio">{{ site.data.profile.short_bio }}</div>
       {% if site.data.profile.background_bio %}
       <details class="profile-background"><summary>More about me</summary><div class="text-profile-bio">{{ site.data.profile.background_bio }}</div></details>
       {% endif %}
-      <div class="topic-tags">{% for topic in site.data.profile.topics %}<span{% if forloop.index > 2 %} class="topic-secondary"{% endif %}>{{ topic }}</span>{% endfor %}</div>
     </div>
   </div>
+  {% include academic/highlights.html %}
 </section>

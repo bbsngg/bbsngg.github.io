@@ -18,6 +18,32 @@
       }
     });
   });
+  const contacts = document.querySelector('.contact-dock');
+  if (contacts) {
+    const desktop = window.matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine)');
+    function setContactLayout() {
+      contacts.classList.toggle('is-rail', desktop.matches);
+      contacts.classList.remove('is-dismissed');
+      contacts.open = desktop.matches;
+    }
+    setContactLayout();
+    desktop.addEventListener('change', setContactLayout);
+    contacts.addEventListener('pointerenter', () => contacts.classList.remove('is-dismissed'));
+    contacts.addEventListener('focusin', () => contacts.classList.remove('is-dismissed'));
+    document.addEventListener('pointerdown', event => {
+      if (!desktop.matches && contacts.open && !contacts.contains(event.target)) contacts.open = false;
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !contacts.open) return;
+      if (desktop.matches) {
+        contacts.classList.add('is-dismissed');
+      } else {
+        contacts.open = false;
+        contacts.querySelector('summary').focus();
+      }
+    });
+  }
+
   const map = document.querySelector('.research-map');
   if (map) {
     const note = map.querySelector('.research-note');

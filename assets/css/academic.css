@@ -128,32 +128,36 @@ h2 > .icon { width: 22px; height: 22px; color: var(--accent); margin-right: 7px;
 .text-profile-bio { line-height: 1.65; }
 .text-profile-bio strong { color: var(--ink); font-weight: 700; }
 .text-profile-bio p:last-child { margin-bottom: 0; }
-.topic-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
-.topic-tags span { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); padding: 3px 11px; border-radius: 20px; font-family: var(--serif); font-style: italic; font-size: 14px; }
-.contact-links { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; border-top: 1px solid var(--line); margin-top: 0; padding-top: 10px; }
-.contact-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: var(--muted); font-size: 13px; position: relative; }
-.contact-link .icon { color: var(--accent); width: 18px; height: 18px; }
-.contact-link:hover { color: var(--accent-dark); text-decoration: none; }
-.contact-arrow { color: var(--accent); font-size: 12px; }
 .profile-background summary { padding: 6px 0; min-height: 36px; font-size: 13px; }
 .profile-background[open] .text-profile-bio { padding: 4px 0 8px; }
-/* Shared desktop contact rail. It stays outside the 1140px content container. */
-.social-rail { display: none; }
-@media (min-width: 1360px) {
-  .social-rail { display: flex; position: fixed; top: 50%; left: max(18px, calc((100vw - 1140px) / 2 - 84px)); transform: translateY(-50%); flex-direction: column; align-items: center; gap: 6px; padding: 9px 7px; border: 1px solid var(--line); border-radius: 30px; background: var(--surface); box-shadow: var(--shadow); z-index: 15; }
-  .social-rail .contact-link { justify-content: center; width: 42px; height: 42px; min-height: 42px; border-radius: 50%; }
-  .social-rail .contact-link:hover, .social-rail .contact-link:focus-visible { background: var(--accent-soft); }
-  .social-rail .contact-label { position: absolute; left: calc(100% + 15px); color: var(--surface); background: var(--ink); border-radius: 6px; padding: 5px 10px; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(-4px); transition: opacity 160ms ease, transform 160ms ease; }
-  .social-rail .contact-link:hover .contact-label, .social-rail .contact-link:focus-visible .contact-label { opacity: 1; transform: none; }
-}
+/* A single contact menu serves the desktop icon rail and touch disclosure. */
+.contact-dock { position: fixed; z-index: 18; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); }
+.contact-dock summary { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 13px; border: 1px solid var(--accent-border); border-radius: 24px; box-shadow: var(--shadow); background: var(--surface); color: var(--accent); font: 700 13px/1.3 var(--sans); list-style: none; }
+.contact-dock summary::-webkit-details-marker { display: none; }
+.contact-dock summary .icon { width: 18px; height: 18px; }
+.social-rail { position: absolute; left: 0; bottom: calc(100% + 6px); width: min(250px,calc(100vw - 24px)); max-height: calc(100dvh - 78px); overflow: auto; padding: 5px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.contact-link { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 4px 9px; color: var(--ink); border-radius: 10px; }
+.contact-link:is(:hover,:focus-visible) { background: var(--accent-soft); color: var(--ink); text-decoration: none; }
+.contact-link:focus-visible { outline-offset: -2px; }
+.contact-link .icon { width: 20px; height: 20px; color: var(--accent); }
+.contact-info { display: grid; font-size: 12px; line-height: 1.45; white-space: nowrap; color: var(--muted); }
+.contact-info strong { color: var(--ink); font-size: 13px; }
+.contact-dock.is-rail { top: 50%; bottom: auto; left: max(12px,calc((100vw - 1140px) / 2 - 76px)); transform: translateY(-50%); }
+.contact-dock.is-rail > summary { display: none; }
+.is-rail .social-rail { position: static; width: 54px; max-height: calc(100dvh - 30px); overflow-x: hidden; border-radius: 23px; transition: width .16s ease; }
+.is-rail .contact-link { padding-inline: 11px; }
+.is-rail .contact-info { opacity: 0; transition: opacity .12s ease; }
+.is-rail:not(.is-dismissed):is(:hover,:focus-within) .social-rail { width: 250px; }
+.is-rail:not(.is-dismissed):is(:hover,:focus-within) .contact-info { opacity: 1; }
 /* Research highlights */
+.profile-research { margin-top: 12px; padding-top: 17px; border-top: 1px solid var(--line); }
 .home-section { margin-top: 30px; }
 .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 2px 14px; }
 .section-heading h2 { margin: 0; line-height: 1.3; }
 .section-heading > span { color: var(--muted); font-size: 12px; }
 .section-heading > a { font-size: 13px; white-space: nowrap; }
 /* A single illustrated workflow with a companion paper under each step. */
-.research-map { padding: 21px 26px 0; margin: 0; }
+.research-map { margin: 0; }
 .research-intro { display: flex; align-items: baseline; justify-content: center; gap: 12px; text-align: center; font: 600 22px/1.35 var(--serif); color: var(--ink); }
 .research-intro span { font: 700 13px/1.4 var(--sans); color: var(--muted); }
 .research-flow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: 94px auto auto auto auto; margin: 10px 0 11px; isolation: isolate; }
@@ -206,14 +210,12 @@ button.research-edge:is(:hover,:focus-visible,[aria-pressed="true"]) { color: va
 .research-group .research-title { font-size: 13px; font-weight: 700; }
 .research-group .role-coauthor { padding-inline: 3px; }
 @media (min-width: 768px) and (max-width: 1050px) {
-  .research-map { padding-inline: 16px; }
   .research-flow { grid-template-rows: 80px auto auto auto auto; }
   .horizontal-edge { width: calc(50% - 96px); font-size: 11px; }
   .research-stage h3 { font-size: 18px; }
   .research-flow .research-paper { margin-inline: 2%; }
 }
 @media (max-width: 767px) {
-  .research-map { padding: 14px 14px 0; }
   .research-intro { display: block; font-size: 18px; text-wrap: balance; }
   .research-intro span { display: block; margin-bottom: 2px; }
   .research-flow { display: block; margin: 13px 0 9px; }
@@ -371,7 +373,6 @@ summary:hover { color: var(--accent-dark); }
 /* Contribution and citation tools */
 .author-role, .service-role { display: inline-block; color: var(--accent); background: var(--accent-soft); border-radius: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; margin-bottom: 8px; }
 .author-role { color: light-dark(#6541a6, #d5bcff); background: light-dark(#f1ebff, #372952); }
-.topic-tags .topic-secondary { background: var(--surface); border-color: var(--line); color: var(--muted); }
 .service-list { padding-left: 18px; margin: 0; font-size: 14px; }
 .bibtex-panel { min-width: 0; }
 .bibtex-panel[open] { flex-basis: 100%; }
@@ -443,14 +444,9 @@ summary:hover { color: var(--accent-dark); }
   .portrait { width: 64px; height: 64px; padding: 3px; box-shadow: 0 0 0 3px var(--accent-soft); }
   .profile-tagline { grid-column: 1 / -1; grid-row: 2; font-size: 19px; margin: 0; }
   .text-profile-position { grid-column: 1 / -1; grid-row: 3; font-size: 12px; }
-  .profile-content { grid-row: 5; }
+  .profile-content { grid-row: 4; }
   .text-profile-bio { line-height: 1.65; }
-  .topic-tags { margin-top: 3px; gap: 6px; }
-  .topic-tags span { font-size: 13px; padding: 4px 10px; }
-  .contact-links { grid-row: 4; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; padding: 1px 0; border-bottom: 1px solid var(--line); }
-  .contact-links .contact-link { justify-content: center; }
-  .contact-links .contact-label, .contact-links .contact-arrow { display: none; }
-  .contact-links .icon { width: 20px; height: 20px; }
+  .profile-research { margin-top: 8px; padding-top: 14px; }
   .home-section { margin-top: 30px; }
   .section-heading { flex-wrap: wrap; row-gap: 5px; }
   .section-heading h2 { font-size: 25px; }
@@ -492,7 +488,7 @@ summary:hover { color: var(--accent-dark); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  a, .year-heading > .icon, .social-rail .contact-label { transition: none; }
+  a, .year-heading > .icon, .is-rail .social-rail, .is-rail .contact-info { transition: none; }
 }
 @media (max-width: 420px) {
   .publication-tools { column-gap: 4px; }
@@ -503,7 +499,7 @@ summary:hover { color: var(--accent-dark); }
   .site-name { flex-basis: 100%; text-align: center; }
 }
 @media print {
-  .back-to-top, .copy-citation, .site-header, .site-footer, .social-rail, .latest-research, .visitor-map, .button-link, .skip-link { display: none; }
+  .back-to-top, .copy-citation, .site-header, .site-footer, .contact-dock, .latest-research, .visitor-map, .button-link, .skip-link { display: none; }
   body { background: white; }
   .card { box-shadow: none; break-inside: avoid; }
   .main-content { max-width: none; padding: 0; }
