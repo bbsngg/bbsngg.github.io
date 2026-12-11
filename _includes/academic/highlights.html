@@ -29,7 +29,7 @@
       {% endif %}
       {% endfor %}
     </div>
-    <p class="research-note" id="research-note" aria-live="polite">I study how AI agents can learn from experience while keeping their research open to scrutiny. When an experiment fails, a record of what went wrong can help an agent decide what to try next. Later, when a reviewer questions a result, that same record can help a scientist retrace the agent’s decisions and see what the evidence actually supports.</p>
+    <p class="research-note" id="research-note" aria-live="polite">I study how AI agents can teach themselves new skills and use them to accelerate scientific discovery. When an agent encounters an unfamiliar method in a paper, I want it to devise its own practice tasks, refine the skill, and help a scientist use it to test a new hypothesis. The result can then shape both the scientist’s next question and what the agent learns next.</p>
     <details class="research-archive">
       {% assign remaining = 0 %}
       {% for group in research.other %}{% assign remaining = remaining | plus: group.papers.size %}{% endfor %}
