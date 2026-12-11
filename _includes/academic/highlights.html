@@ -29,7 +29,7 @@
       {% endif %}
       {% endfor %}
     </div>
-    <p class="research-note" id="research-note" aria-live="polite">MileBench tested how models handle long image sequences. MM-Detect examined when data leaks inflate scores. My focus has shifted from testing models to helping agents learn from mistakes and verify claims.</p>
+    <p class="research-note" id="research-note" aria-live="polite">OpenSkill and TraceGym explore how agents learn from the web and their own mistakes. Dr. Claw and Medical AI Scientist ask how agents can use what they learn to plan experiments and write papers. At peer review, PremiseCheck uses a decision model to check reviewers’ claims against the paper. LEV studies how to make such decisions efficiently by adapting reasoning depth to task difficulty.</p>
     <details class="research-archive">
       {% assign remaining = 0 %}
       {% for group in research.other %}{% assign remaining = remaining | plus: group.papers.size %}{% endfor %}
