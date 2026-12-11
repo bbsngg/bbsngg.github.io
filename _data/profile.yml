@@ -13,20 +13,23 @@ linkedin: dingjie-song-a24505242
 twitter: bbsngg1002
 cv_link: "/files/DingjieSong_Academic_CV_en_20261207.pdf"
 short_bio: >
-  <p>At <a href="https://www.lehigh.edu/">Lehigh University</a>, I work with my advisor,
-  <a href="https://lichao-sun.github.io/">Prof. Lichao Sun</a>, on AI agents that learn new skills through practice.
-  In <a href="https://openlair.github.io/openskill/">OpenSkill</a>, agents turn what they read on the web into practice tasks.
-  During my summer 2026 internship at <a href="https://www.salesforceairesearch.com/">Salesforce AI Research</a>,
-  I worked on <a href="/files/TraceGym.pdf">TraceGym</a>, where agents practice by revisiting tasks they struggled with.</p>
-  <p>I’m especially interested in how these abilities can accelerate scientific discovery.
-  With <a href="https://openlair.github.io/dr-claw/">Dr. Claw</a>, we built a workspace where scientists can
-  guide coding agents from an experiment plan through to a manuscript.</p>
+  <p>Dingjie Song is a Ph.D. student in Computer Science and Engineering at
+  <a href="https://www.lehigh.edu/">Lehigh University</a>, advised by
+  <a href="https://lichao-sun.github.io/">Professor Lichao Sun</a>. He earned his bachelor’s and master’s degrees
+  in Software Engineering from <a href="https://www.nju.edu.cn/">Nanjing University</a> and has held research internships
+  at <a href="https://www.salesforceairesearch.com/">Salesforce AI Research</a> and
+  <a href="https://squirrelai.com/">Squirrel AI Learning</a>.</p>
+  <p>In <a href="/files/TraceGym.pdf">TraceGym</a>, Dingjie and his collaborators turn failed attempts into practice
+  tasks for agents. He also co-authored <a href="https://openlair.github.io/openskill/">OpenSkill</a>, where agents
+  learn new skills by designing practice tasks from what they read on the web. To support scientific research,
+  he helped build <a href="https://openlair.github.io/dr-claw/">Dr. Claw</a>, a workspace where researchers guide
+  coding agents as they plan experiments, run them, and write up the results.</p>
+  <p>His current research asks how agents can improve through practice and use what they learn to help scientists
+  test new hypotheses faster.</p>
 background_bio: >
-  <p>My earlier work focused on multimodal and medical language models.
-  I was a research intern at <a href="https://squirrelai.com/">Squirrel AI Learning</a> in 2024–2025.
-  Previously, I worked with <a href="https://wabyking.github.io/old.html">Dr. Benyou Wang</a>
-  at the <a href="https://freedomintelligence.github.io/">CUHK-Shenzhen NLP group</a> and earned my master’s degree at
-  <a href="https://nlp.nju.edu.cn/">Nanjing University</a>.</p>
+  <p>His earlier work focused on multimodal and medical language models. He worked with
+  <a href="https://wabyking.github.io/old.html">Dr. Benyou Wang</a> at the
+  <a href="https://freedomintelligence.github.io/">CUHK-Shenzhen NLP group</a>.</p>
 education:
 - name: Lehigh University
   institution: lehigh
