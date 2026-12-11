@@ -29,7 +29,7 @@
       {% endif %}
       {% endfor %}
     </div>
-    <p class="research-note" id="research-note" aria-live="polite">I study how AI agents can teach themselves new skills and use them to accelerate scientific discovery. When an agent encounters an unfamiliar method in a paper, I want it to devise its own practice tasks, refine the skill, and help a scientist use it to test a new hypothesis. The result can then shape both the scientist’s next question and what the agent learns next.</p>
+    <p class="research-note" id="research-note" aria-live="polite">I study how <strong>self-improving AI agents</strong> can <strong>accelerate scientific discovery</strong> by learning new methods and helping scientists test hypotheses.</p>
     <details class="research-archive">
       {% assign remaining = 0 %}
       {% for group in research.other %}{% assign remaining = remaining | plus: group.papers.size %}{% endfor %}

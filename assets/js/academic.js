@@ -47,7 +47,7 @@
   const map = document.querySelector('.research-map');
   if (map) {
     const note = map.querySelector('.research-note');
-    const overview = note.textContent;
+    const overview = [...note.childNodes];
     const flow = map.querySelector('.research-flow');
     const narrow = window.matchMedia('(max-width: 767px)');
     let selected = null;
@@ -70,7 +70,11 @@
     function explain(active) {
       const anchor = active && narrow.matches ? active.edge : flow;
       if (anchor.nextElementSibling !== note) anchor.after(note);
-      note.textContent = active ? active.edge.dataset.note : overview;
+      if (active) {
+        note.textContent = active.edge.dataset.note;
+      } else {
+        note.replaceChildren(...overview);
+      }
       map.querySelectorAll('.is-linked').forEach(paper => paper.classList.remove('is-linked'));
       active?.pair.forEach(paper => paper.classList.add('is-linked'));
       edges.forEach(item => item.edge.setAttribute('aria-pressed', String(item === selected)));
