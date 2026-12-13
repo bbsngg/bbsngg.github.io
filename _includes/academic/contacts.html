@@ -1,8 +1,8 @@
 {% unless include.inline %}<details class="contact-dock">
   <summary>{% include academic/icon.html name="email" %} Contact</summary>{% endunless %}
   <nav class="{% if include.inline %}inline-links{% else %}social-rail{% endif %}" aria-label="Contact and profiles">
-    {% assign contact_kinds = 'email,cv,scholar,github,linkedin,twitter' | split: ',' %}
-    {% if include.inline %}{% assign contact_kinds = 'email,scholar,github,cv' | split: ',' %}{% endif %}
+    {% assign contact_kinds = 'email,cv,scholar,semantic-scholar,github,linkedin,twitter' | split: ',' %}
+    {% if include.inline %}{% assign contact_kinds = 'email,cv,scholar,semantic-scholar,github,twitter' | split: ',' %}{% endif %}
     {% for kind in contact_kinds %}
       {% assign contact_url = nil %}
       {% case kind %}
@@ -21,6 +21,10 @@
           {% endif %}
           {% assign contact_label = 'Google Scholar' %}
           {% assign contact_detail = site.data.profile.primary_name %}
+        {% when 'semantic-scholar' %}
+          {% assign contact_url = site.data.profile.semantic_scholar %}
+          {% assign contact_label = 'Semantic Scholar' %}
+          {% assign contact_detail = site.data.profile.primary_name | prepend: 'Search for ' %}
         {% when 'github' %}
           {% if site.data.profile.github %}{% assign contact_url = site.data.profile.github | prepend: 'https://github.com/' %}{% endif %}
           {% assign contact_label = 'GitHub' %}
@@ -37,7 +41,9 @@
       {% if contact_url %}
       <a class="{% if include.inline %}quick{% else %}contact-link{% endif %}" href="{{ contact_url | escape }}" aria-label="{{ contact_label | escape }} · {{ contact_detail | escape }}">
         {% include academic/icon.html name=kind %}
-        {% if include.inline %}{{ contact_label }}{% else %}<span class="contact-info"><strong>{{ contact_label | escape }}</strong><span>{{ contact_detail | escape }}</span></span>{% endif %}
+        {% if include.inline %}
+          {% if kind == 'twitter' %}<span class="x-handle">{{ contact_detail | escape }}</span>{% else %}{{ contact_label | escape }}{% endif %}
+        {% else %}<span class="contact-info"><strong>{{ contact_label | escape }}</strong><span>{{ contact_detail | escape }}</span></span>{% endif %}
       </a>
       {% endif %}
     {% endfor %}

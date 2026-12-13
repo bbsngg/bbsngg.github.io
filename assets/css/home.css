@@ -11,8 +11,8 @@ body {background:var(--surface)}
 .profile-tagline{font-size:23px;line-height:1.35;max-width:100%;text-wrap:balance;margin-bottom:11px}
 .text-profile-position{font-size:16px;line-height:1.55}
 .profile-content{grid-column:1;display:flex;gap:24px;align-items:center}
-.inline-links{display:flex;gap:25px;align-items:center}
-.quick{display:inline-flex;align-items:center;gap:6px;min-height:38px;font-size:15px;font-weight:700}
+.inline-links{display:flex;flex-wrap:wrap;gap:0 clamp(14px,1.6vw,22px);align-items:center}
+.quick{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;min-height:38px;font-size:15px;font-weight:700}
 .quick .icon{width:18px;height:18px}
 .profile-background{font-size:15px}
 .profile-background summary{font-size:15px;font-weight:400;color:var(--muted)}
@@ -55,7 +55,7 @@ body {background:var(--surface)}
 .portrait{width:68px;height:68px}
 .profile-tagline{font-size:19px;line-height:1.35;margin:0;text-wrap:pretty}
 .text-profile-position{font-size:15px;line-height:1.45}
-.inline-links{width:100%;justify-content:space-between;gap:3px}
+.inline-links{width:100%;justify-content:space-between;gap:0 8px}
 .quick{font-size:14px;gap:4px}
 .quick .icon{width:16px;height:16px}
 .profile-content {display:block}
@@ -292,6 +292,10 @@ body:has(#paper-preview[open]) {overflow:hidden}
   .experience-card h2,.closing-grid h2 {margin-bottom:15px}
   .site-footer {padding-inline:20px}
   .inline-links .quick {min-height:42px}
+}
+@media (max-width:600px) {
+  .inline-links {display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content}
+  .inline-links .x-handle {display:none}
 }
 @media (max-width:365px) {
   .profile-intro h1 {font-size:30px}
