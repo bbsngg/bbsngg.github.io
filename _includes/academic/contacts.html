@@ -1,9 +1,9 @@
 {% unless include.inline %}<details class="contact-dock">
   <summary>{% include academic/icon.html name="email" %} Contact</summary>{% endunless %}
   <nav class="{% if include.inline %}inline-links{% else %}social-rail{% endif %}" aria-label="Contact and profiles">
-    {% assign contact_kinds = 'email,cv,scholar,semantic-scholar,github,linkedin,twitter' | split: ',' %}
-    {% if include.inline %}{% assign contact_kinds = 'email,cv,scholar,semantic-scholar,github,twitter' | split: ',' %}{% endif %}
+    {% assign contact_kinds = 'scholar,semantic-scholar,cv,email,github,linkedin,twitter' | split: ',' %}
     {% for kind in contact_kinds %}
+      {% if include.inline and kind == 'linkedin' %}{% continue %}{% endif %}
       {% assign contact_url = nil %}
       {% case kind %}
         {% when 'email' %}
