@@ -1,0 +1,61 @@
+# Use the paper's original numbering. Unless overridden, use the existing image.
+# https://arxiv.org/html/2609.00365v1/figures/vibelab-layered-framework.png
+_publications/dr-claw.md:
+  image: /images/pubs/dr-claw-framework.png
+  number: 1
+  caption: Human and agent roles in Dr. Claw
+  alt: Researchers set goals and review decisions. Agents carry out research tasks and record results in shared project state.
+# https://openlair.github.io/openskill/assets/fig2_openskill.png
+_publications/2606.06741.md:
+  image: /images/pubs/openskill-framework.png
+  number: 2
+  caption: OpenSkill training and evaluation
+  alt: An agent gathers knowledge, builds a skill plan, and tests it on practice tasks before evaluation.
+# /files/TraceGym.pdf#page=2
+_publications/tracegym.md:
+  image: /images/pubs/tracegym-fig1.png
+  number: 1
+  caption: From a failed action to a practice task
+  alt: A failed self-check becomes a new terminal task with an independent verifier.
+# https://openlair.github.io/lev/assets/method.svg
+_publications/2610.20951.md:
+  image: /images/pubs/lev-method.svg
+  number: 3
+  caption: Loop depth and stopping in LEV
+  alt: Four passes through a shared decoder with an exit decision at each step.
+# https://openlair.github.io/premisecheck/static/images/pipeline.webp
+_publications/2610.21046.md:
+  image: /images/pubs/premisecheck-pipeline.webp
+  number: 4
+  caption: Checking a review against a paper
+  alt: PremiseCheck decomposes a review into claims, routes and verifies them, then combines their scores.
+# https://arxiv.org/pdf/2603.28589v1#page=3
+_publications/2603.28589.md:
+  image: /images/pubs/med-ai-fig1ab.png
+  number: 1a–b
+  caption: Clinical workflow and Med-AI Bench
+  alt: A medical research workflow, its inputs and tools, and the task distribution of Med-AI Bench.
+# https://arxiv.org/pdf/2411.03823v3#page=3
+_publications/2411.03823.md:
+  image: /images/pubs/mm-detect-fig2.png
+  number: 2
+  caption: MM-Detect evaluation pipeline
+  alt: MM-Detect tests model responses by reordering answer options and hiding words in captions.
+# https://arxiv.org/pdf/2409.02889v3#page=4
+_publications/2409.02889.md:
+  image: /images/pubs/longllava-fig1.png
+  number: 1
+  caption: LongLLaVA architecture
+  alt: Vision tokens pass through a projector into a language model with Mamba and Transformer layers.
+# https://arxiv.org/pdf/2409.10994v3#page=3
+_publications/2409.10994.md:
+  image: /images/pubs/trim-fig3.png
+  number: 3
+  caption: Visual token selection in TRIM
+  alt: TRIM ranks image patches by their similarity to a text prompt and passes selected visual tokens to the language model.
+# https://arxiv.org/pdf/2404.18532v2#page=1
+_publications/2404.18532.md:
+  image: /images/pubs/milebench-fig1.png
+  number: 1
+  caption: Performance as image count increases
+  alt: Line chart comparing multimodal models on tasks with increasing numbers of input images.

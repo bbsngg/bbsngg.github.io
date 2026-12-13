@@ -1,9 +1,15 @@
 {% assign item = include.item %}
 <!-- Adapted from academic-homepage's publication_item.html (MIT). -->
-<article class="publication-item {% unless item.cover %}publication-text-only{% endunless %}">
-  {% if item.cover %}
+<article {% if include.selected %}data-work="{{ item.path | escape }}" {% endif %}class="publication-item {% unless item.cover %}publication-text-only{% endunless %}">
+  {% assign figure = nil %}
+  {% if include.selected %}{% assign figure = site.data.selected_figures[item.path] %}{% endif %}
+  {% assign artwork = figure.image | default: item.cover %}
+  {% if artwork %}
   <a class="publication-cover" href="{{ item.paper_url }}" tabindex="-1" aria-hidden="true">
-    <img src="{{ item.cover | relative_url }}" alt="" loading="lazy" decoding="async" width="220" height="152">
+    <img src="{{ artwork | relative_url }}" alt="{{ figure.alt | escape }}" loading="lazy" decoding="async" width="220" height="152">
+    {% if figure %}
+    <span class="figure-caption"><em>Fig. {{ figure.number }}.</em> {{ figure.caption | escape }}</span>
+    {% endif %}
   </a>
   {% endif %}
   <div class="publication-body">
@@ -11,7 +17,12 @@
       <{% if include.selected %}h4{% else %}h3{% endif %}><a href="{{ item.paper_url }}">{{ item.title | escape }}</a></{% if include.selected %}h4{% else %}h3{% endif %}>
       {% if item.author_role %}<span class="author-role">{% if item.author_role == "co-first" %}Co-first author{% else %}First author{% endif %}</span>{% endif %}
     </div>
+    {% if include.selected and item.authors.size > 4 %}
+    <details class="byline">
+      <summary><span class="short-authors">{% for author in item.authors limit: 3 %}{% if author contains site.data.profile.primary_name %}<strong>{{ author | escape }}</strong>{% else %}{{ author | escape }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %} <em>+{{ item.authors.size | minus: 3 }} more</em></span><span class="collapse-authors">Show fewer authors</span></summary>
+    {% endif %}
     <p class="authors">{% for author in item.authors %}{% if author contains site.data.profile.primary_name %}<strong>{{ author | escape }}</strong>{% else %}{{ author | escape }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+    {% if include.selected and item.authors.size > 4 %}</details>{% endif %}
     <p class="publication-venue">{{ item.pub }}</p>
     {% include academic/tldr.html item=item %}
     <div class="publication-tools">

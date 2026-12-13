@@ -7,24 +7,34 @@ redirect_from:
   - /about/
   - /about.html
 ---
-{% include academic/latest.html %}
 {% include academic/profile.html %}
-{% include academic/experience.html %}
 {% include academic/news.html %}
 <section class="home-section" aria-labelledby="publications">
   <div class="section-heading">
-    <h2 id="publications">{% include academic/icon.html name="cv" %} Selected Publications</h2>
-    <a href="{{ '/publications/' | relative_url }}">View all publications →</a>
+    <h2 id="publications">Selected Publications</h2>
+    <a href="{{ '/publications/' | relative_url }}">All publications →</a>
   </div>
   <p class="muted small">* denotes equal contribution.</p>
   {% include academic/publications.html selected=true %}
-  <p class="browse-all"><a href="{{ '/publications/' | relative_url }}">Browse all publications →</a></p>
+
 </section>
+{% include academic/experience.html %}
 <div class="closing-grid">
   {% include academic/grants.html %}
   {% include academic/awards.html %}
   {% include academic/service.html %}
 </div>
-<div class="visitor-map">
-  <a href="https://mapmyvisitors.com/web/1bvss" aria-label="Visitor map"><img src="https://mapmyvisitors.com/map.png?cl=ffffff&amp;w=300&amp;t=tt&amp;d=pJ1pgUuPoKJii9Zaz72RjAS-htRZQIO-WrxhoD-fe6Y&amp;co=2d78ad&amp;ct=ffffff" alt="Map of homepage visitors" loading="lazy" width="300" height="180"></a>
-</div>
+<p class="map-link"><a href="https://mapmyvisitors.com/web/1bvss">Visitor map ↗</a></p>
+<dialog id="paper-preview" aria-labelledby="preview-title">
+  <form method="dialog"><button autofocus aria-label="Close preview">×</button></form>
+  <h2 id="preview-title"></h2>
+  <p class="publication-venue"></p>
+  <figure class="preview-figure">
+    <div class="figure-viewport">
+      <button class="figure-zoom" type="button" aria-label="Enlarge figure" aria-pressed="false"><img class="preview-image" alt=""></button>
+    </div>
+    <figcaption><span></span><button type="button" class="zoom-label">Zoom in</button></figcaption>
+  </figure>
+  <p class="preview-description"></p>
+  <div class="preview-links"></div>
+</dialog>

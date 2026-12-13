@@ -1,7 +1,8 @@
-<details class="contact-dock">
-  <summary>{% include academic/icon.html name="email" %} Contact</summary>
-  <nav class="social-rail" aria-label="Contact and profiles">
+{% unless include.inline %}<details class="contact-dock">
+  <summary>{% include academic/icon.html name="email" %} Contact</summary>{% endunless %}
+  <nav class="{% if include.inline %}inline-links{% else %}social-rail{% endif %}" aria-label="Contact and profiles">
     {% assign contact_kinds = 'email,cv,scholar,github,linkedin,twitter' | split: ',' %}
+    {% if include.inline %}{% assign contact_kinds = 'email,scholar,github,cv' | split: ',' %}{% endif %}
     {% for kind in contact_kinds %}
       {% assign contact_url = nil %}
       {% case kind %}
@@ -34,11 +35,11 @@
           {% assign contact_detail = site.data.profile.twitter | prepend: '@' %}
       {% endcase %}
       {% if contact_url %}
-      <a class="contact-link" href="{{ contact_url | escape }}" aria-label="{{ contact_label | escape }} · {{ contact_detail | escape }}">
+      <a class="{% if include.inline %}quick{% else %}contact-link{% endif %}" href="{{ contact_url | escape }}" aria-label="{{ contact_label | escape }} · {{ contact_detail | escape }}">
         {% include academic/icon.html name=kind %}
-        <span class="contact-info"><strong>{{ contact_label | escape }}</strong><span>{{ contact_detail | escape }}</span></span>
+        {% if include.inline %}{{ contact_label }}{% else %}<span class="contact-info"><strong>{{ contact_label | escape }}</strong><span>{{ contact_detail | escape }}</span></span>{% endif %}
       </a>
       {% endif %}
     {% endfor %}
   </nav>
-</details>
+{% unless include.inline %}</details>{% endunless %}

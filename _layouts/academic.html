@@ -33,6 +33,10 @@
   <link rel="stylesheet" href="{{ '/assets/css/bootstrap.min.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/academic-base.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  {% if page.url == '/' %}
+  <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  <script src="{{ '/assets/js/home.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+  {% endif %}
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":{{ site.data.profile.primary_name | jsonify }},"url":{{ '/' | absolute_url | jsonify }},"image":{{ site.data.profile.portrait_url | absolute_url | jsonify }},"jobTitle":"Ph.D. Student","affiliation":{"@type":"CollegeOrUniversity","name":"Lehigh University"},"sameAs":["https://github.com/bbsngg","https://scholar.google.com/citations?user=YLQ8DCsAAAAJ"]}
   </script>
@@ -50,7 +54,7 @@
       </div>
     </nav>
   </header>
-  {% include academic/contacts.html %}
+  {% unless page.url == '/' %}{% include academic/contacts.html %}{% endunless %}
   <main class="container-lg main-content" id="main-content" tabindex="-1">
     {{ content }}
   </main>
