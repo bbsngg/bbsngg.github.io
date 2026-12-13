@@ -433,6 +433,9 @@ summary:hover { color: var(--accent-dark); }
 .publication-coverage[data-coverage="news"] .coverage-label .icon { color: light-dark(#08794d, #62dca2); }
 .publication-coverage[data-coverage="wechat"] .coverage-links { gap: 5px; }
 .coverage-links a[hreflang="zh-CN"] {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   padding: 1px 8px;
   border-radius: 5px;
   color: light-dark(#116441, #8aebbc);

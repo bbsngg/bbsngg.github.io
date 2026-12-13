@@ -40,6 +40,14 @@ coverage:
       - label: Hugging Face Daily Papers
         url: https://huggingface.co/papers/2609.00365
         icon: news
+      - label: LinkedIn
+        author: Lehigh Engineering
+        url: https://www.linkedin.com/posts/lehighengineering_lehighengineers-computerscience-opensourcesoftware-activity-7465046208819003393-JLCC
+        icon: linkedin
+      - label: LinkedIn
+        author: Lichao Sun
+        url: https://www.linkedin.com/posts/lichao-james-sun-b273a290_github-openlairdr-claw-a-super-ai-lab-activity-7439630342581510144-MNmf
+        icon: linkedin
   - label: Talk and live demo at Lehigh’s Agentic AI Meetup · Nov 6, 2026
     icon: experience
 list_order: 10
