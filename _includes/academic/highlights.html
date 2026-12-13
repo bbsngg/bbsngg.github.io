@@ -33,10 +33,13 @@
     <details class="research-archive">
       {% assign remaining = 0 %}
       {% for group in research.other %}{% assign remaining = remaining | plus: group.papers.size %}{% endfor %}
-      <summary>Earlier and related work <span>({{ remaining }} papers)</span></summary>
+      <summary>{% include academic/icon.html name="chevron" %} Earlier and related work <span>({{ remaining }} papers)</span></summary>
       {% for group in research.other %}
       <div class="research-group">
-        <h4>{{ group.title | escape }}</h4>
+        <h4>
+          {% if group.icon %}{% include academic/icon.html name=group.icon %}{% endif %}
+          {{ group.title | escape }}
+        </h4>
         <div>
         {% if group.context %}<p>{{ group.context | escape }}</p>{% endif %}
         <ul class="list-unstyled">

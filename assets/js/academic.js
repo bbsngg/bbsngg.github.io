@@ -100,6 +100,61 @@
         if (event.key === 'Escape') { selected = null; explain(null); }
       });
     });
+
+    // On wide screens the three illustrations share a row. On small screens
+    // start each illustration or connector only when it scrolls into view.
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    if (motion.matches && 'IntersectionObserver' in window) {
+      const drawings = new Set(flow.querySelectorAll('.stage-art, .research-curve'));
+      const archive = map.querySelector('.research-archive');
+      let nextRow = 0;
+      function enter(element, delay) {
+        observer.unobserve(element);
+        drawings.delete(element);
+        element.style.setProperty('--start', delay + 'ms');
+        element.classList.add('is-entering');
+      }
+      const observer = new IntersectionObserver(entries => {
+        const now = performance.now();
+        let step = 0;
+        for (const {target, isIntersecting} of entries) {
+          if (!isIntersecting || !motion.matches) continue;
+          if (target.matches('.research-group')) {
+            if (!archive.open) continue;
+            // Rows can cross the expanding disclosure edge in separate frames.
+            nextRow = Math.max(now, nextRow);
+            enter(target, nextRow - now);
+            nextRow += 75;
+          } else if (narrow.matches) {
+            enter(target, step++ * 200);
+          } else {
+            drawings.forEach(art => enter(art, step++ * 280));
+          }
+        }
+      }, {rootMargin: '0px 0px -32px 0px'});
+      drawings.forEach(art => observer.observe(art));
+
+      function reset(element) {
+        if (!element.classList.contains('is-entering')) return;
+        element.classList.remove('is-entering');
+        element.style.removeProperty('--start');
+      }
+      map.addEventListener('animationend', event => reset(event.target));
+      map.addEventListener('animationcancel', event => reset(event.target));
+      function observeGroups() {
+        nextRow = 0;
+        archive.querySelectorAll('.research-group').forEach(group => {
+          if (archive.open) {
+            observer.observe(group);
+          } else {
+            observer.unobserve(group);
+            reset(group);
+          }
+        });
+      }
+      archive.addEventListener('toggle', observeGroups);
+      if (archive.open) observeGroups();
+    }
   }
   const topLink = document.querySelector('.back-to-top');
   if (topLink) {
