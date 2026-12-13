@@ -24,7 +24,7 @@
         {% when 'semantic-scholar' %}
           {% assign contact_url = site.data.profile.semantic_scholar %}
           {% assign contact_label = 'Semantic Scholar' %}
-          {% assign contact_detail = site.data.profile.primary_name | prepend: 'Search for ' %}
+          {% assign contact_detail = site.data.profile.primary_name %}
         {% when 'github' %}
           {% if site.data.profile.github %}{% assign contact_url = site.data.profile.github | prepend: 'https://github.com/' %}{% endif %}
           {% assign contact_label = 'GitHub' %}
