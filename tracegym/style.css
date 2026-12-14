@@ -131,6 +131,30 @@ h1, .wordmark {
   letter-spacing: -.055em;
 }
 h1 img, .wordmark img { width: 1.03em; margin-top: -.05em; }
+/* The same failed and verified checks frame the README title. */
+.trace-rail { display: none; }
+@media screen and (min-width: 701px) {
+  .trace-rail {
+    display: block;
+    flex: 0 1 auto;
+    width: min(18vw, 235px);
+    height: 1em;
+    min-width: 0;
+    margin-inline: .15em;
+    stroke: none;
+    stroke-width: 2.4;
+  }
+  .trace-rail .packet { opacity: 0; }
+}
+@media screen and (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  body:has(#walkthrough.playing) .packet { animation: transmit 1.55s ease-in-out 2; }
+  body:has(#walkthrough.playing) .trace-rail:last-child .packet { animation-delay: .8s; }
+  @keyframes transmit {
+    from { opacity: 0; transform: translateX(0); }
+    15%, 85% { opacity: 1; }
+    to { opacity: 0; transform: translateX(248px); }
+  }
+}
 .subtitle {
   color: var(--paper);
   font: 440 clamp(1.75rem, 2.55vw, 2.25rem)/1.12 var(--serif);
@@ -473,7 +497,9 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
   display: flex;
   align-items: center;
 }
+.walkthrough, .film { border-radius: 16px; }
 .transport {
+  border-radius: 16px 16px 0 0;
   background: var(--sky);
   justify-content: space-between;
   padding: 10px 16px;
@@ -493,7 +519,14 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
 .steps { gap: .25em; }
 .steps button { padding: 0 1.12em; }
 .steps button:hover, .paging button:not(:disabled):hover { background: var(--light); }
-.steps button[aria-pressed="true"] { background: var(--paper); color: var(--blue); }
+.steps button[aria-pressed="true"], .shots button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--blue);
+}
+:is(.steps, .shots) button[aria-pressed="true"]:not(:focus-visible) {
+  outline: 1px solid #b5d4f2;
+  outline-offset: -1px;
+}
 .transport .play { width: 7rem; background: var(--navy); color: var(--paper); }
 .play:hover { background: var(--blue); }
 .play svg { color: var(--mint); width: 1em; }
@@ -732,7 +765,6 @@ figure.animated-figure:not(.example) { display: block; }
 .shots { display: flex; align-items: center; gap: 3px; }
 .shots button { padding: 0 1em; }
 .shots button:hover { background: var(--light); }
-.shots button[aria-pressed="true"] { background: white; color: var(--blue); }
 .film .expand { white-space: nowrap; padding-inline: .35em; margin: 0; }
 .frame {
   padding: 25px 27px;
@@ -759,6 +791,7 @@ figure.animated-figure:not(.example) { display: block; }
 .glance .sample-wide { grid-column: 1 / -1; }
 .sample-small { display: none; }
 .director {
+  border-radius: 0 0 16px 16px;
   display: flex;
   align-items: center;
   gap: 22px;
@@ -921,7 +954,14 @@ figure.animated-figure:not(.example) { display: block; }
 .table-toggle:hover { background: var(--blue); }
 .table-toggle .pause-icon, .table-scroll.playing .play-icon { display: none; }
 .table-scroll.playing .pause-icon { display: inline; }
+.table-scroll table { border-collapse: separate; border-spacing: 0; }
+.table-scroll thead th:first-child { border-radius: 12px 0 0; }
+.table-scroll thead th:last-child { border-radius: 0 12px 0 0; }
 .table-scroll td { width: 43%; }
+.table-scroll .highlight td > span:not(.measure) {
+  color: #006858;
+  font-weight: 650;
+}
 .table-scroll tbody th { position: relative; }
 .table-scroll tbody th::before {
   content: "";
@@ -938,8 +978,8 @@ figure.animated-figure:not(.example) { display: block; }
   margin-top: 9px;
   margin-bottom: 3px;
   height: 10px;
-  background: #c8ddef;
-  border-radius: 2px;
+  background: #d4e5f6;
+  border-radius: 4px;
 }
 .score-fill {
   display: block;
@@ -950,7 +990,7 @@ figure.animated-figure:not(.example) { display: block; }
   border-radius: inherit;
 }
 .highlight .score-fill { background: var(--blue); }
-.score-gain { position: absolute; inset: 0 0 0 auto; background: #007c6d; }
+.score-gain { position: absolute; inset: 0 0 0 auto; background: #007c6d; border-radius: 0 4px 4px 0; }
 .reference-mark, .baseline-key::before {
   width: 2px;
   height: 18px;
