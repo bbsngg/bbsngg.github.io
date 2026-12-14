@@ -177,7 +177,6 @@ sup { font-size: .72em; color: var(--mint); margin-left: .14em; line-height: 0; 
 .btn:hover { color: var(--navy); background: var(--paper); }
 .btn.primary { color: var(--navy); background: var(--mint); }
 .btn.primary:hover { background: var(--paper); }
-.btn:disabled { color: #aec4de; background: #173456; }
 .text-link { margin-top: .6em; }
 .text-link:hover, .expand:hover, footer a:not(.wordmark):hover { text-decoration: underline; }
 
@@ -409,7 +408,7 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
 @media (max-width: 490px) {
   .actions { display: grid; grid-template-columns: auto 1fr auto; }
   .actions .btn { font-size: .875rem; padding-inline: 8px; gap: 4px; }
-  .actions button svg { display: none; }
+  .actions .repo svg { display: none; }
   .authors { font-size: .94rem; column-gap: .9em; }
   .affiliations { margin-top: 9px; }
   nav .wrap { width: calc(100% - 20px); }
