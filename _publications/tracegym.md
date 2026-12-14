@@ -1,7 +1,7 @@
 ---
 title: 'TraceGym: Failure-Driven Environment Synthesis for Training Terminal Agents'
 collection: publications
-paper_url: "/files/TraceGym.pdf"
+paper_url: "/tracegym/"
 authors:
 - Dingjie Song
 - Yutong Dai
@@ -19,6 +19,7 @@ short_title: TraceGym
 abstract: Terminal agents repeat the same kinds of mistakes across tasks. TraceGym turns these failures into executable training environments that put the agent back in the situation where it erred, using the task's existing verifier as the only reward. It produces 225 environments and lifts Qwen3.6-27B on Terminal-Bench 2.1 from 48.8% to 56.2%.
 links:
   Paper: "/files/TraceGym.pdf"
+  Project: "/tracegym/"
 list_order: 0
 catalog: true
 permalink: "/publication/tracegym/"

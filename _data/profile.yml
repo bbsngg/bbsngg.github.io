@@ -20,7 +20,7 @@ short_bio: >
   in Software Engineering from <a href="https://www.nju.edu.cn/">Nanjing University</a> and has held research internships
   at <a href="https://www.salesforceairesearch.com/">Salesforce AI Research</a> and
   <a href="https://squirrelai.com/">Squirrel AI Learning</a>.</p>
-  <p>In <a href="/files/TraceGym.pdf">TraceGym</a>, Dingjie and his collaborators turn failed attempts into practice
+  <p>In <a href="/tracegym/">TraceGym</a>, Dingjie and his collaborators turn failed attempts into practice
   tasks for agents. He also co-authored <a href="https://openlair.github.io/openskill/">OpenSkill</a>, where agents
   learn new skills by designing practice tasks from what they read on the web. To support scientific research,
   he helped build <a href="https://openlair.github.io/dr-claw/">Dr. Claw</a>, a workspace where researchers guide

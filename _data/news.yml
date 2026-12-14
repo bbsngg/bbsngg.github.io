@@ -2,7 +2,7 @@
   summary: Dr. Claw talk and live demo at Lehigh’s Agentic AI Meetup
   text: "🎤 Presented [Dr. Claw](https://github.com/OpenLAIR/dr-claw) at Lehigh’s Agentic AI Meetup with a live demo."
 - date: Oct 2026
-  text: "📃 My Salesforce AI Research project [TraceGym](/files/TraceGym.pdf) turns agent failures into training environments."
+  text: "📃 My Salesforce AI Research project [TraceGym](/tracegym/) turns agent failures into training environments."
 - date: Aug 2026
   text: "🎉 [EMNLP 2026](https://2026.emnlp.org/) accepted [OpenSkill](https://openlair.github.io/openskill/) (main), [Dr. Claw](https://github.com/OpenLAIR/dr-claw) (demo), and [ClawBench](https://claw-bench.com) (Findings)."
 - date: June 2026
