@@ -1,3 +1,6 @@
+- date: Dec 2026
+  summary: "New blog: How hackable are the agent benchmarks frontier labs report?"
+  text: "📝 New blog with Gradient Network: [How Hackable Are the Agent Benchmarks Frontier Labs Report?](/blogs/hackable-agent-benchmarks/) We audited 15 agent benchmarks that frontier labs report, and every one has tasks whose flaws can flip pass/fail. [中文版](/blogs/hackable-agent-benchmarks/zh.html)"
 - date: Nov 2026
   summary: Dr. Claw talk and live demo at Lehigh’s Agentic AI Meetup
   text: "🎤 Presented [Dr. Claw](https://github.com/OpenLAIR/dr-claw) at Lehigh’s Agentic AI Meetup with a live demo."
