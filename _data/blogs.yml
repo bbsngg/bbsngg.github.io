@@ -4,4 +4,4 @@
   zh_url: /blogs/hackable-agent-benchmarks/zh.html
   date: "Dec 14, 2026"
   byline: "Gradient Network"
-  summary: "We audited 1,417 tasks from 15 agent benchmarks that frontier labs report. Across all 15, 17% to 96% of tasks have a serious flaw that can flip pass/fail."
+  summary: "We submitted a performance patch that makes nothing faster, and SWE-bench Pro gave it full marks. Across 1,417 tasks from 15 agent benchmarks that frontier labs cite, every benchmark has holes: 17% to 96% of tasks have a flaw that can flip pass/fail."
