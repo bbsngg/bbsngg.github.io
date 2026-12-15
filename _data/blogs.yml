@@ -1,0 +1,7 @@
+# Blog posts listed on /blogs/ (newest first). Each post is a static page under /blogs/<slug>/.
+- title: "How Hackable Are the Agent Benchmarks Frontier Labs Report?"
+  url: /blogs/hackable-agent-benchmarks/
+  zh_url: /blogs/hackable-agent-benchmarks/zh.html
+  date: "Dec 14, 2026"
+  byline: "Gradient Network"
+  summary: "We audited 1,417 tasks from 15 agent benchmarks that frontier labs report. Across all 15, 17% to 96% of tasks have a serious flaw that can flip pass/fail."

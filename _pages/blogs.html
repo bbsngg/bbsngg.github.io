@@ -1,0 +1,33 @@
+---
+layout: academic
+title: "Blog"
+permalink: /blogs/
+description: "Blog posts by Dingjie Song and collaborators."
+---
+<style>
+  .blog-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+  .blog-item { padding: 22px 26px; }
+  .blog-item h2 { font-size: 24px; font-weight: 600; line-height: 1.3; margin: 6px 0 10px; }
+  .blog-item h2 a { color: inherit; text-decoration: none; }
+  .blog-item h2 a:hover, .blog-item h2 a:focus-visible { text-decoration: underline; }
+  .blog-item p { margin: 0 0 12px; }
+  .blog-meta { font-size: 14px; }
+  .blog-links { display: flex; gap: 14px; font-size: 14px; }
+  @media (max-width: 575px) { .blog-item { padding: 18px 16px; } .blog-item h2 { font-size: 21px; } }
+</style>
+<header class="page-heading">
+  <div><h1>Blog</h1><p>Research notes and audits.</p></div>
+</header>
+<ul class="blog-list">
+  {% for post in site.data.blogs %}
+  <li class="card blog-item">
+    <div class="blog-meta muted"><span class="date">{{ post.date }}</span>{% if post.byline %} · {{ post.byline }}{% endif %}</div>
+    <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+    {% if post.summary %}<p class="muted">{{ post.summary }}</p>{% endif %}
+    <div class="blog-links">
+      <a href="{{ post.url | relative_url }}">Read →</a>
+      {% if post.zh_url %}<a href="{{ post.zh_url | relative_url }}" lang="zh">中文版</a>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
