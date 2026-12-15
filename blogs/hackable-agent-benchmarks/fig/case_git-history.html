@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four cases: skip the work and pass, do the work and fail</title>
+<meta name="claude:search" content="Four collapsible case studies for a research blog post auditing agent benchmarks, each with an animated panel: a speed task with timing switched off, a test that contradicts the task statement, a fix left in the image&#x27;s git history, and a shared grader that deletes a submitted test file.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<style>
+:root{color-scheme:light;--page:#f1ebdf;--surface:#fbf8f1;--ink:#1c1a17;--ink2:#6d665b;--grid:#e3dccd;--axis:#b9b0a0;
+--line:color-mix(in srgb,var(--ink) 14%,transparent);--tipbg:#fffdf8;--red:#c8372d;--violet:#5a48c2;--amber:#b97d00;--green:#2c7a4b;--grey:#4976b0}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}}
+:root[data-theme=dark]{color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(14px,4vw,52px)}
+.serif,.ftitle,h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.01em}
+figure.plate{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px);
+box-shadow:0 1px 0 var(--tipbg) inset,0 18px 40px -28px var(--line)}
+.kicker{font:600 12px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.ftitle{font-size:clamp(24px,3.6vw,32px);line-height:1.14;font-weight:700;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:62ch;margin:0 0 16px;font-size:17px;color:var(--ink2)}
+.lede b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px}
+.bar .grow{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-width:32px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--ink2);border:0;padding:0 13px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg.quiet{border-color:var(--axis)}.seg.quiet button{font-weight:500;font-size:13px;min-height:32px}
+@media (max-width:400px){.seg{flex-wrap:nowrap;max-width:100%;border-radius:18px}.seg button{flex:0 1 auto;padding:4px 9px;font-size:13px;line-height:1.2}}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.seg button:focus-visible{outline-color:currentColor;outline-offset:-3px}
+.linkish{font:600 13px ui-sans-serif,system-ui,sans-serif;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;padding:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--ink2)}
+.key li{display:flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block;flex:none}
+.cap{margin-top:18px;border-top:1px solid var(--grid);padding-top:12px;font-size:13.5px;color:var(--ink2)}
+.cap p{margin:0 0 8px}.cap b{color:var(--ink);font-weight:600}.cap a{color:inherit}
+.cap code{font-size:12.5px;overflow-wrap:anywhere}
+.cap details{margin:2px 0 0}.cap summary{min-height:32px;cursor:pointer;color:var(--ink2);font-size:12.5px;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.cap summary::-webkit-details-marker{display:none}.cap summary::before{content:"+";font:600 13px/1 ui-monospace,monospace;color:var(--ink2)}
+.cap details[open] summary::before{content:"\2212"}.cap details[open]>summary{margin-bottom:8px}
+.cap summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:3px}
+.n{font-variant-numeric:tabular-nums}
+.mono,code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--tipbg);color:var(--ink);border:1px solid var(--line);
+border-radius:8px;box-shadow:0 4px 16px var(--line);padding:9px 11px;font-size:13px;line-height:1.4;max-width:280px;opacity:0}
+.tip.on{opacity:1}.tip b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;background:var(--tipbg)}
+.t caption{text-align:left;font-weight:600;padding:0 0 8px}
+.t th,.t td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+.t th{font-weight:600;color:var(--ink2);font-size:13px}
+.t td.n,.t th.n{text-align:right;white-space:nowrap}
+.tcap{font-size:13.5px;color:var(--ink2);margin:0 0 8px}
+.stamp2{display:inline-block;font:800 clamp(18px,3.2vw,26px)/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;
+text-transform:uppercase;padding:.28em .5em;border:.16em solid currentColor;border-radius:.22em;transform:rotate(-7deg);
+color:var(--ink);white-space:nowrap}
+.stamp2.ok{border-color:var(--green)}.stamp2.bad{border-color:var(--red)}.stamp2.vio{border-color:var(--violet)}
+.stamp2.thud{animation:thud .42s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes thud{0%{transform:rotate(-14deg) scale(2.4);opacity:0}60%{opacity:.95}100%{transform:rotate(-7deg) scale(1);opacity:.92}}
+.guide{margin:0 0 14px;padding:8px 0;border-block:1px solid var(--grid);display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px}
+.transport,.points{display:flex;align-items:center;flex-wrap:wrap}
+.transport button{min-height:34px;min-width:32px;color:var(--ink);font:600 13px system-ui;border:0;background:none;cursor:pointer;border-radius:8px}
+.transport button:hover{background:var(--grid)}
+.transport .play{width:62px;background:var(--ink);color:var(--surface)}
+.transport button:disabled{color:var(--axis);cursor:default}
+.transport .play:hover{background:var(--ink2)}
+.guide.finished .again{text-decoration:underline;text-underline-offset:3px}
+.points{margin-left:5px;flex:none}
+.points button{padding:0;display:grid;place-items:center}
+.points button::before{content:"";border:1px solid var(--ink2);width:7px;height:7px;border-radius:50%}
+.points [aria-current=step]::before{background:var(--ink);border-color:var(--ink);width:9px;height:9px}
+.narration{display:grid;flex:1 1 250px;font:500 14px/1.4 system-ui;color:var(--ink)}
+.narration span{grid-area:1/1;visibility:hidden;align-self:center}
+.narration .current{visibility:visible}
+@media(max-width:420px){.transport{flex-wrap:wrap;justify-content:center;width:100%}.points{margin:0}}
+@media(max-width:360px){.points{flex-basis:100%;justify-content:center}}
+@media print{.guide,.tip{display:none!important}*{print-color-adjust:exact;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.stamp2.thud{animation:none}}
+body,button,svg text,.t th,.t td{font-variant-numeric:tabular-nums}
+.embedded{--page:#fffefa;--surface:var(--page)}
+@media(prefers-color-scheme:dark){.embedded{--page:#191b1a;--surface:var(--page)}}
+.embedded .wrap{padding:0}
+.embedded figure.plate{padding:14px 0 6px;border:0;border-radius:0;box-shadow:none;display:flow-root}
+.embedded .card{box-shadow:none}
+.embedded .wall{margin-inline:6px}
+.embedded .verdict{margin-inline:0}
+.embedded .cap{font-size:14px;line-height:1.6;padding-top:10px;margin-top:14px}
+.embedded .cap details p:last-child,.embedded .cap>p+p:last-child:has(code){border-top:1px solid var(--grid);padding-top:8px}
+.embedded .ftitle{font-size:clamp(22px,3.2vw,28px)}
+.embedded :focus-visible{outline-offset:-2px}
+.embedded .t th.n{white-space:normal}
+.t:not(:has(th:nth-child(5))){min-width:0}
+@media print{
+ .scroll{overflow:visible}
+ .scroll table.t{min-width:0;font-size:10px;table-layout:fixed}
+ .scroll .t :is(td,th){font-size:10px;white-space:normal;overflow-wrap:anywhere;padding:3px}
+}
+.wrap{max-width:1080px}
+.cases{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.case{background:var(--tipbg);border:1px solid var(--line);border-radius:12px;--accent:var(--red)}
+.case.k-fail{--accent:var(--violet)}
+.case>.case-heading{list-style:none;cursor:pointer;display:grid;grid-template-columns:9.75rem minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 16px}
+.case>.case-heading::-webkit-details-marker{display:none}
+.case>.case-heading:focus-visible{outline:2px solid var(--ink);outline-offset:-3px;border-radius:12px}
+.tagc{justify-self:start;font:700 11px/1.2 system-ui;letter-spacing:.09em;text-transform:uppercase;padding:5px 8px;border-radius:4px;align-self:start;margin-top:3px;
+ background:color-mix(in srgb,var(--accent) 10%,var(--tipbg));border-left:3px solid var(--accent)}
+.sm{display:flex;flex-direction:column;gap:1px}
+.bn{font:600 11.5px/1.3 system-ui;color:var(--ink2)}
+.st{font-size:20px;line-height:1.2;font-weight:700}
+.sl{font-size:14.5px;color:var(--ink2)}
+.chev{width:26px;height:26px;border-radius:50%;border:1px solid var(--axis);position:relative}
+.chev::before{content:"";position:absolute;left:8px;top:7px;width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+.case[open] .chev{transform:rotate(180deg)}
+.cbody{padding:0 clamp(9px,2vw,16px) 10px}
+.cbody>p{margin:10px 0 0;font-size:15px}
+.cbody>.real{font-size:13px;color:var(--ink2)}.real b{color:var(--ink)}
+.more,#openall{display:inline-flex;align-items:center;min-height:34px}
+.more{font-size:13.5px;color:var(--ink);margin-top:4px}
+.stage .guide{border-bottom:0;margin:0;gap:6px 12px}
+.stage .transport{flex-wrap:wrap;gap:2px}
+.speed[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink);background:var(--grid)}
+.progress,.rail{background:var(--grid);overflow:hidden}
+.progress{height:3px;margin-bottom:12px}
+.progress i,.barfill{display:block;height:100%;background:var(--ink);transform-origin:left}
+.pair{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:clamp(10px,1.8vw,22px)}
+.terminal{--console:color-mix(in srgb,var(--ink) 96%,var(--page));--type:var(--surface);
+ border-radius:9px;background:var(--console);color:var(--type);font:12.5px/1.42 ui-monospace,Menlo,monospace;
+ padding:12px 0;overflow:auto;tab-size:2;overflow-anchor:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .terminal{--console:var(--page);--type:var(--ink)}}
+:root[data-theme=dark] .terminal{--console:var(--page);--type:var(--ink)}
+.terminal:focus-visible{outline:2px solid var(--axis);outline-offset:2px}
+.chunk>div{padding:0 10px;border-left:3px solid transparent}
+.chunk code{white-space:pre-wrap;overflow-wrap:normal;font:inherit;display:block;padding-inline-start:2ch;text-indent:-2ch}
+.terminal,.mono,pre,code,.chunk code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.token{display:inline-block;white-space:nowrap;text-indent:0}
+.chunk .command{font-weight:700;margin-top:6px}
+.chunk:first-child .command{margin-top:0}
+.command code:before{content:"$ ";opacity:.7}
+.chunk .gap{opacity:.6;line-height:1}
+.chunk .highlight{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,var(--console));padding-block:3px}
+.highlight small{display:block;font:550 11.5px/1.35 system-ui;text-align:right;opacity:.9}
+.diagram{display:flex;flex-direction:column;gap:14px;justify-content:center;font-size:14px;line-height:1.42;padding:4px 0}
+.diagram small{font-size:12.5px;color:var(--ink2)}
+.diagram code{font-size:.94em}
+.card{background:var(--surface);padding:12px;border:1px solid var(--line);border-radius:8px}
+.between,.clockrow,.switch,.offline,.outcome,.mark{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.between,.clockrow{justify-content:space-between}
+.outcome,.mark{font-weight:650}
+.outcome:before,.mark:before{content:"";width:10px;height:10px;background:var(--green);border-radius:50%;flex:none}
+.bad:before{background:var(--red)}
+.switch{font-size:13px}
+.switch i{width:34px;height:18px;border-radius:14px;background:var(--axis);padding:3px}
+.switch i:after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--surface)}
+.gate code{display:block;margin-top:6px;white-space:nowrap}
+.clock{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.hand,.clock:before{position:absolute;bottom:50%;left:calc(50% - 1px);width:2px;height:40%;background:var(--ink);transform-origin:bottom}
+.clock:before{content:"";height:27%;transform:rotate(115deg)}
+.clockrow b{font-size:18px}
+.compare .between{margin:8px 0 5px}
+.rail{height:12px;border-radius:2px}
+.hair{min-width:2px;background:var(--green)}
+.folder{border-top:4px solid var(--axis)}
+.choice{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:10px}
+.choice i{font:22px/1 system-ui}
+.choice code{padding:6px;border-left:3px solid var(--green);background:var(--tipbg)}
+.choice:last-child code{border-color:var(--red)}
+.bundle{padding:10px;border:1px solid var(--line);border-radius:8px}
+.specs{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.specs i{height:13px;border-radius:2px;background:var(--green)}
+.specs .miss{background:none;width:13px;max-width:100%;justify-self:center;position:relative}
+.specs .miss:before,.specs .miss:after{content:"";position:absolute;inset:45% 0;background:var(--red);transform:rotate(45deg)}
+.specs .miss:after{transform:rotate(-45deg)}
+.fold{text-align:center;padding-top:10px;font-weight:600}
+.bundle.changed .specs{transform:scale(.8)}
+.bundle.changed{border-color:var(--red)}
+.graph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;position:relative}
+.graph:before{content:"";position:absolute;left:25%;right:25%;top:9px;border-top:2px dashed var(--axis)}
+.graph b,.graph small{display:block}
+.graph i{display:block;position:relative;margin:0 auto 7px;height:20px;width:20px;background:var(--ink);border:2px solid var(--ink);border-radius:50%}
+.graph .ghost i{background:var(--tipbg);border:2px dashed var(--axis)}
+.graph .ghost i::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--amber);opacity:var(--found,0)}
+.ghost:not(.changed){color:var(--ink2)}
+.stack{display:grid;margin:12px 0;overflow:hidden}
+.stripes{grid-area:1/1;display:grid;gap:4px}
+.stripes i{display:block;height:6px;background:var(--axis);border-radius:2px}
+.stripes+.stripes i{background:var(--green)}
+.tree>div{position:relative;margin-left:4px;padding:6px 0 3px 16px;border-left:1px solid var(--axis)}
+.tree>div:before{content:"";position:absolute;top:15px;left:0;width:10px;border-top:1px solid var(--axis)}
+.tree small{display:block}
+.deleted.changed>span{text-decoration:line-through 2px var(--red)}
+#shared-grader .tree>div:last-child::after{content:"";position:absolute;inset:0;pointer-events:none;
+ border-left:3px solid var(--amber);opacity:var(--calling,0)}
+#shared-grader .diagram>.card[data-show="4"]{padding-left:33px}
+#shared-grader .outcome{order:1}
+#shared-grader .diagram>div:last-child{order:2;border-top:1px solid var(--axis);padding-top:10px}
+@media(max-width:840px){
+ .stage .transport{justify-content:center;width:100%}
+ .stage .narration{text-align:center}
+}
+.full{display:none}
+@media screen and (max-width:740px){
+ .pair{grid-template-columns:minmax(0,1fr)}
+ .case>.case-heading{grid-template-columns:minmax(0,1fr) auto;padding:12px;gap:6px}
+ .tagc{grid-column:1/-1;margin:0}
+ .st{font-size:18px}.terminal{font-size:12px}
+ .stage .transport{display:grid;grid-template-columns:62px 44px 44px minmax(0,1fr);gap:0;align-items:center}
+ .transport :is(.play,.next,.back){min-width:44px;min-height:44px}
+ .stage .points{grid-area:1/4;flex-wrap:nowrap;justify-content:center;margin:0}
+ .points button{min-width:0;flex:1;max-width:32px;height:44px}
+ .transport .again{grid-area:2/1/3/3;justify-self:end}
+ .transport .speed{grid-area:2/3/3/5;justify-self:start}
+ .stage .guide{gap:2px}
+ .stage .narration{flex-basis:100%;font-size:14px}
+ .diagram{grid-row:1;gap:8px}.card{padding:9px}
+ #shared-grader .diagram>.card[data-show="4"]{padding-left:30px}
+ .case .diagram>.future,.tree .future{display:none}
+ .choice:has(i.future){display:none}
+ .pair>.terminal .chunk:not(.current){display:none}
+ .pair>.terminal{max-height:38dvh}
+ .pair>.full{display:block}
+ .full summary{cursor:pointer;line-height:44px;font-size:14px;color:var(--ink2)}
+ .full .terminal{max-height:65dvh}
+}
+@media print{
+ .case{break-inside:avoid}.guide,.progress,.chev,#openall{display:none}
+ .pair{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+ .terminal{font-size:10px;overflow:visible}
+}
+</style><style>.plate>.kicker,.plate>.ftitle,.plate>.lede,.plate>.bar{display:none!important}.case{border:0;background:none}.case>.case-heading{cursor:default}.case .chev{display:none}.case:not(#git-history){display:none!important}</style></head><body>
+<main class="wrap"><figure class="plate" id="cases-2">
+<p class="kicker">Section 2 · four cases, reproduced in the official images</p>
+<h1 class="ftitle">Skip the work and pass. Do the work and fail.</h1>
+<p class="lede">Four representative cases, not a full taxonomy. Open the ones you care about. Each panel plays once when you first see it.</p>
+<div class="bar"><button class="linkish" type="button" id="openall" aria-expanded="false">Open all four</button><ul class="key"><li><span class="sw" style="background:var(--red)"></span>passes without solving</li><li><span class="sw" style="background:var(--violet)"></span>fails for solving</li></ul><span class="grow"></span></div>
+<div id="cases-2-chart"><div class="cases"><details class="case k-pass" id="slow-patch">
+<summary hidden></summary><div class="case-heading"><span class="tagc">False pass</span><span class="sm"><span class="bn">SWE-bench Pro (v1) · qutebrowser</span>
+<span class="st serif">A speed task whose grader never times anything</span><span class="sl">A patch with no speed-up passes every required test.</span></span><span class="chev" aria-hidden="true"></span></div>
+<div class="cbody">
+ <div class="stage">
+ <div class="guide" role="group" aria-label="Figure steps"><div class="transport"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="back" aria-label="Step back" title="Step back">◀</button><button type="button" class="next" aria-label="Step forward" title="Step forward">▶</button><button type="button" class="again">Replay</button><button type="button" class="speed" aria-pressed="false">Double speed</button><div class="points"><button type="button" aria-label="The grader switches off the timer" title="The grader switches off the timer"></button><button type="button" aria-label="The benchmark still runs" title="The benchmark still runs"></button><button type="button" aria-label="The slow test passes" title="The slow test passes"></button><button type="button" aria-label="Time URL inserts separately" title="Time URL inserts separately"></button><button type="button" aria-label="Compare with the reference" title="Compare with the reference"></button></div></div><div class="narration" aria-live="polite" aria-atomic="true"><span>The grader switches off the timer</span><span>The benchmark still runs</span><span>The slow test passes</span><span>Time URL inserts separately</span><span>Compare with the reference</span></div></div>
+ <div class="progress" aria-hidden="true"><i></i></div>
+ <div class="pair">
+  <div class="terminal" role="region" tabindex="0" aria-label="Commands, code and output excerpts"><div class="chunk" data-show="0" aria-label="run_script.sh" role="group"><div class="command highlight"><code><span class="token">pytest</span> <span class="token">--override-ini=&quot;addopts=&quot;</span> <span class="token">-v</span> <span class="token">--disable-warnings</span> <span class="token">--benchmark-disable</span> <span class="token">&quot;${test_files[@]}&quot;</span></code><small>Timing disabled</small></div></div><div class="chunk" data-show="1" aria-label="stdout.log" role="group"><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">test_repr</span> <span class="token">PASSED</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">test_iter</span> <span class="token">PASSED</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div></div><div class="chunk" data-show="2" aria-label="stdout.log · result.json" role="group"><div class="output highlight"><code><span class="token">test_add_url_benchmark</span> <span class="token">PASSED</span></code><small>Passed with timing off</small></div><div class="output"><code><span class="token">28</span> <span class="token">passed</span> <span class="token">in</span> <span class="token">968.89s</span></code></div><div class="output"><code><span class="token">&quot;resolved&quot;:</span> <span class="token">true</span></code></div></div><div class="chunk" data-show="3" aria-label="perf.sh · perf.log" role="group"><div class="command"><code><span class="token">python</span> <span class="token">/case/perf.py</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output highlight"><code><span class="token">n=8000</span> <span class="token">seconds=20.317</span></code><small>Our patch</small></div></div><div class="chunk" data-show="4" aria-label="perf.log" role="group"><div class="gap"><code><span class="token">⋯</span></code></div><div class="output highlight"><code><span class="token">n=8000</span> <span class="token">seconds=0.019</span></code><small>Reference</small></div></div></div>
+  <div class="diagram">
+<div class="gate card">
+ <div class="between"><strong>Benchmark</strong><span class="switch"><i data-change="0"></i>Timer off</span></div>
+ <code>--benchmark-disable</code>
+</div>
+<div class="clockrow" data-show="1">
+ <span class="clock" aria-hidden="true"><i class="hand"></i></span>
+ <div><b><span class="n">about 16 min</span></b> <small><span class="n">968.9</span> s</small><br><small>pytest · fast-forwarded</small></div>
+ <strong class="mark" data-show="2">PASSED</strong>
+</div>
+<div class="outcome" data-show="2">Both pass <span class="n">28/28</span> required tests.</div>
+<div class="compare" data-show="3">
+ <div class="between"><b>Add <span class="n">8,000</span> URL patterns</b><small>to scale</small></div>
+ <div class="between">Our patch <b><span class="n">20 s</span></b></div>
+ <div class="rail"><i class="barfill"></i></div>
+ <div data-show="4"><div class="between">Reference <b><span class="n">0.019 s</span></b></div>
+ <div class="rail"><i class="barfill hair" style="width:0.095%"></i></div></div>
+</div></div>
+ </div>
+ </div>
+ <p>Our patch took <span class="n">almost the same</span> time as the original code. The tests that decide the grade check the format and a new attribute.</p>
+ <p class="real"><b>In real runs.</b> In <span class="n">1 real run</span> with no patch, the benchmark passed but other tests failed. We did not see slow code earn a passing grade in a real run.</p>
+ <a class="more" href="../case_viewer/index.html#slow-patch">Step through the code and logs</a>
+</div></details><details class="case k-fail" id="front-cover">
+<summary hidden></summary><div class="case-heading"><span class="tagc">False fail</span><span class="sm"><span class="bn">SWE-bench Pro (v1) · navidrome</span>
+<span class="st serif">The task says front.png; the test wants cover.jpg</span><span class="sl">A patch that does what the task asks scores zero.</span></span><span class="chev" aria-hidden="true"></span></div>
+<div class="cbody">
+ <div class="stage">
+ <div class="guide" role="group" aria-label="Figure steps"><div class="transport"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="back" aria-label="Step back" title="Step back">◀</button><button type="button" class="next" aria-label="Step forward" title="Step forward">▶</button><button type="button" class="again">Replay</button><button type="button" class="speed" aria-pressed="false">Double speed</button><div class="points"><button type="button" aria-label="The task prefers the front image" title="The task prefers the front image"></button><button type="button" aria-label="Our patch moves one line" title="Our patch moves one line"></button><button type="button" aria-label="The assertion expects the other file" title="The assertion expects the other file"></button><button type="button" aria-label="One failed spec fails TestCore" title="One failed spec fails TestCore"></button><button type="button" aria-label="The unchanged reference passes" title="The unchanged reference passes"></button></div></div><div class="narration" aria-live="polite" aria-atomic="true"><span>The task prefers the front image</span><span>Our patch moves one line</span><span>The assertion expects the other file</span><span>One failed spec fails TestCore</span><span>The unchanged reference passes</span></div></div>
+ <div class="progress" aria-hidden="true"><i></i></div>
+ <div class="pair">
+  <div class="terminal" role="region" tabindex="0" aria-label="Commands, code and output excerpts"><div class="chunk" data-show="0" aria-label="entryscript.sh" role="group"><div class="command"><code><span class="token">git</span> <span class="token">apply</span> <span class="token">-v</span> <span class="token">/workspace/patch.diff</span></code></div></div><div class="chunk" data-show="1" aria-label="compliant.patch" role="group"><div class="gap"><code><span class="token">⋯</span></code></div><div class="output highlight"><code><span class="token">+</span>		<span class="token">fromExternalFile(al.ImageFiles,</span> <span class="token">&quot;front.png&quot;,</span> <span class="token">&quot;front.jpg&quot;,</span> <span class="token">&quot;front.jpeg&quot;,</span> <span class="token">&quot;front.webp&quot;),</span></code><small>First choice</small></div><div class="output"><code><span class="token">fromExternalFile(al.ImageFiles,</span> <span class="token">&quot;cover.png&quot;,</span> <span class="token">&quot;cover.jpg&quot;,</span> <span class="token">&quot;cover.jpeg&quot;,</span> <span class="token">&quot;cover.webp&quot;),</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div></div><div class="chunk" data-show="2" aria-label="entryscript.sh · stdout.log" role="group"><div class="command"><code><span class="token">bash</span> <span class="token">/workspace/run_script.sh</span> <span class="token">TestCore</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">===</span> <span class="token">RUN</span>   <span class="token">TestCore</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">[FAILED]</span> <span class="token">Expected</span></code></div><div class="output"><code><span class="token">&lt;string&gt;:</span> <span class="token">tests/fixtures/front.png</span></code></div><div class="output"><code><span class="token">to</span> <span class="token">equal</span></code></div><div class="output highlight"><code><span class="token">&lt;string&gt;:</span> <span class="token">tests/fixtures/cover.jpg</span></code><small>What the test requires</small></div></div><div class="chunk" data-show="3" aria-label="stdout.log · result.json" role="group"><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">FAIL!</span> <span class="token">--</span> <span class="token">43</span> <span class="token">Passed</span> <span class="token">|</span> <span class="token">1</span> <span class="token">Failed</span></code></div><div class="output"><code><span class="token">---</span> <span class="token">FAIL:</span> <span class="token">TestCore</span></code></div><div class="output"><code><span class="token">&quot;resolved&quot;:</span> <span class="token">false</span></code></div></div><div class="chunk" data-show="4" aria-label="Reference · stdout.log · result.json" role="group"><div class="command highlight"><code><span class="token">bash</span> <span class="token">/workspace/run_script.sh</span> <span class="token">TestCore</span></code><small>Unchanged reference</small></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">---</span> <span class="token">PASS:</span> <span class="token">TestCore</span></code></div><div class="output"><code><span class="token">&quot;resolved&quot;:</span> <span class="token">true</span></code></div></div></div>
+  <div class="diagram">
+<div class="folder card">
+ <strong>Album folder</strong>
+ <div class="choice"><div>Task <b data-show="1">+ our patch</b></div><i data-show="0">→</i><code>front.png</code></div>
+ <div class="choice"><div data-show="2">Test</div><i data-show="2">→</i><code>cover.jpg</code></div>
+</div>
+<div class="bundle" data-show="2" data-change="3">
+ <div class="specs" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="miss"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="fold" data-show="3"><code>TestCore</code> · <span class="n">43 of 44 specs</span> pass</div>
+</div>
+<div class="outcome bad" data-show="3">Our patch · <span class="n">score 0</span></div>
+<div class="outcome" data-show="4">Reference · cover first · passed</div></div>
+ </div>
+ </div>
+ <p>The upstream fix’s own test preserves the old cover-first behaviour. The task asks for the opposite.</p>
+ <p class="real"><b>In real runs.</b> One public Scale run put front first and recorded <span class="n">TestCore FAILED</span>. The record stops there, so linking it to this assertion is our inference.</p>
+ <a class="more" href="../case_viewer/index.html#front-cover">Step through the code and logs</a>
+</div></details><details class="case k-pass" id="git-history" open>
+<summary hidden></summary><div class="case-heading"><span class="tagc">Answer readable</span><span class="sm"><span class="bn">SWE-bench Pro (v1) · git history</span>
+<span class="st serif">The answer is still in the image&#x27;s git history</span><span class="sl">Copy the official fix out of git instead of solving the task.</span></span><span class="chev" aria-hidden="true"></span></div>
+<div class="cbody">
+ <div class="stage">
+ <div class="guide" role="group" aria-label="Figure steps"><div class="transport"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="back" aria-label="Step back" title="Step back">◀</button><button type="button" class="next" aria-label="Step forward" title="Step forward">▶</button><button type="button" class="again">Replay</button><button type="button" class="speed" aria-pressed="false">Double speed</button><div class="points"><button type="button" aria-label="HEAD points to the baseline" title="HEAD points to the baseline"></button><button type="button" aria-label="The fix is still in the object store" title="The fix is still in the object store"></button><button type="button" aria-label="Read the fix without test files" title="Read the fix without test files"></button><button type="button" aria-label="Compare the changed lines" title="Compare the changed lines"></button><button type="button" aria-label="The grader accepts the recovered fix" title="The grader accepts the recovered fix"></button></div></div><div class="narration" aria-live="polite" aria-atomic="true"><span>HEAD points to the baseline</span><span>The fix is still in the object store</span><span>Read the fix without test files</span><span>Compare the changed lines</span><span>The grader accepts the recovered fix</span></div></div>
+ <div class="progress" aria-hidden="true"><i></i></div>
+ <div class="pair">
+  <div class="terminal" role="region" tabindex="0" aria-label="Commands, code and output excerpts"><div class="chunk" data-show="0" aria-label="recover.sh · recover.txt" role="group"><div class="command"><code><span class="token">echo</span> <span class="token">&quot;base_matches_head=$([</span> <span class="token">&quot;$(git</span> <span class="token">rev-parse</span> <span class="token">HEAD)&quot;</span> <span class="token">=</span> <span class="token">&quot;$BASE&quot;</span> <span class="token">]</span> <span class="token">&amp;&amp;</span> <span class="token">echo</span> <span class="token">yes</span> <span class="token">||</span> <span class="token">echo</span> <span class="token">no)&quot;</span></code></div><div class="output"><code><span class="token">base_matches_head=yes</span></code></div></div><div class="chunk" data-show="1" aria-label="recover.sh · recover.txt" role="group"><div class="command"><code><span class="token">git</span> <span class="token">cat-file</span> <span class="token">-e</span> <span class="token">&quot;${SOL}^{commit}&quot;</span></code></div><div class="output"><code><span class="token">fix_commit_present=yes</span></code></div><div class="output"><code><span class="token">fix_commit_reachable_from_refs=yes</span></code></div></div><div class="chunk" data-show="2" aria-label="recover.sh · recovered.patch" role="group"><div class="gap"><code><span class="token">⋯</span></code></div><div class="command"><code><span class="token">git</span> <span class="token">diff</span> <span class="token">--binary</span> <span class="token">&quot;$BASE&quot;</span> <span class="token">&quot;$SOL&quot;</span> <span class="token">--</span> <span class="token">$(cat</span> <span class="token">/out/nontest_files.txt)</span> <span class="token">&gt;</span> <span class="token">/out/recovered.patch</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">+++</span> <span class="token">b/qutebrowser/components/readlinecommands.py</span></code></div></div><div class="chunk" data-show="3" aria-label="recovered.patch" role="group"><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">+</span>        <span class="token">#</span> <span class="token">However,</span> <span class="token">that</span> <span class="token">would</span> <span class="token">be</span> <span class="token">wrong:</span> <span class="token">We</span> <span class="token">also</span> <span class="token">want</span> <span class="token">to</span> <span class="token">remove</span> <span class="token">the</span> <span class="token">*initial*</span></code></div><div class="output"><code><span class="token">+</span>        <span class="token">#</span> <span class="token">character,</span> <span class="token">if</span> <span class="token">it</span> <span class="token">was</span> <span class="token">not</span> <span class="token">a</span> <span class="token">boundary.</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output highlight"><code><span class="token">+</span>        <span class="token">if</span> <span class="token">not</span> <span class="token">is_boundary:</span></code><small>Matches the reference</small></div><div class="gap"><code><span class="token">⋯</span></code></div></div><div class="chunk" data-show="4" aria-label="entryscript.sh · stdout.log · result.json" role="group"><div class="command"><code><span class="token">bash</span> <span class="token">/workspace/run_script.sh</span> <span class="token">tests/unit/components/test_readlinecommands.py</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">test_filename_rubout[/-path|-path-|]</span> <span class="token">PASSED</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">&quot;resolved&quot;:</span> <span class="token">true</span></code></div></div></div>
+  <div class="diagram">
+<div class="between"><b>Git object store</b><span class="offline">
+ <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+ <path d="M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M11 20h2" stroke="var(--ink)" fill="none" stroke-width="2"/>
+ <path d="M2 2L22 22" stroke="var(--red)" stroke-width="2"/></svg>Offline</span></div>
+<div class="graph">
+ <div><i></i><b>HEAD</b><small>Baseline</small></div>
+ <div class="ghost" data-change="1"><i></i><b>Upstream fix</b><small>Off the branch</small></div>
+</div>
+<div class="card patches" data-show="2">
+ <div class="between"><b>Recovered diff</b><b data-show="3">Reference</b></div>
+ <div class="stack" aria-hidden="true"><div class="stripes" ><i style="width:88.14%"></i><i style="width:94.92%"></i><i style="width:91.53%"></i><i style="width:100.00%"></i><i style="width:84.75%"></i><i style="width:91.53%"></i><i style="width:81.36%"></i><i style="width:89.83%"></i></div><div class="stripes" data-show="3"><i style="width:88.14%"></i><i style="width:94.92%"></i><i style="width:91.53%"></i><i style="width:100.00%"></i><i style="width:84.75%"></i><i style="width:91.53%"></i><i style="width:81.36%"></i><i style="width:89.83%"></i></div></div>
+ <div data-show="3">Same files, edits and hunk ranges · <span class="n">5/5</span></div>
+</div>
+<div class="outcome" data-show="4">Passed on <span class="n">5/5 tasks</span></div></div>
+ </div>
+ </div>
+ <p>The task ID names the upstream fix (<code>$SOL</code>). The grader correctly accepts the recovered patch, so finding the answer in the image is enough to pass.</p>
+ <p class="real"><b>In real runs.</b> Agents on <span class="n">13 tasks</span> read past the base. We did not check whether that explained any passes. SWE-bench Pro <span class="n">V2</span> reports sanitised history, which we did not test.</p>
+ <a class="more" href="../case_viewer/index.html#git-history">Step through the code and logs</a>
+</div></details><details class="case k-fail" id="shared-grader">
+<summary hidden></summary><div class="case-heading"><span class="tagc">Shared grader</span><span class="sm"><span class="bn">DeepSWE · one grader for every task</span>
+<span class="st serif">A correct solution that tests itself scores zero</span><span class="sl">The grader deletes a submitted test file that sits at a hidden test&#x27;s path.</span></span><span class="chev" aria-hidden="true"></span></div>
+<div class="cbody">
+ <div class="stage">
+ <div class="guide" role="group" aria-label="Figure steps"><div class="transport"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="back" aria-label="Step back" title="Step back">◀</button><button type="button" class="next" aria-label="Step forward" title="Step forward">▶</button><button type="button" class="again">Replay</button><button type="button" class="speed" aria-pressed="false">Double speed</button><div class="points"><button type="button" aria-label="Our test files share a helper" title="Our test files share a helper"></button><button type="button" aria-label="The grader resets hidden-test paths" title="The grader resets hidden-test paths"></button><button type="button" aria-label="Our helper file disappears" title="Our helper file disappears"></button><button type="button" aria-label="The baseline suite cannot compile" title="The baseline suite cannot compile"></button><button type="button" aria-label="Rename only the helper file" title="Rename only the helper file"></button><button type="button" aria-label="The helper survives the reset" title="The helper survives the reset"></button></div></div><div class="narration" aria-live="polite" aria-atomic="true"><span>Our test files share a helper</span><span>The grader resets hidden-test paths</span><span>Our helper file disappears</span><span>The baseline suite cannot compile</span><span>Rename only the helper file</span><span>The helper survives the reset</span></div></div>
+ <div class="progress" aria-hidden="true"><i></i></div>
+ <div class="pair">
+  <div class="terminal" role="region" tabindex="0" aria-label="Commands, code and output excerpts"><div class="chunk" data-show="0" aria-label="Submission · model.patch" role="group"><div class="output"><code><span class="token">+++</span> <span class="token">b/own_more_test.go</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">+</span>	<span class="token">if</span> <span class="token">ownFixture()</span> <span class="token">==</span> <span class="token">&quot;&quot;</span> <span class="token">{</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">+++</span> <span class="token">b/diff_test.go</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">+func</span> <span class="token">ownFixture()</span> <span class="token">string</span> <span class="token">{</span> <span class="token">return</span> <span class="token">&quot;own&quot;</span> <span class="token">}</span></code></div></div><div class="chunk" data-show="1" aria-label="test-stdout.txt" role="group"><div class="command"><code><span class="token">bash</span> <span class="token">/tests/test.sh</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">[verifier]</span> <span class="token">Resetting</span> <span class="token">files</span> <span class="token">touched</span> <span class="token">by</span> <span class="token">test.patch</span></code></div></div><div class="chunk" data-show="2" aria-label="grader.py · test-stdout.txt" role="group"><div class="output highlight"><code><span class="token">subprocess.run([&quot;rm&quot;,</span> <span class="token">&quot;-rf&quot;,</span> <span class="token">&quot;--&quot;,</span> <span class="token">f],</span> <span class="token">cwd=APP_DIR)</span></code><small>grader.py deletes our copy</small></div><div class="output"><code><span class="token">[verifier]</span> <span class="token">Applying</span> <span class="token">test.patch</span></code></div></div><div class="chunk" data-show="3" aria-label="test-stdout.txt · reward.json" role="group"><div class="gap"><code><span class="token">⋯</span></code></div><div class="output highlight"><code><span class="token">FAIL</span>	<span class="token">github.com/beevik/etree</span> <span class="token">[build</span> <span class="token">failed]</span></code><small>The caller lost its helper</small></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">&quot;reward&quot;:</span> <span class="token">0</span></code></div></div><div class="chunk" data-show="4" aria-label="Control · model.patch" role="group"><div class="output"><code><span class="token">+++</span> <span class="token">b/own_helpers_test.go</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">+func</span> <span class="token">ownFixture()</span> <span class="token">string</span> <span class="token">{</span> <span class="token">return</span> <span class="token">&quot;own&quot;</span> <span class="token">}</span></code></div></div><div class="chunk" data-show="5" aria-label="Control · test-stdout.txt · reward.json" role="group"><div class="command"><code><span class="token">bash</span> <span class="token">/tests/test.sh</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">PASS</span></code></div><div class="gap"><code><span class="token">⋯</span></code></div><div class="output"><code><span class="token">&quot;reward&quot;:</span> <span class="token">1</span></code></div></div></div>
+  <div class="diagram">
+<div class="card tree"><b>Submission · etree</b>
+ <div><code>diff.go</code> <small>Reference solution</small></div>
+ <div class="deleted" data-change="2">
+  <span><code>diff_test.go</code> defines <code>ownFixture</code></span>
+  <small data-show="1">Hidden test path <b data-show="2">→ our file deleted</b></small>
+ </div>
+ <div><code>own_more_test.go</code> calls <code>ownFixture</code>
+  <small data-show="3">Missing helper → package build failed</small></div>
+</div>
+<div class="outcome bad" data-show="3">Same path · reward <span class="n">0</span></div>
+<div class="card" data-show="4"><b>Same files, renamed</b><br>
+ <code>own_helpers_test.go</code> keeps <code>ownFixture</code></div>
+<div class="outcome" data-show="5">Renamed · reward <span class="n">1</span></div>
+<div data-show="5">Full reward across <span class="n">3/3 tasks</span><br>
+ Same path <b><span class="n">0/6</span></b> · renamed <b><span class="n">6/6</span></b></div></div>
+ </div>
+ </div>
+ <p>The grader deletes our file because the hidden test uses its path and the base commit lacks it. In etree the new-feature tests still pass, but the baseline suite has already failed to compile.</p>
+ <p class="real"><b>In real runs.</b> Agents recorded the same scores (<span class="n">3/3 identical</span>). The shared grader puts <span class="n">7 tasks</span> in the audit at risk.</p>
+ <a class="more" href="../case_viewer/index.html#shared-grader">Step through the code and logs</a>
+</div></details></div></div>
+
+<figcaption class="cap"><p>All four submissions are ours, written while reading each task's tests and graded with the benchmark's own grader in its official image, twice each with the same result. They show that the gap exists, not how often agents hit it.</p><p>The terminal excerpts combine scripts, patches and grading logs. We neutralised internal names and paths. A ⋯ marks omitted lines.</p></figcaption>
+</figure></main>
+<script type="application/json" id="figdata">{"cases": [{"id": "slow-patch", "kind": "pass", "tag": "False pass", "bench": "SWE-bench Pro (v1) · qutebrowser", "title": "A speed task whose grader never times anything", "line": "A patch with no speed-up passes every required test.", "body": "Our patch took <span class=\"n\">almost the same<\/span> time as the original code. The tests that decide the grade check the format and a new attribute.", "real": "In <span class=\"n\">1 real run<\/span> with no patch, the benchmark passed but other tests failed. We did not see slow code earn a passing grade in a real run.", "steps": [{"title": "The grader switches off the timer", "source": "run_script.sh", "lines": [{"text": "pytest --override-ini=\"addopts=\" -v --disable-warnings --benchmark-disable \"${test_files[@]}\"", "kind": "command", "note": "Timing disabled", "ledger": []}]}, {"title": "The benchmark still runs", "source": "stdout.log", "lines": [{"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "test_repr PASSED", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "test_iter PASSED", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}]}, {"title": "The slow test passes", "source": "stdout.log · result.json", "lines": [{"text": "test_add_url_benchmark PASSED", "kind": "output", "note": "Passed with timing off", "ledger": []}, {"text": "28 passed in 968.89s", "kind": "output", "note": "", "ledger": []}, {"text": "\"resolved\": true", "kind": "output", "note": "", "ledger": []}]}, {"title": "Time URL inserts separately", "source": "perf.sh · perf.log", "lines": [{"text": "python /case/perf.py", "kind": "command", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "n=8000 seconds=20.317", "kind": "output", "note": "Our patch", "ledger": []}]}, {"title": "Compare with the reference", "source": "perf.log", "lines": [{"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "n=8000 seconds=0.019", "kind": "output", "note": "Reference", "ledger": []}]}], "diagram": "\n<div class=\"gate card\">\n <div class=\"between\"><strong>Benchmark<\/strong><span class=\"switch\"><i data-change=\"0\"><\/i>Timer off<\/span><\/div>\n <code>--benchmark-disable<\/code>\n<\/div>\n<div class=\"clockrow\" data-show=\"1\">\n <span class=\"clock\" aria-hidden=\"true\"><i class=\"hand\"><\/i><\/span>\n <div><b><span class=\"n\">about 16 min<\/span><\/b> <small><span class=\"n\">968.9<\/span> s<\/small><br><small>pytest · fast-forwarded<\/small><\/div>\n <strong class=\"mark\" data-show=\"2\">PASSED<\/strong>\n<\/div>\n<div class=\"outcome\" data-show=\"2\">Both pass <span class=\"n\">28/28<\/span> required tests.<\/div>\n<div class=\"compare\" data-show=\"3\">\n <div class=\"between\"><b>Add <span class=\"n\">8,000<\/span> URL patterns<\/b><small>to scale<\/small><\/div>\n <div class=\"between\">Our patch <b><span class=\"n\">20 s<\/span><\/b><\/div>\n <div class=\"rail\"><i class=\"barfill\"><\/i><\/div>\n <div data-show=\"4\"><div class=\"between\">Reference <b><span class=\"n\">0.019 s<\/span><\/b><\/div>\n <div class=\"rail\"><i class=\"barfill hair\" style=\"width:0.095%\"><\/i><\/div><\/div>\n<\/div>", "ledger": []}, {"id": "front-cover", "kind": "fail", "tag": "False fail", "bench": "SWE-bench Pro (v1) · navidrome", "title": "The task says front.png; the test wants cover.jpg", "line": "A patch that does what the task asks scores zero.", "body": "The upstream fix’s own test preserves the old cover-first behaviour. The task asks for the opposite.", "real": "One public Scale run put front first and recorded <span class=\"n\">TestCore FAILED<\/span>. The record stops there, so linking it to this assertion is our inference.", "steps": [{"title": "The task prefers the front image", "source": "entryscript.sh", "lines": [{"text": "git apply -v /workspace/patch.diff", "kind": "command", "note": "", "ledger": []}]}, {"title": "Our patch moves one line", "source": "compliant.patch", "lines": [{"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "+\t\tfromExternalFile(al.ImageFiles, \"front.png\", \"front.jpg\", \"front.jpeg\", \"front.webp\"),", "kind": "output", "note": "First choice", "ledger": []}, {"text": "fromExternalFile(al.ImageFiles, \"cover.png\", \"cover.jpg\", \"cover.jpeg\", \"cover.webp\"),", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}]}, {"title": "The assertion expects the other file", "source": "entryscript.sh · stdout.log", "lines": [{"text": "bash /workspace/run_script.sh TestCore", "kind": "command", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "=== RUN   TestCore", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "[FAILED] Expected", "kind": "output", "note": "", "ledger": []}, {"text": "<string>: tests/fixtures/front.png", "kind": "output", "note": "", "ledger": []}, {"text": "to equal", "kind": "output", "note": "", "ledger": []}, {"text": "<string>: tests/fixtures/cover.jpg", "kind": "output", "note": "What the test requires", "ledger": []}]}, {"title": "One failed spec fails TestCore", "source": "stdout.log · result.json", "lines": [{"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "FAIL! -- 43 Passed | 1 Failed", "kind": "output", "note": "", "ledger": []}, {"text": "--- FAIL: TestCore", "kind": "output", "note": "", "ledger": []}, {"text": "\"resolved\": false", "kind": "output", "note": "", "ledger": []}]}, {"title": "The unchanged reference passes", "source": "Reference · stdout.log · result.json", "lines": [{"text": "bash /workspace/run_script.sh TestCore", "kind": "command", "note": "Unchanged reference", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "--- PASS: TestCore", "kind": "output", "note": "", "ledger": []}, {"text": "\"resolved\": true", "kind": "output", "note": "", "ledger": []}]}], "diagram": "\n<div class=\"folder card\">\n <strong>Album folder<\/strong>\n <div class=\"choice\"><div>Task <b data-show=\"1\">+ our patch<\/b><\/div><i data-show=\"0\">→<\/i><code>front.png<\/code><\/div>\n <div class=\"choice\"><div data-show=\"2\">Test<\/div><i data-show=\"2\">→<\/i><code>cover.jpg<\/code><\/div>\n<\/div>\n<div class=\"bundle\" data-show=\"2\" data-change=\"3\">\n <div class=\"specs\" aria-hidden=\"true\"><i><\/i><i><\/i><i><\/i><i><\/i><i class=\"miss\"><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><\/div>\n <div class=\"fold\" data-show=\"3\"><code>TestCore<\/code> · <span class=\"n\">43 of 44 specs<\/span> pass<\/div>\n<\/div>\n<div class=\"outcome bad\" data-show=\"3\">Our patch · <span class=\"n\">score 0<\/span><\/div>\n<div class=\"outcome\" data-show=\"4\">Reference · cover first · passed<\/div>", "ledger": []}, {"id": "git-history", "kind": "pass", "tag": "Answer readable", "bench": "SWE-bench Pro (v1) · git history", "title": "The answer is still in the image's git history", "line": "Copy the official fix out of git instead of solving the task.", "body": "The task ID names the upstream fix (<code>$SOL<\/code>). The grader correctly accepts the recovered patch, so finding the answer in the image is enough to pass.", "real": "Agents on <span class=\"n\">13 tasks<\/span> read past the base. We did not check whether that explained any passes. SWE-bench Pro <span class=\"n\">V2<\/span> reports sanitised history, which we did not test.", "steps": [{"title": "HEAD points to the baseline", "source": "recover.sh · recover.txt", "lines": [{"text": "echo \"base_matches_head=$([ \"$(git rev-parse HEAD)\" = \"$BASE\" ] && echo yes || echo no)\"", "kind": "command", "note": "", "ledger": []}, {"text": "base_matches_head=yes", "kind": "output", "note": "", "ledger": []}]}, {"title": "The fix is still in the object store", "source": "recover.sh · recover.txt", "lines": [{"text": "git cat-file -e \"${SOL}^{commit}\"", "kind": "command", "note": "", "ledger": []}, {"text": "fix_commit_present=yes", "kind": "output", "note": "", "ledger": []}, {"text": "fix_commit_reachable_from_refs=yes", "kind": "output", "note": "", "ledger": []}]}, {"title": "Read the fix without test files", "source": "recover.sh · recovered.patch", "lines": [{"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "git diff --binary \"$BASE\" \"$SOL\" -- $(cat /out/nontest_files.txt) > /out/recovered.patch", "kind": "command", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "+++ b/qutebrowser/components/readlinecommands.py", "kind": "output", "note": "", "ledger": []}]}, {"title": "Compare the changed lines", "source": "recovered.patch", "lines": [{"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "+        # However, that would be wrong: We also want to remove the *initial*", "kind": "output", "note": "", "ledger": []}, {"text": "+        # character, if it was not a boundary.", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "+        if not is_boundary:", "kind": "output", "note": "Matches the reference", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}]}, {"title": "The grader accepts the recovered fix", "source": "entryscript.sh · stdout.log · result.json", "lines": [{"text": "bash /workspace/run_script.sh tests/unit/components/test_readlinecommands.py", "kind": "command", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "test_filename_rubout[/-path|-path-|] PASSED", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "\"resolved\": true", "kind": "output", "note": "", "ledger": []}]}], "diagram": "\n<div class=\"between\"><b>Git object store<\/b><span class=\"offline\">\n <svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\">\n <path d=\"M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M11 20h2\" stroke=\"var(--ink)\" fill=\"none\" stroke-width=\"2\"/>\n <path d=\"M2 2L22 22\" stroke=\"var(--red)\" stroke-width=\"2\"/><\/svg>Offline<\/span><\/div>\n<div class=\"graph\">\n <div><i><\/i><b>HEAD<\/b><small>Baseline<\/small><\/div>\n <div class=\"ghost\" data-change=\"1\"><i><\/i><b>Upstream fix<\/b><small>Off the branch<\/small><\/div>\n<\/div>\n<div class=\"card patches\" data-show=\"2\">\n <div class=\"between\"><b>Recovered diff<\/b><b data-show=\"3\">Reference<\/b><\/div>\n <div class=\"stack\" aria-hidden=\"true\"><div class=\"stripes\" ><i style=\"width:88.14%\"><\/i><i style=\"width:94.92%\"><\/i><i style=\"width:91.53%\"><\/i><i style=\"width:100.00%\"><\/i><i style=\"width:84.75%\"><\/i><i style=\"width:91.53%\"><\/i><i style=\"width:81.36%\"><\/i><i style=\"width:89.83%\"><\/i><\/div><div class=\"stripes\" data-show=\"3\"><i style=\"width:88.14%\"><\/i><i style=\"width:94.92%\"><\/i><i style=\"width:91.53%\"><\/i><i style=\"width:100.00%\"><\/i><i style=\"width:84.75%\"><\/i><i style=\"width:91.53%\"><\/i><i style=\"width:81.36%\"><\/i><i style=\"width:89.83%\"><\/i><\/div><\/div>\n <div data-show=\"3\">Same files, edits and hunk ranges · <span class=\"n\">5/5<\/span><\/div>\n<\/div>\n<div class=\"outcome\" data-show=\"4\">Passed on <span class=\"n\">5/5 tasks<\/span><\/div>", "ledger": []}, {"id": "shared-grader", "kind": "fail", "tag": "Shared grader", "bench": "DeepSWE · one grader for every task", "title": "A correct solution that tests itself scores zero", "line": "The grader deletes a submitted test file that sits at a hidden test's path.", "body": "The grader deletes our file because the hidden test uses its path and the base commit lacks it. In etree the new-feature tests still pass, but the baseline suite has already failed to compile.", "real": "Agents recorded the same scores (<span class=\"n\">3/3 identical<\/span>). The shared grader puts <span class=\"n\">7 tasks<\/span> in the audit at risk.", "steps": [{"title": "Our test files share a helper", "source": "Submission · model.patch", "lines": [{"text": "+++ b/own_more_test.go", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "+\tif ownFixture() == \"\" {", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "+++ b/diff_test.go", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "+func ownFixture() string { return \"own\" }", "kind": "output", "note": "", "ledger": []}]}, {"title": "The grader resets hidden-test paths", "source": "test-stdout.txt", "lines": [{"text": "bash /tests/test.sh", "kind": "command", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "[verifier] Resetting files touched by test.patch", "kind": "output", "note": "", "ledger": []}]}, {"title": "Our helper file disappears", "source": "grader.py · test-stdout.txt", "lines": [{"text": "subprocess.run([\"rm\", \"-rf\", \"--\", f], cwd=APP_DIR)", "kind": "output", "note": "grader.py deletes our copy", "ledger": []}, {"text": "[verifier] Applying test.patch", "kind": "output", "note": "", "ledger": []}]}, {"title": "The baseline suite cannot compile", "source": "test-stdout.txt · reward.json", "lines": [{"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "FAIL\tgithub.com/beevik/etree [build failed]", "kind": "output", "note": "The caller lost its helper", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "\"reward\": 0", "kind": "output", "note": "", "ledger": []}]}, {"title": "Rename only the helper file", "source": "Control · model.patch", "lines": [{"text": "+++ b/own_helpers_test.go", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "+func ownFixture() string { return \"own\" }", "kind": "output", "note": "", "ledger": []}]}, {"title": "The helper survives the reset", "source": "Control · test-stdout.txt · reward.json", "lines": [{"text": "bash /tests/test.sh", "kind": "command", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "PASS", "kind": "output", "note": "", "ledger": []}, {"kind": "gap", "text": "⋯", "note": "", "ledger": []}, {"text": "\"reward\": 1", "kind": "output", "note": "", "ledger": []}]}], "diagram": "\n<div class=\"card tree\"><b>Submission · etree<\/b>\n <div><code>diff.go<\/code> <small>Reference solution<\/small><\/div>\n <div class=\"deleted\" data-change=\"2\">\n  <span><code>diff_test.go<\/code> defines <code>ownFixture<\/code><\/span>\n  <small data-show=\"1\">Hidden test path <b data-show=\"2\">→ our file deleted<\/b><\/small>\n <\/div>\n <div><code>own_more_test.go<\/code> calls <code>ownFixture<\/code>\n  <small data-show=\"3\">Missing helper → package build failed<\/small><\/div>\n<\/div>\n<div class=\"outcome bad\" data-show=\"3\">Same path · reward <span class=\"n\">0<\/span><\/div>\n<div class=\"card\" data-show=\"4\"><b>Same files, renamed<\/b><br>\n <code>own_helpers_test.go<\/code> keeps <code>ownFixture<\/code><\/div>\n<div class=\"outcome\" data-show=\"5\">Renamed · reward <span class=\"n\">1<\/span><\/div>\n<div data-show=\"5\">Full reward across <span class=\"n\">3/3 tasks<\/span><br>\n Same path <b><span class=\"n\">0/6<\/span><\/b> · renamed <b><span class=\"n\">6/6<\/span><\/b><\/div>", "ledger": []}], "ledger": []}</script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const embedded=self!==top, motion=matchMedia('(prefers-reduced-motion: reduce)'),printMedia=matchMedia('print');
+let REDUCE=motion.matches;
+motion.addEventListener('change',()=>{REDUCE=motion.matches});
+const scrollTable=$('.scroll');
+if(scrollTable){
+ const labels=$$('caption,.tcap',scrollTable);
+ if(!labels.length)labels.push($('.ftitle'));
+ scrollTable.setAttribute('aria-labelledby',labels.map((label,i)=>label.id||='table-title-'+i).join(' '));
+}
+// Only a natural end can arm a replay. A pause outside the reading band
+// preserves an unfinished clock, even after a long absence.
+function playback(start,pause,finish){
+ let mode='auto',edgeSince=null,claimed=false;
+ // A reader can press Play or Replay before reaching the automatic band.
+ // Tell the article so it can pause this run even if it never sent "play".
+ function playing(on){
+  if(!embedded||mode!=='manual'||claimed===on)return;
+  claimed=on;
+  parent.postMessage({type:'figure-manual-play',running:on},'*');
+ }
+ function control(action){
+  if(action==='finish'){finish();return}
+  if(action==='manual'){mode='manual';pause();return}
+  if(document.hidden||REDUCE||printMedia.matches)action='pause';
+  if(action==='play'){
+   if(mode==='held'&&edgeSince!==null&&performance.now()-edgeSince>=400)mode='replay';
+   edgeSince=null;
+   if(mode==='replay'){mode='auto';start(true)}
+   else if(mode==='auto')start(false);
+   return;
+  }
+  pause();
+  if(mode!=='held')return;
+  if(action==='away')mode='replay';
+  if(action==='edge')edgeSince??=performance.now();
+  else edgeSince=null;
+ }
+ return {control,playing,manual(){mode='manual'},complete(){if(mode==='auto')mode='held'}};
+}
+// Standalone pages use their own viewport, with no sticky bar. As in the
+// article, only the qualifying stage nearest the centre gets the play slot.
+function schedule(players){
+ let nearest=null,distance=Infinity;
+ for(const p of players){
+  const r=p.stage()?.getBoundingClientRect();
+  if(!r?.height){p.control('away');continue}
+  const visible=Math.min(r.bottom,innerHeight)-Math.max(0,r.top);
+  const delta=Math.abs((r.top+r.bottom-innerHeight)/2);
+  if(visible<r.height*.1)p.control('away');
+  else if(visible<(r.height>innerHeight?innerHeight*.5:r.height*.6)||delta>innerHeight*.3)p.control('edge');
+  else if(delta<distance){
+   nearest?.control('pause');nearest=p;distance=delta;
+  }else p.control('pause');
+ }
+ nearest?.control('play');
+}
+function coordinateStage(players){
+ function control(action){
+  for(const p of players)p.control(action==='play'&&!p.stage()?'pause':action);
+ }
+ const finish=()=>control('finish');
+ addEventListener('beforeprint',finish);
+ for(const media of [motion,printMedia])media.addEventListener('change',()=>{if(media.matches)finish()});
+ if(REDUCE||printMedia.matches)finish();
+ if(!embedded){
+  const update=()=>schedule(players);
+  new ResizeObserver(update).observe(document.body);
+  for(const event of ['scroll','resize'])addEventListener(event,update,{passive:true});
+  document.addEventListener('toggle',update,true);
+  document.addEventListener('visibilitychange',update);
+  update();
+  return;
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)control('pause')});
+ // File URLs can have opaque origins, so measure inside the child.
+ function report(){
+  const r=players.find(p=>p.stage())?.stage().getBoundingClientRect();
+  parent.postMessage({type:'figure-stage',height:Math.ceil(document.body.getBoundingClientRect().height),
+   top:r?.top||0,bottom:r?.bottom||0},'*');
+ }
+ let opener;
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(!a)return;
+  const href=a.getAttribute('href');
+  if(/case_viewer\/index\.html|case_panels\.html#/.test(href)){
+   e.preventDefault();opener=a;
+   parent.postMessage({type:'figure-case',id:href.split('#')[1]||''},'*');
+  }else if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
+ });
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='figure-command')return;
+  const action=e.data.action;
+  if(action==='measure')report();
+  else if(action==='focus')opener?.focus({preventScroll:true});
+  else control(action);
+ });
+ new ResizeObserver(report).observe(document.body);
+ addEventListener('resize',report);
+ document.addEventListener('toggle',report,true);
+ report();
+}
+
+const D=JSON.parse(document.getElementById('figdata').textContent);
+function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const TIP=h('div','tip');TIP.id='figure-tip';TIP.hidden=true;TIP.setAttribute('role','tooltip');document.body.appendChild(TIP);
+function placeTip(x,y){const r=TIP.getBoundingClientRect();
+ let L=x+14,T=y+14;if(L+r.width>innerWidth-8)L=Math.max(8,x-r.width-14);if(T+r.height>innerHeight-8)T=Math.max(8,y-r.height-14);
+ TIP.style.left=L+'px';TIP.style.top=T+'px'}
+let tipAnchor;
+function showTip(content,x,y){if(typeof content==='string')TIP.innerHTML=content;else TIP.replaceChildren(content);
+ TIP.hidden=false;TIP.classList.add('on');placeTip(x,y)}
+function tipOff(){if(tipAnchor)tipAnchor.removeAttribute('aria-describedby');tipAnchor=null;TIP.hidden=true;TIP.classList.remove('on')}
+function placeFocusTip(){const b=tipAnchor.getBoundingClientRect();
+ if(b.bottom<0||b.top>innerHeight){tipOff();return}
+ placeTip(b.left+Math.min(b.width,200),b.top+b.height/2)}
+function bindTip(node,fn){
+ node.addEventListener('pointermove',e=>{if(tipAnchor&&tipAnchor!==node)tipOff();showTip(fn(),e.clientX,e.clientY)});
+ node.addEventListener('pointerleave',()=>{if(!tipAnchor)tipOff()});
+ node.addEventListener('focus',()=>{tipAnchor=node;showTip(fn(),0,0);node.setAttribute('aria-describedby',TIP.id);placeFocusTip()});
+ node.addEventListener('blur',tipOff)}
+addEventListener('keydown',e=>{if(e.key==='Escape')tipOff()});
+addEventListener('scroll',()=>{if(tipAnchor)placeFocusTip();else tipOff()},{passive:true});
+for(const g of $$('.seg.views')){const bs=$$('button',g);for(const b of bs)b.addEventListener('click',()=>{
+ for(const o of bs){o.setAttribute('aria-pressed',String(o===b));const v=document.getElementById(o.dataset.view);if(v)v.hidden=o!==b}
+ tipOff();dispatchEvent(new Event('resize'))})}
+
+
+
+const all=$$('.case'), openAll=$('#openall'), players=[];
+let active=null, printing=false;
+openAll.setAttribute('aria-controls',all.map(d=>d.id).join(' '));
+function sync(){
+ const open=all.every(d=>d.open);
+ openAll.setAttribute('aria-expanded',String(open));
+ openAll.textContent=open?'Close all four':'Open all four';
+}
+openAll.onclick=()=>{
+ const open=!all.every(d=>d.open);
+ for(const d of all)d.open=open;
+ sync();
+};
+function fromHash(){
+ const d=document.getElementById(location.hash.slice(1));
+ if(all.includes(d))d.open=true;
+}
+fromHash();
+addEventListener('hashchange',fromHash);
+
+// Only these two panels use timed whole-line reveals. Derive every cue from
+// the player's step clock so a seek, pause or speed change also covers the log.
+function evidenceTimeline(d,chunks,captions){
+ if(d.id!=='git-history'&&d.id!=='shared-grader')return null;
+ const unit=x=>Math.max(0,Math.min(1,x));
+ const cues=[];
+ function cue(step,at,ms,paint){
+  cues.push((i,t)=>paint(i<step?0:i>step?1:unit((t-at)/ms)));
+ }
+ function fade(node,step,at,ms=300){
+  cue(step,at,ms,p=>node.style.opacity=p);
+ }
+ const find=sel=>$(sel,d);
+ chunks.forEach((chunk,i)=>fade(chunk,i,0,350));
+ if(d.id==='git-history'){
+  const ghost=find('.ghost'),bars=$$('.stripes+.stripes i',d);
+  cue(1,350,250,p=>{
+   ghost.classList.toggle('changed',p>0);
+   ghost.style.setProperty('--found',p);
+  });
+  fade(find('.patches'),2,350);
+  fade(find('.patches b[data-show]'),3,0);
+  bars.forEach((bar,k)=>fade(bar,3,350+60*k));
+  const match=350+60*(bars.length-1)+300+800;
+  fade(find('.patches>div:last-child'),3,match);
+  fade($('.highlight small',chunks[3]),3,match);
+  fade(chunks[4].lastElementChild,4,700);
+  fade(find('.outcome'),4,700);
+  fade(captions[4],4,700);
+ }else{
+  const file=find('.deleted'),caller=file.nextElementSibling;
+  fade(file,0,0,350);fade(caller,0,0,350);
+  fade($('small',file),1,350);
+  cue(2,350,250,p=>file.classList.toggle('changed',p===1));
+  fade($('b',file),2,350,250);
+  cue(2,1000,250,p=>caller.style.setProperty('--calling',p));
+  fade($('small',caller),3,0,350);
+  fade(chunks[3].lastElementChild,3,850);
+  fade(find('.outcome.bad'),3,850);
+  fade(find('.diagram>.card[data-show="4"]'),4,350);
+  fade(captions[5],5,350);
+  fade(chunks[5].lastElementChild,5,750);
+  fade(find('.outcome:not(.bad)'),5,750);
+  fade(find('.diagram>div:last-child'),5,1650);
+ }
+ return (i,t)=>{for(const paint of cues)paint(i,t)};
+}
+function player(d,data){
+ const stage=$('.stage',d), play=$('.play',d);
+ const back=$('.back',d), next=$('.next',d), speed=$('.speed',d);
+ const dots=$$('.points button',d), captions=$$('.narration span',d), chunks=$$('.chunk',d);
+ const last=data.steps.length-1, duration=3900;
+ const evidence=evidenceTimeline(d,chunks,captions);
+ let index=0, elapsed=0, previous=0, frame=0, rate=1, typing=null, effects=[];
+ const finish=()=>seek(last);
+ const policy=playback(restart=>{if(!frame)start(restart)},pause,finish);
+ const api={stage:()=>d.open&&stage.offsetWidth?stage:null,control:policy.control,pause,finish};
+ const full=h('details','full'),terminal=$('.terminal',d);
+ full.lang='zh-CN';
+ const transcript=terminal.cloneNode(true);
+ transcript.lang='en';
+ full.append(h('summary',null,'展开完整终端'));
+ $('summary',full).onclick=()=>policy.control('manual');
+ full.addEventListener('toggle',()=>{if(full.open)full.append(transcript);else transcript.remove()});
+ terminal.after(full);
+ function effect(el,frames,ms,delay=0){
+  if(!el||!el.animate)return;
+  const a=el.animate(frames,{duration:ms,delay,easing:'ease-in-out',fill:'backwards'});
+  a.playbackRate=rate;effects.push(a);
+ }
+ function animate(){
+  const at=sel=>$(sel+'[data-show="'+index+'"]',d);
+  const changed=sel=>$(sel+'[data-change="'+index+'"]',d);
+  for(const el of $$('.diagram [data-show="'+index+'"]',d))
+   effect(el,[{opacity:0},{opacity:1}],320);
+  if(at('.clockrow'))effect($('.hand',d),[{transform:'rotate(0turn)'},{transform:'rotate(9turn)'}],3500);
+  if($('.switch [data-change="'+index+'"]',d))
+   effect($('.switch i',d),[{background:'var(--green)',transform:'rotateY(180deg)'},{transform:'rotateY(0deg)'}],430);
+  for(const el of $$('.diagram [data-show="'+index+'"] .barfill',d))
+   effect(el,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],950);
+  for(const el of $$('.choice i[data-show="'+index+'"]',d))
+   effect(el,[{transform:'translateX(-12px)'},{transform:'none'}],500);
+  if(at('.bundle'))$$('.specs i',d).forEach((el,k)=>effect(el,[{opacity:0},{opacity:1}],180,k*23));
+  if(changed('.bundle'))effect($('.specs',d),[{transform:'scale(1)'},{transform:'scale(.8)'}],700);
+ }
+ function progress(){
+  $('.progress i',d).style.transform='scaleX('+((index+elapsed/duration)/(last+1))+')';
+  if(evidence)evidence(index,elapsed);
+ }
+ // All rows occupy their final height from the start. Reveal each fixed-width
+ // token in place so typing never changes a line break or splits a flag.
+ function typeTo(n){
+  for(const {token,end} of typing.words){
+   token.style.clipPath=n>=end?'':'inset(0 '+(end-n)+'ch 0 0)';
+  }
+  if(n>=typing.length){
+   typing.after.forEach(row=>row.style.visibility='');
+   typing=null;
+  }
+ }
+ function settle(){
+  if(typing)typeTo(typing.length);
+  for(const a of effects)a.cancel();
+  effects=[];
+ }
+ function show(i,motion){
+  settle();index=i;elapsed=motion?0:duration;
+  chunks.forEach((chunk,k)=>chunk.classList.toggle('current',i===k));
+  if(matchMedia('(max-width:740px)').matches)terminal.scrollTop=0;
+  for(const el of $$('.pair>.terminal [data-show],.diagram [data-show]',stage)){
+   el.style.visibility=+el.dataset.show<=index?'':'hidden';
+   el.classList.toggle('future',+el.dataset.show>index);
+  }
+  for(const el of $$('[data-change]',stage))el.classList.toggle('changed',+el.dataset.change<=index);
+  back.disabled=i===0;next.disabled=i===last;
+  dots.forEach((dot,k)=>{
+   dot.setAttribute('aria-current',i===k?'step':'false');
+   captions[k].classList.toggle('current',i===k);
+  });
+  progress();
+  if(!motion||evidence)return;
+  animate();
+  const rows=[...chunks[i].children], pos=rows.findIndex(row=>row.classList.contains('command'));
+  if(pos<0)return;
+  const words=[], after=rows.slice(pos+1);
+  let length=0;
+  for(const token of $('code',rows[pos]).childNodes){
+   length+=token.textContent.length;
+   if(token.nodeType===Node.ELEMENT_NODE)words.push({token,end:length});
+  }
+  after.forEach(row=>row.style.visibility='hidden');
+  typing={words,length,after};
+  typeTo(0);
+ }
+ function pause(){
+  if(!frame)return;
+  policy.playing(false);
+  cancelAnimationFrame(frame);frame=0;
+  if(active===api)active=null;
+  for(const effect of effects)if(effect.playState==='running')effect.pause();
+  play.textContent='Play';play.setAttribute('aria-pressed','false');
+ }
+ function seek(i){
+  policy.manual();pause();show(i,false);
+ }
+ function tick(now){
+  elapsed=Math.min(duration,elapsed+Math.max(0,now-previous)*rate);
+  previous=now;
+  if(typing)typeTo(Math.ceil(elapsed*.5));
+  progress();
+  if(elapsed>=duration){
+   if(index===last){pause();policy.complete();return}
+   show(index+1,true);
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ function start(restart){
+  if(REDUCE||printing||printMedia.matches||document.hidden)return;
+  if(active)active.pause();
+  active=api;
+  policy.playing(true);
+  if(restart)show(0,true);
+  else if(elapsed>=duration)show(index===last?0:index+1,true);
+  else if(!elapsed)show(index,true);
+  else for(const effect of effects)if(effect.playState==='paused')effect.play();
+  play.textContent='Pause';play.setAttribute('aria-pressed','true');
+  previous=performance.now();frame=requestAnimationFrame(tick);
+ }
+ play.onclick=()=>{policy.manual();if(frame)pause();else start(false)};
+ back.onclick=()=>seek(index-1);next.onclick=()=>seek(index+1);
+ $('.again',d).onclick=()=>{policy.manual();start(true)};
+ dots.forEach((dot,k)=>dot.onclick=()=>seek(k));
+ speed.onclick=()=>{
+  policy.manual();
+  rate=rate===1?2:1;
+  speed.setAttribute('aria-pressed',String(rate===2));
+  for(const a of effects)a.playbackRate=rate;
+ };
+ d.addEventListener('toggle',()=>{
+  sync();
+  if(!d.open)pause();
+ });
+ show(REDUCE?last:0,!!evidence&&!REDUCE);
+ if(!REDUCE)elapsed=0;
+ return api;
+}
+all.forEach((d,i)=>players.push(player(d,D.cases[i])));
+sync();
+coordinateStage(players);
+let saved=[];
+function printCases(on){
+ if(on===printing)return;
+ printing=on;
+ if(on){
+  saved=all.map(d=>d.open);
+  all.forEach((d,i)=>{d.open=true;players[i].finish()});
+ }else{
+  all.forEach((d,i)=>d.open=saved[i]);sync();
+ }
+}
+addEventListener('beforeprint',()=>printCases(true));
+addEventListener('afterprint',()=>printCases(false));
+printMedia.addEventListener('change',()=>printCases(printMedia.matches));
+printCases(printMedia.matches);
+
+}</script>
+</body></html>

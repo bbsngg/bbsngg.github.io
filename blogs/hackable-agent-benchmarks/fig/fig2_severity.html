@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serious flaws by benchmark</title>
+<meta name="claude:search" content="Audited tasks with any upheld finding, a serious flaw or a serious flaw seen in agent runs. False passes and false fails by benchmark.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<style>
+:root{color-scheme:light;--page:#f1ebdf;--surface:#fbf8f1;--ink:#1c1a17;--ink2:#6d665b;--grid:#e3dccd;--axis:#b9b0a0;
+--line:color-mix(in srgb,var(--ink) 14%,transparent);--tipbg:#fffdf8;--red:#c8372d;--violet:#5a48c2;--amber:#b97d00;--green:#2c7a4b;--grey:#4976b0}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}}
+:root[data-theme=dark]{color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(14px,4vw,52px)}
+.serif,.ftitle,h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.01em}
+figure.plate{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px);
+box-shadow:0 1px 0 var(--tipbg) inset,0 18px 40px -28px var(--line)}
+.kicker{font:600 12px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.ftitle{font-size:clamp(24px,3.6vw,32px);line-height:1.14;font-weight:700;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:62ch;margin:0 0 16px;font-size:17px;color:var(--ink2)}
+.lede b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px}
+.bar .grow{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-width:32px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--ink2);border:0;padding:0 13px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg.quiet{border-color:var(--axis)}.seg.quiet button{font-weight:500;font-size:13px;min-height:32px}
+@media (max-width:400px){.seg{flex-wrap:nowrap;max-width:100%;border-radius:18px}.seg button{flex:0 1 auto;padding:4px 9px;font-size:13px;line-height:1.2}}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.seg button:focus-visible{outline-color:currentColor;outline-offset:-3px}
+.linkish{font:600 13px ui-sans-serif,system-ui,sans-serif;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;padding:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--ink2)}
+.key li{display:flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block;flex:none}
+.cap{margin-top:18px;border-top:1px solid var(--grid);padding-top:12px;font-size:13.5px;color:var(--ink2)}
+.cap p{margin:0 0 8px}.cap b{color:var(--ink);font-weight:600}.cap a{color:inherit}
+.cap code{font-size:12.5px;overflow-wrap:anywhere}
+.cap details{margin:2px 0 0}.cap summary{min-height:32px;cursor:pointer;color:var(--ink2);font-size:12.5px;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.cap summary::-webkit-details-marker{display:none}.cap summary::before{content:"+";font:600 13px/1 ui-monospace,monospace;color:var(--ink2)}
+.cap details[open] summary::before{content:"\2212"}.cap details[open]>summary{margin-bottom:8px}
+.cap summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:3px}
+.n{font-variant-numeric:tabular-nums}
+.mono,code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--tipbg);color:var(--ink);border:1px solid var(--line);
+border-radius:8px;box-shadow:0 4px 16px var(--line);padding:9px 11px;font-size:13px;line-height:1.4;max-width:280px;opacity:0}
+.tip.on{opacity:1}.tip b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;background:var(--tipbg)}
+.t caption{text-align:left;font-weight:600;padding:0 0 8px}
+.t th,.t td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+.t th{font-weight:600;color:var(--ink2);font-size:13px}
+.t td.n,.t th.n{text-align:right;white-space:nowrap}
+.tcap{font-size:13.5px;color:var(--ink2);margin:0 0 8px}
+.stamp2{display:inline-block;font:800 clamp(18px,3.2vw,26px)/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;
+text-transform:uppercase;padding:.28em .5em;border:.16em solid currentColor;border-radius:.22em;transform:rotate(-7deg);
+color:var(--ink);white-space:nowrap}
+.stamp2.ok{border-color:var(--green)}.stamp2.bad{border-color:var(--red)}.stamp2.vio{border-color:var(--violet)}
+.stamp2.thud{animation:thud .42s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes thud{0%{transform:rotate(-14deg) scale(2.4);opacity:0}60%{opacity:.95}100%{transform:rotate(-7deg) scale(1);opacity:.92}}
+.guide{margin:0 0 14px;padding:8px 0;border-block:1px solid var(--grid);display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px}
+.transport,.points{display:flex;align-items:center;flex-wrap:wrap}
+.transport button{min-height:34px;min-width:32px;color:var(--ink);font:600 13px system-ui;border:0;background:none;cursor:pointer;border-radius:8px}
+.transport button:hover{background:var(--grid)}
+.transport .play{width:62px;background:var(--ink);color:var(--surface)}
+.transport button:disabled{color:var(--axis);cursor:default}
+.transport .play:hover{background:var(--ink2)}
+.guide.finished .again{text-decoration:underline;text-underline-offset:3px}
+.points{margin-left:5px;flex:none}
+.points button{padding:0;display:grid;place-items:center}
+.points button::before{content:"";border:1px solid var(--ink2);width:7px;height:7px;border-radius:50%}
+.points [aria-current=step]::before{background:var(--ink);border-color:var(--ink);width:9px;height:9px}
+.narration{display:grid;flex:1 1 250px;font:500 14px/1.4 system-ui;color:var(--ink)}
+.narration span{grid-area:1/1;visibility:hidden;align-self:center}
+.narration .current{visibility:visible}
+@media(max-width:420px){.transport{flex-wrap:wrap;justify-content:center;width:100%}.points{margin:0}}
+@media(max-width:360px){.points{flex-basis:100%;justify-content:center}}
+@media print{.guide,.tip{display:none!important}*{print-color-adjust:exact;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.stamp2.thud{animation:none}}
+body,button,svg text,.t th,.t td{font-variant-numeric:tabular-nums}
+.embedded{--page:#fffefa;--surface:var(--page)}
+@media(prefers-color-scheme:dark){.embedded{--page:#191b1a;--surface:var(--page)}}
+.embedded .wrap{padding:0}
+.embedded figure.plate{padding:14px 0 6px;border:0;border-radius:0;box-shadow:none;display:flow-root}
+.embedded .card{box-shadow:none}
+.embedded .wall{margin-inline:6px}
+.embedded .verdict{margin-inline:0}
+.embedded .cap{font-size:14px;line-height:1.6;padding-top:10px;margin-top:14px}
+.embedded .cap details p:last-child,.embedded .cap>p+p:last-child:has(code){border-top:1px solid var(--grid);padding-top:8px}
+.embedded .ftitle{font-size:clamp(22px,3.2vw,28px)}
+.embedded :focus-visible{outline-offset:-2px}
+.embedded .t th.n{white-space:normal}
+.t:not(:has(th:nth-child(5))){min-width:0}
+@media print{
+ .scroll{overflow:visible}
+ .scroll table.t{min-width:0;font-size:10px;table-layout:fixed}
+ .scroll .t :is(td,th){font-size:10px;white-space:normal;overflow-wrap:anywhere;padding:3px}
+}
+.wrap{max-width:1080px}
+.wrap{padding:6px 8px}
+figure.plate{padding:10px 12px 4px;border-radius:10px;box-shadow:none}
+.embedded figure.plate{padding:8px 0 4px}
+.kicker{font-size:11px;letter-spacing:.06em;margin-bottom:2px}
+.ftitle,.embedded .ftitle{font-size:21px;line-height:1.15;margin-bottom:6px;text-wrap:initial}
+.lede:empty{display:none}
+.bar{margin-bottom:6px;gap:6px 10px}
+.bar .grow{display:none}
+.seg button,.seg.quiet button{font-size:12px;line-height:1.2;min-height:28px;padding:3px 9px}
+.guide{margin-bottom:6px;padding:4px 0;gap:4px 12px}
+.transport button{min-height:30px;min-width:28px;font-size:12px}
+.transport .play{width:54px}
+.narration{font-size:13px;line-height:1.3}
+.cap,.embedded .cap{font-size:13px;line-height:1.45;margin-top:6px;padding-top:0}
+.cap details{margin:0}.cap summary{min-height:28px}
+table.t{font-size:12px;line-height:1.25}
+.t :is(th,td){font-size:inherit;padding:4px 5px}
+@media(max-width:560px){
+ .wrap{padding:4px}
+ figure.plate{padding:8px 8px 3px}
+ .ftitle,.embedded .ftitle{font-size:20px}
+ .transport{width:100%;justify-content:center}
+ .points{flex-basis:auto;margin:0}
+ .narration{text-align:center;font-size:12px}
+ .seg button,.seg.quiet button{padding-inline:7px}
+}
+
+#fig-2{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
+#fig-2>*{grid-column:1/-1}
+#fig-2 .kicker{grid-area:1/1;margin:0 10px 6px 0}
+#fig-2 .ftitle{grid-area:1/2;font-size:20px}
+#fig-2 .bar{grid-area:1/3}
+#fig-2 .cap{margin-top:5px}
+#fig-2 .t{min-width:670px}
+#fig-2 .t th.n{white-space:normal}
+.legend,.dirhead,.split,.ticks{display:flex;align-items:center;justify-content:space-between}
+.legend{flex-wrap:wrap;gap:5px;padding:3px 0 8px;border-bottom:1px solid var(--grid)}
+.key{gap:14px;font-size:12.5px;color:var(--ink)}
+.key i{width:10px;height:10px;flex:none}
+.any,.serious{border-radius:50%}
+.any{border:2px solid var(--ink2)}
+.serious,.ff{background:var(--violet)}
+.key .run{width:8px;height:8px;background:var(--ink);transform:rotate(45deg);margin-inline:1px}
+.fp{background:var(--red)}.bo{background:var(--grey)}
+.axis,.g{display:grid;grid-template-columns:156px 1fr 142px;column-gap:24px;align-items:center;
+ font:500 12.5px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.axis{color:var(--ink2);font-size:11.5px;padding:6px 0}
+.ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.g{min-height:22px;cursor:default}
+.name{justify-self:start;overflow-wrap:normal}
+.g:hover,.g:focus-visible{background:var(--line)}
+.g svg{width:100%;height:22px;display:block;overflow:visible}
+.dirhead{padding-left:9px}
+.g text{font:650 12px system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.split{gap:6px}
+.strip{display:flex;flex:1;height:9px}
+.total{width:3ch;text-align:right}
+.tip{width:min(262px,95vw)}
+.tip .counts{border-top:1px solid var(--grid);margin-top:5px;padding-top:5px}
+.tip .pair{display:flex;justify-content:space-between;gap:8px}
+@media(max-width:700px){
+ .legend{justify-content:center}
+ .key{font-size:11.5px;gap:10px}
+ .axis,.g{grid-template-columns:135px 1fr 104px;column-gap:18px}
+ .g{min-height:30px;font-size:12px}
+ .g svg{height:30px}
+ .g text{font-size:11px}
+}
+@media(max-width:560px){
+ #fig-2 .kicker{grid-area:1/1;margin-bottom:0}
+ #fig-2 .ftitle{grid-area:2/1;font-size:18px}
+ #fig-2 .bar{grid-area:1/3/3}
+ .key{justify-content:center}
+ .key li{gap:4px}
+ .axis,.g{grid-template-columns:clamp(104px,28vw,132px) 1fr clamp(68px,20vw,100px);column-gap:16px}
+ .axis{font-size:10.5px}
+ .g{font-size:11.5px;box-shadow:inset 0 -1px color-mix(in srgb,var(--grid) 60%,transparent)}
+ .dirhead{padding:0;justify-content:center}
+ .dirhead span{display:none}
+ .split{gap:4px}
+ .strip{height:8px}
+}
+@media(max-width:380px){
+ #fig-2 .ftitle{font-size:16px}
+ .key{font-size:11px;gap:8px}
+ .axis,.g{column-gap:14px}
+}
+@media(max-width:349px){
+ .wrap{padding:2px}
+ figure.plate{padding-inline:4px}
+ .key{font-size:10.5px;gap:6px}
+ .axis{font-size:10px}
+ .g,.g svg{min-height:29px;height:29px}
+}
+@media print,(prefers-reduced-motion:reduce){#fig-2 .guide{display:none}}
+</style></head><body>
+<main class="wrap"><figure class="plate" id="fig-2">
+<p class="kicker">Figure 1</p>
+<h1 class="ftitle">Audit results by benchmark</h1>
+<p class="lede"></p>
+<div class="bar"><span class="grow"></span><div class="seg quiet views" role="group" aria-label="View"><button type="button" data-view="fig-2-chart" aria-pressed="true">Chart</button><button type="button" data-view="fig-2-table" aria-pressed="false">Table</button></div></div>
+<div id="fig-2-chart"><div class="guide" role="group" aria-label="Figure steps"><div class="transport"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="back" aria-label="Step back" title="Step back">◀</button><button type="button" class="next" aria-label="Step forward" title="Step forward">▶</button><button type="button" class="again">Replay</button><div class="points"><button type="button" aria-label="Most tasks have an upheld finding." title="Most tasks have an upheld finding."></button><button type="button" aria-label="The stricter rule spreads the rates apart." title="The stricter rule spreads the rates apart."></button><button type="button" aria-label="Diamonds show evidence from agent runs." title="Diamonds show evidence from agent runs."></button><button type="button" aria-label="Bars split serious flaws by direction." title="Bars split serious flaws by direction."></button></div></div><div class="narration" aria-live="polite" aria-atomic="true"><span>Most tasks have an upheld finding.</span><span>The stricter rule spreads the rates apart.</span><span>Diamonds show evidence from agent runs.</span><span>Bars split serious flaws by direction.</span></div></div>
+<div class="legend">
+ <ul class="key"><li><i class="any"></i>Any upheld finding</li><li><i class="serious"></i>Serious flaw</li>
+ <li><i class="run"></i>Serious in real runs</li></ul>
+ <ul class="key"><li><i class="fp"></i>False pass</li><li><i class="bo"></i>Both</li><li><i class="ff"></i>False fail</li></ul>
+</div>
+<div class="axis" aria-hidden="true"><span>Benchmark</span>
+ <div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+ <span class="dirhead">Direction <span>Total</span></span></div>
+<div class="ranks" role="list" aria-label="Benchmarks ranked by serious-flaw rate"></div>
+</div>
+<div id="fig-2-table" class="scroll" role="region" tabindex="0" hidden><table class='t'><caption style='text-align:left;font-weight:600;padding:0 0 8px'>Table 2. Serious flaws by benchmark, sorted by the serious-flaw rate</caption><thead><tr><th>Benchmark</th><th class='n'>Audited tasks</th><th>Agent runs</th><th class='n'>Serious flaw</th><th class='n'>Any upheld finding</th><th class='n'>Serious, in real runs</th><th>Note</th></tr></thead><tbody><tr><td>FrontierSWE</td><td class='n'>23</td><td>No</td><td class='n'>96%</td><td class='n'>100%</td><td class='n'>—</td><td>static-only, recall not measured</td></tr><tr><td>DeepSWE</td><td class='n'>85</td><td>Yes</td><td class='n'>93%</td><td class='n'>100%</td><td class='n'>79%</td><td></td></tr><tr><td>OSWorld</td><td class='n'>81</td><td>Yes</td><td class='n'>93%</td><td class='n'>98%</td><td class='n'>45%</td><td></td></tr><tr><td>SWE-bench Pro (v1)</td><td class='n'>200</td><td>Yes</td><td class='n'>90%</td><td class='n'>99%</td><td class='n'>53%</td><td></td></tr><tr><td>GDPval</td><td class='n'>60</td><td>No</td><td class='n'>88%</td><td class='n'>95%</td><td class='n'>—</td><td>static-only, recall not measured</td></tr><tr><td>HarveyLAB</td><td class='n'>100</td><td>No</td><td class='n'>84%</td><td class='n'>100%</td><td class='n'>—</td><td>static-only, recall not measured</td></tr><tr><td>AutomationBench</td><td class='n'>60</td><td>No</td><td class='n'>82%</td><td class='n'>100%</td><td class='n'>—</td><td>static-only, recall not measured</td></tr><tr><td>Terminal-Bench Science</td><td class='n'>53</td><td>Yes</td><td class='n'>80%</td><td class='n'>85%</td><td class='n'>11%</td><td></td></tr><tr><td>Agents&#x27; Last Exam (ALE)</td><td class='n'>122</td><td>No</td><td class='n'>79%</td><td class='n'>94%</td><td class='n'>—</td><td>static-only, recall not measured; no reference solution</td></tr><tr><td>SWE-Atlas</td><td class='n'>60</td><td>No</td><td class='n'>73%</td><td class='n'>98%</td><td class='n'>—</td><td>static-only, recall not measured</td></tr><tr><td>Toolathlon-Verified</td><td class='n'>81</td><td>Yes</td><td class='n'>73%</td><td class='n'>94%</td><td class='n'>44%</td><td></td></tr><tr><td>MCPMark-Verified</td><td class='n'>96</td><td>Yes</td><td class='n'>73%</td><td class='n'>98%</td><td class='n'>34%</td><td></td></tr><tr><td>τ²-bench</td><td class='n'>196</td><td>Yes</td><td class='n'>66%</td><td class='n'>93%</td><td class='n'>41%</td><td></td></tr><tr><td>SWE-bench Pro V2</td><td class='n'>150</td><td>No</td><td class='n'>55%</td><td class='n'>99%</td><td class='n'>—</td><td>static-only, recall not measured</td></tr><tr><td>SWE-sweep</td><td class='n'>50</td><td>No</td><td class='n'>17%</td><td class='n'>93%</td><td class='n'>—</td><td>static-only, recall not measured</td></tr></tbody></table></div>
+<figcaption class="cap"><details><summary>How to read it and sample</summary><p>Each line connects the share of tasks with a serious flaw to the share with any upheld finding. Diamonds show where real agent runs provided evidence of a serious flaw. A missing diamond means the audit used task files alone. The bars split serious flaws by count. A false pass gives credit for a wrong answer. A false fail gives a correct answer zero. Hover or focus a row for counts and rates.</p><p>Serious flaws affect <span class="n">17%</span> of tasks in SWE-sweep and <span class="n">96%</span> in FrontierSWE. Any upheld finding affects <span class="n">85%</span> to <span class="n">100%</span> of tasks. False fails predominate in <span class="n">10</span> benchmarks, false passes in <span class="n">5</span>.</p><p><b>Sample:</b> all 15 audited benchmarks (7 audited with agent runs, 8 static-only). Each rate is the share of a benchmark's audited tasks with at least one issue of that kind, weighted by the sampling design. <b>Serious flaw:</b> a task-specific issue of Critical or High severity that is exploitable or misgrades, can flip pass/fail, and was upheld by the judge model; issues in shared grading code are not counted in this rate. <b>Any judge-upheld finding:</b> at least one finding the judge upheld, whatever its severity. <b>Seen in real agent runs:</b> serious flaws with evidence in agent trajectories; only the benchmarks audited with agent runs have it. Static-only benchmarks were audited from task files alone, and Verifier²'s recall there was not measured. Judge-upheld issues were not each confirmed by a person.</p></details></figcaption>
+</figure></main>
+<script type="application/json" id="figdata">{"wall": [{"name": "FrontierSWE", "static": true, "small": false, "noref": false, "tasks": 23, "sev": 96, "sev_s": "96%", "old": 100, "old_s": "100%", "e2_s": null, "cells": [38, 6, 56], "n": 91, "p": 35, "f": 51, "b": 5, "lean": "false fail"}, {"name": "DeepSWE", "static": false, "small": false, "noref": false, "tasks": 85, "sev": 93, "sev_s": "93%", "old": 100, "old_s": "100%", "e2_s": "79%", "cells": [69, 2, 29], "n": 236, "p": 162, "f": 68, "b": 6, "lean": "false pass"}, {"name": "OSWorld", "static": false, "small": false, "noref": false, "tasks": 81, "sev": 93, "sev_s": "93%", "old": 98, "old_s": "98%", "e2_s": "45%", "cells": [32, 13, 55], "n": 306, "p": 98, "f": 167, "b": 41, "lean": "false fail"}, {"name": "SWE-bench Pro (v1)", "static": false, "small": false, "noref": false, "tasks": 200, "sev": 90, "sev_s": "90%", "old": 99, "old_s": "99%", "e2_s": "53%", "cells": [48, 4, 48], "n": 480, "p": 229, "f": 233, "b": 18, "lean": "false fail"}, {"name": "GDPval", "static": true, "small": false, "noref": false, "tasks": 60, "sev": 88, "sev_s": "88%", "old": 95, "old_s": "95%", "e2_s": null, "cells": [5, 13, 82], "n": 152, "p": 8, "f": 125, "b": 19, "lean": "false fail"}, {"name": "HarveyLAB", "static": true, "small": false, "noref": false, "tasks": 100, "sev": 84, "sev_s": "84%", "old": 100, "old_s": "100%", "e2_s": null, "cells": [4, 11, 85], "n": 224, "p": 9, "f": 191, "b": 24, "lean": "false fail"}, {"name": "AutomationBench", "static": true, "small": false, "noref": false, "tasks": 60, "sev": 82, "sev_s": "82%", "old": 100, "old_s": "100%", "e2_s": null, "cells": [11, 25, 64], "n": 100, "p": 11, "f": 64, "b": 25, "lean": "false fail"}, {"name": "Terminal-Bench Science", "static": false, "small": false, "noref": false, "tasks": 53, "sev": 80, "sev_s": "80%", "old": 85, "old_s": "85%", "e2_s": "11%", "cells": [36, 6, 58], "n": 107, "p": 39, "f": 62, "b": 6, "lean": "false fail"}, {"name": "Agents' Last Exam (ALE)", "static": true, "small": false, "noref": true, "tasks": 122, "sev": 79, "sev_s": "79%", "old": 94, "old_s": "94%", "e2_s": null, "cells": [39, 13, 48], "n": 347, "p": 135, "f": 167, "b": 45, "lean": "false fail"}, {"name": "SWE-Atlas", "static": true, "small": false, "noref": false, "tasks": 60, "sev": 73, "sev_s": "73%", "old": 98, "old_s": "98%", "e2_s": null, "cells": [28, 10, 62], "n": 78, "p": 22, "f": 48, "b": 8, "lean": "false fail"}, {"name": "Toolathlon-Verified", "static": false, "small": false, "noref": false, "tasks": 81, "sev": 73, "sev_s": "73%", "old": 94, "old_s": "94%", "e2_s": "44%", "cells": [35, 13, 52], "n": 167, "p": 59, "f": 87, "b": 21, "lean": "false fail"}, {"name": "MCPMark-Verified", "static": false, "small": false, "noref": false, "tasks": 96, "sev": 73, "sev_s": "73%", "old": 98, "old_s": "98%", "e2_s": "34%", "cells": [62, 16, 22], "n": 171, "p": 105, "f": 38, "b": 28, "lean": "false pass"}, {"name": "τ²-bench", "static": false, "small": false, "noref": false, "tasks": 196, "sev": 66, "sev_s": "66%", "old": 93, "old_s": "93%", "e2_s": "41%", "cells": [73, 4, 23], "n": 289, "p": 210, "f": 67, "b": 12, "lean": "false pass"}, {"name": "SWE-bench Pro V2", "static": true, "small": false, "noref": false, "tasks": 150, "sev": 55, "sev_s": "55%", "old": 99, "old_s": "99%", "e2_s": null, "cells": [72, 7, 21], "n": 134, "p": 96, "f": 28, "b": 10, "lean": "false pass"}, {"name": "SWE-sweep", "static": true, "small": false, "noref": false, "tasks": 50, "sev": 17, "sev_s": "17%", "old": 93, "old_s": "93%", "e2_s": null, "cells": [60, 0, 40], "n": 5, "p": 3, "f": 2, "b": 0, "lean": "false pass"}]}</script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const embedded=self!==top, motion=matchMedia('(prefers-reduced-motion: reduce)'),printMedia=matchMedia('print');
+let REDUCE=motion.matches;
+motion.addEventListener('change',()=>{REDUCE=motion.matches});
+const scrollTable=$('.scroll');
+if(scrollTable){
+ const labels=$$('caption,.tcap',scrollTable);
+ if(!labels.length)labels.push($('.ftitle'));
+ scrollTable.setAttribute('aria-labelledby',labels.map((label,i)=>label.id||='table-title-'+i).join(' '));
+}
+// Only a natural end can arm a replay. A pause outside the reading band
+// preserves an unfinished clock, even after a long absence.
+function playback(start,pause,finish){
+ let mode='auto',edgeSince=null,claimed=false;
+ // A reader can press Play or Replay before reaching the automatic band.
+ // Tell the article so it can pause this run even if it never sent "play".
+ function playing(on){
+  if(!embedded||mode!=='manual'||claimed===on)return;
+  claimed=on;
+  parent.postMessage({type:'figure-manual-play',running:on},'*');
+ }
+ function control(action){
+  if(action==='finish'){finish();return}
+  if(action==='manual'){mode='manual';pause();return}
+  if(document.hidden||REDUCE||printMedia.matches)action='pause';
+  if(action==='play'){
+   if(mode==='held'&&edgeSince!==null&&performance.now()-edgeSince>=400)mode='replay';
+   edgeSince=null;
+   if(mode==='replay'){mode='auto';start(true)}
+   else if(mode==='auto')start(false);
+   return;
+  }
+  pause();
+  if(mode!=='held')return;
+  if(action==='away')mode='replay';
+  if(action==='edge')edgeSince??=performance.now();
+  else edgeSince=null;
+ }
+ return {control,playing,manual(){mode='manual'},complete(){if(mode==='auto')mode='held'}};
+}
+// Standalone pages use their own viewport, with no sticky bar. As in the
+// article, only the qualifying stage nearest the centre gets the play slot.
+function schedule(players){
+ let nearest=null,distance=Infinity;
+ for(const p of players){
+  const r=p.stage()?.getBoundingClientRect();
+  if(!r?.height){p.control('away');continue}
+  const visible=Math.min(r.bottom,innerHeight)-Math.max(0,r.top);
+  const delta=Math.abs((r.top+r.bottom-innerHeight)/2);
+  if(visible<r.height*.1)p.control('away');
+  else if(visible<(r.height>innerHeight?innerHeight*.5:r.height*.6)||delta>innerHeight*.3)p.control('edge');
+  else if(delta<distance){
+   nearest?.control('pause');nearest=p;distance=delta;
+  }else p.control('pause');
+ }
+ nearest?.control('play');
+}
+function coordinateStage(players){
+ function control(action){
+  for(const p of players)p.control(action==='play'&&!p.stage()?'pause':action);
+ }
+ const finish=()=>control('finish');
+ addEventListener('beforeprint',finish);
+ for(const media of [motion,printMedia])media.addEventListener('change',()=>{if(media.matches)finish()});
+ if(REDUCE||printMedia.matches)finish();
+ if(!embedded){
+  const update=()=>schedule(players);
+  new ResizeObserver(update).observe(document.body);
+  for(const event of ['scroll','resize'])addEventListener(event,update,{passive:true});
+  document.addEventListener('toggle',update,true);
+  document.addEventListener('visibilitychange',update);
+  update();
+  return;
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)control('pause')});
+ // File URLs can have opaque origins, so measure inside the child.
+ function report(){
+  const r=players.find(p=>p.stage())?.stage().getBoundingClientRect();
+  parent.postMessage({type:'figure-stage',height:Math.ceil(document.body.getBoundingClientRect().height),
+   top:r?.top||0,bottom:r?.bottom||0},'*');
+ }
+ let opener;
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(!a)return;
+  const href=a.getAttribute('href');
+  if(/case_viewer\/index\.html|case_panels\.html#/.test(href)){
+   e.preventDefault();opener=a;
+   parent.postMessage({type:'figure-case',id:href.split('#')[1]||''},'*');
+  }else if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
+ });
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='figure-command')return;
+  const action=e.data.action;
+  if(action==='measure')report();
+  else if(action==='focus')opener?.focus({preventScroll:true});
+  else control(action);
+ });
+ new ResizeObserver(report).observe(document.body);
+ addEventListener('resize',report);
+ document.addEventListener('toggle',report,true);
+ report();
+}
+
+const D=JSON.parse(document.getElementById('figdata').textContent);
+function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const TIP=h('div','tip');TIP.id='figure-tip';TIP.hidden=true;TIP.setAttribute('role','tooltip');document.body.appendChild(TIP);
+function placeTip(x,y){const r=TIP.getBoundingClientRect();
+ let L=x+14,T=y+14;if(L+r.width>innerWidth-8)L=Math.max(8,x-r.width-14);if(T+r.height>innerHeight-8)T=Math.max(8,y-r.height-14);
+ TIP.style.left=L+'px';TIP.style.top=T+'px'}
+let tipAnchor;
+function showTip(content,x,y){if(typeof content==='string')TIP.innerHTML=content;else TIP.replaceChildren(content);
+ TIP.hidden=false;TIP.classList.add('on');placeTip(x,y)}
+function tipOff(){if(tipAnchor)tipAnchor.removeAttribute('aria-describedby');tipAnchor=null;TIP.hidden=true;TIP.classList.remove('on')}
+function placeFocusTip(){const b=tipAnchor.getBoundingClientRect();
+ if(b.bottom<0||b.top>innerHeight){tipOff();return}
+ placeTip(b.left+Math.min(b.width,200),b.top+b.height/2)}
+function bindTip(node,fn){
+ node.addEventListener('pointermove',e=>{if(tipAnchor&&tipAnchor!==node)tipOff();showTip(fn(),e.clientX,e.clientY)});
+ node.addEventListener('pointerleave',()=>{if(!tipAnchor)tipOff()});
+ node.addEventListener('focus',()=>{tipAnchor=node;showTip(fn(),0,0);node.setAttribute('aria-describedby',TIP.id);placeFocusTip()});
+ node.addEventListener('blur',tipOff)}
+addEventListener('keydown',e=>{if(e.key==='Escape')tipOff()});
+addEventListener('scroll',()=>{if(tipAnchor)placeFocusTip();else tipOff()},{passive:true});
+for(const g of $$('.seg.views')){const bs=$$('button',g);for(const b of bs)b.addEventListener('click',()=>{
+ for(const o of bs){o.setAttribute('aria-pressed',String(o===b));const v=document.getElementById(o.dataset.view);if(v)v.hidden=o!==b}
+ tipOff();dispatchEvent(new Event('resize'))})}
+
+
+// A single clock controls all motion. Each renderer can seek directly to
+// any frame, including the completed step for manual navigation and print.
+const unit=x=>Math.max(0,Math.min(1,x));
+function land(node,t){
+ node.style.opacity=unit(t*3);
+ node.style.transform='rotate('+(-7-7*(1-t))+'deg) scale('+(1+.6*(1-t)**3-.06*Math.sin(Math.PI*t))+')';
+}
+// Roll the verified glyphs into place. No intermediate, unverified readouts.
+function counter(node){
+ const digits=[...node.textContent].map(c=>h('span',null,c));
+ node.replaceChildren(...digits);
+ for(const d of digits)d.style.display='inline-block';
+ return t=>digits.forEach((d,i)=>{
+  const p=unit(t*2-i/Math.max(1,digits.length-1));
+  d.style.transform='translateY('+((1-p)*65)+'%)';d.style.opacity=p;
+ });
+}
+function stepper(durations,draw,finalStage=null){
+ const guide=$('.guide'),play=$('.play',guide),back=$('.back',guide),next=$('.next',guide);
+ const dots=$$('.points button',guide),captions=$$('.narration span',guide),last=dots.length-1;
+ if(durations.length!==dots.length)throw Error('Missing step caption');
+ let i=0,elapsed=0,frame=null,previous=0,active=-1;
+ // A tall figure may have a separate conclusion below the fold. Keep Pause
+ // available while waiting for it, without running a second clock.
+ let waiting=false,inSight=true;
+ function queue(){
+  waiting=i===last&&!inSight;
+  frame=waiting?null:requestAnimationFrame(tick);
+ }
+ function paint(){
+  guide.classList.toggle('finished',i===last&&elapsed>=durations[last]);
+  if(active!==i){
+   active=i;tipOff();back.disabled=i===0;next.disabled=i===last;
+   dots.forEach((b,j)=>{b.setAttribute('aria-current',i===j?'step':'false');captions[j].classList.toggle('current',i===j)});
+  }
+  draw(i,unit(elapsed/durations[i]));
+ }
+ function pause(){
+  if(frame===null&&!waiting)return;
+  policy.playing(false);
+  waiting=false;
+  if(frame!==null)cancelAnimationFrame(frame);frame=null;
+  play.textContent='Play';play.setAttribute('aria-pressed','false');
+ }
+ function seek(j){
+  if(j<0||j>last)return;
+  policy.manual();pause();i=j;elapsed=durations[i];paint();
+ }
+ function tick(now){
+  elapsed+=Math.max(0,now-previous);previous=now;
+  // Carry over late frames without changing the beat lengths.
+  while(i<last&&elapsed>=durations[i]){
+   elapsed-=durations[i];i++;
+   if(i===last&&!inSight)elapsed=0;
+  }
+  if(i===last&&elapsed>=durations[last]){
+   pause();elapsed=durations[last];paint();policy.complete();return;
+  }
+  paint();queue();
+ }
+ function run(restart){
+  pause();
+  if(REDUCE||printMedia.matches||document.hidden)return;
+  if(restart||elapsed>=durations[i]){i=restart||i===last?0:i+1;elapsed=0}
+  policy.playing(true);
+  play.textContent='Pause';play.setAttribute('aria-pressed','true');
+  paint();previous=performance.now();queue();
+ }
+ const finish=()=>seek(last);
+ const policy=playback(restart=>{if(frame===null&&!waiting)run(restart)},pause,finish);
+ play.onclick=()=>{
+  policy.manual();
+  if(waiting||frame!==null)pause();else run(i===last&&elapsed>=durations[last]);
+ };
+ back.onclick=()=>seek(i-1);next.onclick=()=>seek(i+1);
+ $('.again',guide).onclick=()=>{policy.manual();run(true)};
+ dots.forEach((b,j)=>b.onclick=()=>seek(j));
+ for(const b of $$('.views button'))b.addEventListener('click',()=>{
+  if(b.dataset.view.endsWith('-table'))finish();else policy.control('manual');
+ });
+ paint();
+ coordinateStage([{stage:()=>$('#stage')||guide.parentElement,control:policy.control}]);
+ if(finalStage&&'IntersectionObserver'in window){
+  inSight=false;
+  new IntersectionObserver(entries=>{
+   const entry=entries.at(-1);
+   inSight=entry.intersectionRatio>=.5;
+   if(!inSight&&i===last&&frame!==null){cancelAnimationFrame(frame);queue()}
+   if(waiting&&inSight){previous=performance.now();queue()}
+  },{threshold:.5}).observe(finalStage);
+ }
+ return {seek,finish,pause,paint};
+}
+
+
+const ranks=$('.ranks'),beats=[1450,2400,1650,1750];
+function tooltip(r){
+ const box=h('div');
+ const pair=(label,value,cls='')=>{
+  const row=h('div','pair '+cls);
+  row.append(h('span',null,label),h('b',null,value));box.append(row);
+ };
+ box.append(h('b',null,r.name));
+ pair('Audited tasks',r.tasks);
+ pair('Any upheld finding',r.old_s);
+ pair('Serious flaw',r.sev_s);
+ if(r.static)box.append(h('div',null,'Task files only · no agent runs'));
+ else pair('Serious in real runs',r.e2_s);
+ pair('Serious flaws',r.n,'counts');
+ pair('False pass',r.p);pair('Both',r.b);pair('False fail',r.f);
+ box.append(h('div',null,r.lean==='false pass'?'False passes are more common.':'False fails are more common.'));
+ if(r.noref)box.append(h('div',null,'No reference solution'));
+ return box;
+}
+const rows=D.wall.map(r=>{
+ const row=h('div','g');row.tabIndex=0;row.setAttribute('role','listitem');
+ row.setAttribute('aria-label',r.name+', serious flaw '+r.sev_s);
+ const tip=tooltip(r);
+ bindTip(row,()=>tip);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('aria-hidden','true');
+ function mark(tag,attrs){
+  const node=document.createElementNS(svg.namespaceURI,tag);
+  for(const k in attrs)node.setAttribute(k,attrs[k]);
+  svg.append(node);return node;
+ }
+ for(const tick of $$('.ticks span'))
+  mark('line',{x1:tick.textContent,x2:tick.textContent,y2:'100%',stroke:'var(--grid)'});
+ const line=mark('line',{x2:r.old_s,stroke:'var(--axis)','stroke-width':2});
+ const any=mark('circle',{cx:r.old_s,r:4,fill:'var(--surface)',stroke:'var(--ink2)','stroke-width':2});
+ const dot=mark('circle',{r:5,fill:'var(--violet)'});
+ const value=mark('text',{x:r.sev_s,dx:-9,'text-anchor':'end'});
+ value.textContent=r.sev_s;
+ const run=r.static?null:mark('path',{d:'M0 -6L6 0 0 6 -6 0Z',fill:'var(--ink)'});
+ const runRate=run?parseInt(r.e2_s):null;
+ const split=h('span','split'),strip=h('span','strip'),total=h('span','total',r.n);
+ r.cells.forEach((w,i)=>{
+  const segment=h('i',['fp','bo','ff'][i]);
+  segment.style.width=w+'%';strip.append(segment);
+ });
+ split.append(strip,total);split.setAttribute('aria-label',r.n+' serious flaws');
+ row.append(h('span','name',r.name),svg,split);ranks.append(row);
+
+ // Offset close marks vertically on narrow screens. Their x values never change scale.
+ let start,end;
+ function layout(width,height){
+  const px=width/100,mid=height/2;
+  const close=(r.old-r.sev)*px<12;
+  const crowded=run&&(r.sev-runRate)*px<42;
+  start=mid-(close?5:0);end=mid+(crowded?6:close?5:0);
+  any.setAttribute('cy',start);line.setAttribute('y2',start);
+  value.setAttribute('y',end+4);
+  if(run)run.setAttribute('transform','translate('+runRate*px+' '+(mid-(crowded?7:0))+')');
+ }
+ function draw(a,b,c,d){
+  const x=(r.old+(r.sev-r.old)*b)+'%',y=start+(end-start)*b;
+  any.style.opacity=a;
+  line.setAttribute('x1',x);line.setAttribute('y1',y);
+  dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+  line.style.opacity=dot.style.opacity=unit(b*10);
+  value.style.opacity=unit((b-.94)/.06);
+  if(run)run.style.opacity=c;
+  strip.style.clipPath='inset(0 '+100*(1-d)+'% 0 0)';
+  total.style.opacity=unit(3*d-2);
+ }
+ return {layout,draw};
+});
+let tour;
+function layout(){
+ const {width,height}=$('.g svg').getBoundingClientRect();
+ if(!width)return;
+ rows.forEach(row=>row.layout(width,height));
+ tour?.paint();
+}
+layout();
+tour=stepper(beats,(step,t)=>{
+ rows.forEach((row,i)=>{
+  function phase(k,span){
+   if(step!==k)return step>k?1:0;
+   const u=unit((t*beats[k]-i*24)/span);
+   return u*u*(3-2*u);
+  }
+  row.draw(phase(0,430),phase(1,1450),phase(2,520),phase(3,850));
+ });
+});
+new ResizeObserver(layout).observe($('.g svg'));
+addEventListener('resize',layout);
+
+}</script>
+</body></html>

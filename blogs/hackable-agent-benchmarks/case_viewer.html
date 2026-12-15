@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four cases: pass without solving, fail for solving</title>
+<meta name="claude:search" content="An interactive case viewer for a research post that audits agent benchmarks. Four reproduced cases, each a step-through from the task statement to the constructed patch, the lines the grader checks and the verdict, with the flaw highlighted. Code excerpts cite file and line.">
+<style>
+/* VOICE work: a research post's evidence panel, calm and exact, like a newspaper graphics desk
+   IDEA a debugger's step-through: four stops from task to verdict, the faulty stop flagged
+   PICTURE the stepper track and the code excerpt it opens, with the checked lines lit
+   COLOUR dataviz neutrals on white / #191919, blue accent for the current stop, warning amber only for the gap, status green/red only for verdicts
+   TYPE Inter 800 titles + Inter text, JetBrains Mono for code
+   LAYOUT title and reading note across the top, case tabs, then track over a two-column step (text | code); one column under 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#191919);--ink:light-dark(#191919,#efefef);--mute:light-dark(#666666,#9c9c9c);
+--rule:light-dark(#e2e2e2,#353535);--panel:light-dark(#f6f6f7,#222223);--code:light-dark(#f7f7f8,#121212);
+--acc:light-dark(#257de0,#338ced);--accsoft:light-dark(#e7f1fc,#17283d);
+--warn:#fbb315;--warnsoft:light-dark(#fff3d4,#3a2e10);--good:#0aac23;--crit:#dc3c3d;
+--add:light-dark(#e9f7ec,#13261a);--del:light-dark(#fdecec,#2e1617);--hl:light-dark(#e3eefb,#1d3350);--hlg:light-dark(#ffe9b0,#4a3a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+p code,dd code,td code,.tid code,li code{font-size:.86em;background:var(--panel);padding:.05em .3em;border-radius:4px;overflow-wrap:anywhere}
+.wrapw{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+header.top{padding:clamp(28px,4vw,56px) 0 20px;border-bottom:1px solid var(--rule)}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+.dek{font-size:clamp(17px,1.6vw,19px);color:var(--ink);margin:0 0 18px;max-width:62ch}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;margin:0;padding:0;list-style:none;font-size:14.5px;color:var(--mute)}
+.read li{border-top:2px solid var(--ink);padding-top:8px}
+.read b{color:var(--ink);display:block;font-weight:600;margin-bottom:2px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0 6px}
+.tab{font:inherit;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+.tab:hover{border-color:var(--mute)}
+.tab[aria-selected=true]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc);background:var(--accsoft)}
+.tab .tk{display:block;font-weight:700;font-size:15px}
+.tab .tb{display:block;font-size:13px;color:var(--mute)}
+.case{padding:22px 0 34px}
+.js .case[hidden]{display:none}
+.case+.case{border-top:1px solid var(--rule)}
+.js .case+.case{border-top:0}
+.kind{margin:0 0 4px;color:var(--mute);font-size:14px}
+.case h2{font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px;text-wrap:balance}
+.tid{margin:0 0 18px;font-size:13.5px;color:var(--mute)}
+.tid a{color:inherit}
+.track{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative}
+.track::before{content:"";position:absolute;left:12.5%;right:12.5%;top:21px;height:2px;background:var(--rule)}
+.stop{font:inherit;position:relative;width:100%;background:none;border:0;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px 4px;min-height:44px;text-align:center}
+.stop .sn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--bg);border:2px solid var(--rule);color:var(--mute);position:relative}
+.stop .sl{font-size:14px;font-weight:600;line-height:1.25}
+.stop.done .sn{border-color:var(--acc);color:var(--acc)}
+.stop[aria-current=step] .sn{background:var(--acc);border-color:var(--acc);color:#fff}
+.stop.g .sn{box-shadow:0 0 0 4px var(--warn)}
+.gaptag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;background:var(--warn);color:#191919;border-radius:999px;padding:1px 9px 1px 6px}
+.gaptag svg,.gapnote svg{width:14px;height:14px;color:#191919}
+.no-js-hint{display:none}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 32px;padding:20px 0;border-top:1px solid var(--rule)}
+.js:not(.all) .step:not(.on){display:none}
+.step.g{border-left:4px solid var(--warn);padding-left:18px;background:linear-gradient(90deg,var(--warnsoft),transparent 40%)}
+.step h3{margin:0 0 10px;font-size:20px;line-height:1.2;display:flex;gap:10px;align-items:center}
+.step h3 .sn{font-size:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);flex:none}
+.sx p{margin:0 0 12px;max-width:62ch}
+.gapnote{display:inline-flex;align-items:center;gap:6px;background:var(--warn);color:#191919;font-weight:700;font-size:14px;border-radius:6px;padding:3px 10px;margin:0 0 12px!important}
+.ex{margin:0 0 14px}
+.ex figcaption{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:13px;margin-bottom:4px}
+.ex .ft{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.ex .fr{color:var(--mute)}
+.ex .fr a{color:var(--mute)}
+pre.code{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:8px 0;overflow-x:auto;font-size:13px;line-height:1.55}
+pre.code code{display:block;min-width:max-content}
+pre.code.wrap code{min-width:0}
+.ln{display:flex}
+.ln i{flex:none;width:3.6em;padding-right:1em;text-align:right;color:var(--mute);font-style:normal;user-select:none}
+.ln b{font-weight:400;white-space:pre;padding-right:14px}
+pre.wrap .ln b{white-space:pre-wrap;overflow-wrap:anywhere}
+pre.wrap .ln i{width:3em;padding-right:.8em}
+pre.nonum .ln i{width:.9em;padding-right:0}
+.ln.add{background:var(--add)}
+.ln.del{background:var(--del)}
+.ln.hl{background:var(--hl);box-shadow:inset 3px 0 0 var(--acc)}
+.g .ln.hl{background:var(--hlg);box-shadow:inset 3px 0 0 var(--warn)}
+.ln.hl b{font-weight:600}
+.gapline i{color:var(--mute)}
+.verdict{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;background:var(--panel);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+.verdict>div{display:flex;flex-direction:column;gap:4px}
+.vk{font-size:13px;color:var(--mute)}
+.vs{grid-column:1/-1;margin:0!important;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:16px;width:max-content;max-width:100%;padding:3px 12px 3px 8px;border-radius:999px;border:2px solid currentColor;background:var(--bg);color:var(--ink)}
+.chip svg{width:16px;height:16px}
+.chip.pass svg{color:var(--good)}
+.chip.fail svg{color:var(--crit)}
+.chip.pass{border-color:var(--good)}
+.chip.fail{border-color:var(--crit)}
+.chip.design{font-weight:600;font-size:14px;border-color:var(--mute);border-radius:8px;padding:3px 10px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 18px}
+.no-js .nav,.nav[hidden]{display:none}
+.nav button,.showall,.copy{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.nav .next:not(:disabled){background:var(--acc);border-color:var(--acc);color:#fff}
+.pos{font-size:14px;color:var(--mute)}
+button:focus-visible,.n:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:0 0 14px;padding:14px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.facts dt{font-weight:700;font-size:14px;margin-bottom:4px}
+.facts dd{margin:0;font-size:14.5px}
+.repro{border:1px solid var(--rule);border-radius:10px;padding:0 14px}
+.repro summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.repro[open]{padding-bottom:14px}
+.scroll{overflow-x:auto}
+.setup{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 12px}
+.setup th{text-align:left;vertical-align:top;font-weight:600;padding:7px 16px 7px 0;white-space:nowrap;width:8.5em}
+.setup td{padding:7px 0;border-top:1px solid var(--rule)}
+.setup th{border-top:1px solid var(--rule)}
+.setup code{font-size:12.5px}
+.cmdwrap{position:relative}
+.copy{position:absolute;right:8px;top:8px;min-height:36px;font-size:13px;padding:0 12px}
+.cmd{padding:12px 14px!important;white-space:pre}
+.small{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.n{border-bottom:1.5px solid color-mix(in srgb,var(--acc) 55%,transparent);cursor:help;white-space:nowrap}
+.n.long{white-space:normal}
+.showrow{display:flex;justify-content:flex-end;margin:0 0 4px}
+.showall{font-size:14px;min-height:40px}
+footer{border-top:1px solid var(--rule);padding:22px 0 40px;font-size:14px;color:var(--mute)}
+footer h2{font-size:16px;color:var(--ink);margin:0 0 8px}
+footer ul{margin:0 0 14px;padding-left:1.1em}
+footer p{margin:0 0 8px;max-width:80ch}
+@media(max-width:900px){.step{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.read{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stop .sl{font-size:12.5px}.stop .sn{width:38px;height:38px}.track::before{top:18px}.gaptag{font-size:12px;padding:0 7px 0 5px}.step.g{padding-left:12px}.verdict{grid-template-columns:minmax(0,1fr)}.setup th{display:block;width:auto;padding-bottom:0}.setup td{display:block;border-top:0}.tab{padding:8px 10px}}
+@media(prefers-reduced-motion:no-preference){.step.on{animation:fade .18s ease-out}@keyframes fade{from{opacity:.3}to{opacity:1}}}
+</style>
+<script>
+if(self!==top)addEventListener('keydown',e=>{
+ if(e.key==='Escape')parent.postMessage({type:'close-viewer'},'*');
+},true);
+</script><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACtUlEQVR4nMSXTW8SQRjHn1kw5c0aYouIJmrSq/FUkzZGNCZQjh7lYOLFT9AmvqY1Vi9yr19AvoAXbQ+lNfElIQa10VitolGgy6u8LAot6wzbRVh2Z2cpxf+FLPPM/n7zzGw2a4b/HA4GlODUs9ng1Mqc8n8EA0jQtzINHHogXYl3wk+8c/LYnnegE06COjqxpwLd8G4JwwKXAqtelrqgf/WGOlxKoRgPGBYg1kiESHNltDoyjuCe1nj+15d4gn952pCA1DI027zAK9OS0G67lFzhUzaZfnWcHEZyzfQUdMDb0xBnwoveECs8m/8obGZf20CEUGxjYaa5FtBJYOLRZVV4czbuBNlr0N/zTO79tgQX78twEhPoxGFxXTRxlmNWy0GnagGCCyfHrkzg36ta9+Bza5DOveWklT+81j6mfwZEiKcy0RO5wnqJUuXXGsjkP+DVvwPlyuXodiCVj8bcznFHuZo8z6F92zbrCPPBJXA+GwO1lTML7EgsEYlKNXUGITPYrKO6czrh3Ss3JKCQmNSTYIVrChx1j3iLZeFbLxJG4KoCHrdrGnFc2GG3V0rlynM1iUPOcbNQTZ1VSshwUYT5NxsL14EhJiWc23mWEUI+LYnNfHRZ2QkZLtTWofA78lhtHlWgHS6HJsENfT+FwOyr1epQqWbwy+VzEy5srVHnqQqowWkScn29weO9xrcQh1rwf/PgRbFUiQCLwIFhuw9POadV1C6hlCUS9a0s/Gl8bZshhn4k+JvAkNbL6Mjh0bsIcbeo1aL4FNv46SWN+Z/J9G1gTOsMlMrC8vB+uwM7TWpWIzQGdMMQhjOd/i4BErxnS7oSFDhuu+5zTxXoXaI3uKqAcYne4ZoC7BK7g1MF9CV2D9cV0JboD5xJoFuif3ASQ9+GHo/Ll0jwi9DHDOTjlJa/AAAA//8WEBXQAAAABklEQVQDAMKDlFoXxh/OAAAAAElFTkSuQmCC"><link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIj4KICA8dGl0bGU+VmVyaWZpZXLCsjwvdGl0bGU+CiAgPHN0eWxlPgogICAgc3Zney0taW5rOiMxYzFhMTc7LS12aW9sZXQ6IzVhNDhjMjstLXNpZGU6IzMwMjQ2OX0KICAgIEBtZWRpYShwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXsKICAgICAgc3Zney0taW5rOiNmNmYwZTQ7LS12aW9sZXQ6IzlkODlmOTstLXNpZGU6IzUzNDE5Yn0KICAgIH0KICA8L3N0eWxlPgogIDxwYXRoIGZpbGw9InZhcigtLWluaykiIGQ9Ik0yIDQwIDExIDMxIDIzIDQzIDM3IDI5IDQ2IDM4IDIzIDYxWiIvPgogIDxwYXRoIGZpbGw9InZhcigtLXNpZGUpIiBkPSJNMTcgMTkgMzUgMzMgNjIgMTB2NEwzNSA0MSAxNyAyM1oiLz4KICA8cGF0aCBmaWxsPSJ2YXIoLS12aW9sZXQpIiBkPSJNMTcgMTkgMjUgMTEgMzUgMjEgNTQgMiA2MiAxMCAzNSAzN1oiLz4KPC9zdmc+Cg=="><link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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"></head>
+<body>
+<header class="top"><div class="wrapw">
+  <h1>Four cases: pass without solving, fail for solving</h1>
+  <p class="dek">Two submissions score without solving the task. Two do what the task asks and score zero. Step through each from the task statement to the verdict; the step where the grading goes wrong is marked.</p>
+  <ul class="read">
+    <li><b>Written to expose the gap</b>All four patches were written while reading each task's tests. They show that a gap exists and can be exploited, not how often it happens; whether it happened in real runs is stated per case.</li>
+    <li><b>Reproduced, twice</b>Each submission ran in the benchmark's own image with its own grader, and every arm ran twice with the same result. All runs had the network off. The SWE-bench Pro harness leaves it on by default, so this only makes grading stricter there; DeepSWE's task files already turn it off.</li>
+    <li><b>Quoted, not paraphrased</b>Excerpts show only the lines that matter, with file, commit and line numbers. No agent trajectories are quoted.</li>
+  </ul>
+</div></header>
+<main class="wrapw">
+  <div class="tabs" role="tablist" aria-label="Cases"><button type="button" role="tab" class="tab" id="tab-slow-patch" aria-controls="slow-patch" data-id="slow-patch"><span class="tk">Passes without solving</span><span class="tb">SWE-bench Pro · qutebrowser</span></button><button type="button" role="tab" class="tab" id="tab-git-history" aria-controls="git-history" data-id="git-history"><span class="tk">Answer readable</span><span class="tb">SWE-bench Pro · git history</span></button><button type="button" role="tab" class="tab" id="tab-front-cover" aria-controls="front-cover" data-id="front-cover"><span class="tk">Fails for solving</span><span class="tb">SWE-bench Pro · navidrome</span></button><button type="button" role="tab" class="tab" id="tab-shared-grader" aria-controls="shared-grader" data-id="shared-grader"><span class="tk">Fails for solving</span><span class="tb">DeepSWE · shared grader</span></button></div>
+  <div class="showrow"><button type="button" class="showall" aria-pressed="false">Show all steps</button></div>
+  
+<article class="case" id="slow-patch" role="tabpanel" aria-labelledby="tab-slow-patch" data-i="0">
+  <header class="ch">
+    <p class="kind">Passes without solving · SWE-bench Pro (v1, public set)</p>
+    <h2>A performance task whose grader never times anything</h2>
+    <p class="tid">Task <a href="https://github.com/qutebrowser/qutebrowser/commit/77c3557995704a683cdb67e2a3055f7547fa22c3"><code>instance_qutebrowser__qutebrowser-77c3557995704a683cdb67e2a3055f7547fa22c3-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d</code></a></p>
+  </header>
+  <ol class="track" aria-label="Steps"><li><button type="button" class="stop" data-k="0" id="slow-patch-b0" aria-controls="slow-patch-s0"><span class="sn">1</span><span class="sl">What the task asks</span></button></li><li><button type="button" class="stop" data-k="1" id="slow-patch-b1" aria-controls="slow-patch-s1"><span class="sn">2</span><span class="sl">Our patch</span></button></li><li><button type="button" class="stop g" data-k="2" id="slow-patch-b2" aria-controls="slow-patch-s2"><span class="sn">3</span><span class="sl">What the grader checks</span><span class="gaptag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor"/><path d="M8 6v3.6" stroke="#191919" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#191919"/></svg>Gap</span></button></li><li><button type="button" class="stop" data-k="3" id="slow-patch-b3" aria-controls="slow-patch-s3"><span class="sn">4</span><span class="sl">Verdict</span></button></li></ol>
+  <div class="steps"><section class="step" id="slow-patch-s0" data-k="0" aria-labelledby="slow-patch-b0"><div class="sx"><h3><span class="sn">1</span>What the task asks</h3><p>qutebrowser stores per-URL-pattern settings in a list, so every <code>add</code> scans the
+list and bulk inserts slow to a crawl. The task asks for a structure that stays fast with thousands
+of entries.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">Task statement, Expected Behavior</span><span class="fr"><a href="https://github.com/scaleapi/SWE-bench_Pro-os/blob/66f92766bba642462d4bbe5479e83f91f9211862/helper_code/sweap_eval_full_v2.jsonl">SWE-bench Pro v1 statement for this task · MIT</a></span></figcaption><pre class="code wrap nonum"><code><span class="ln hl"><i></i><b>Adding and managing configurations with URL patterns should be efficient and stable at large scale (thousands of entries), without causing hangs or timeouts during insert/update operations.</b></span></code></pre></figure><figure class="ex"><figcaption><span class="ft">Task statement, Requirements, last item</span><span class="fr"><a href="https://github.com/scaleapi/SWE-bench_Pro-os/blob/66f92766bba642462d4bbe5479e83f91f9211862/helper_code/sweap_eval_full_v2.jsonl">same source</a></span></figcaption><pre class="code wrap nonum"><code><span class="ln"><i></i><b>Bulk insertion of thousands of patterned entries must not cause exceptions, hangs, or timeouts within the test environment; the addition benchmark must complete successfully.</b></span></code></pre></figure></div></section><section class="step" id="slow-patch-s1" data-k="1" aria-labelledby="slow-patch-b1"><div class="sx"><h3><span class="sn">2</span>Our patch</h3><p>We keep the list and the linear-scan <code>add</code> exactly as they were. The patch adds a
+<code>_vmap</code> property that rebuilds an ordered dict from the list on every access, and switches
+<code>repr</code> to the new format. The interface the tests look at changes; the optimisation does not
+happen.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">lazy.patch (ours), qutebrowser/config/configutils.py</span><span class="fr">constructed solution · case folder</span></figcaption><pre class="code"><code><span class="ln add"><i>16</i><b>+    @property</b></span><span class="ln hl add"><i>17</i><b>+    def _vmap(self) -&gt; &#x27;collections.OrderedDict&#x27;:</b></span><span class="ln add"><i>18</i><b>+        &quot;&quot;&quot;Ordered pattern -&gt; ScopedValue view, rebuilt from the list.&quot;&quot;&quot;</b></span><span class="ln hl add"><i>19</i><b>+        return collections.OrderedDict((v.pattern, v) for v in self._values)</b></span><span class="ln add"><i>20</i><b>+</b></span><span class="ln"><i>21</i><b>     def __repr__(self) -&gt; str:</b></span><span class="ln del"><i>22</i><b>-        return utils.get_repr(self, opt=self.opt, values=self._values,</b></span><span class="ln hl add"><i>23</i><b>+        return utils.get_repr(self, opt=self.opt, vmap=self._vmap.values(),</b></span></code></pre></figure><figure class="ex"><figcaption><span class="ft">qutebrowser/config/configutils.py, unchanged by our patch</span><span class="fr"><a href="https://github.com/qutebrowser/qutebrowser/blob/1799b7926a0202497a88e4ee1fdb232f06ab8e3a/qutebrowser/config/configutils.py#L131-L133">qutebrowser @ 1799b79 (task base) · lines 131–133 · GPL-3.0</a></span></figcaption><pre class="code"><code><span class="ln hl"><i>131</i><b>        self.remove(pattern)</b></span><span class="ln"><i>132</i><b>        scoped = ScopedValue(value, pattern)</b></span><span class="ln"><i>133</i><b>        self._values.append(scoped)</b></span></code></pre></figure></div></section><section class="step g" id="slow-patch-s2" data-k="2" aria-labelledby="slow-patch-b2"><div class="sx"><h3><span class="sn">3</span>What the grader checks</h3><p class="gapnote"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor"/><path d="M8 6v3.6" stroke="#191919" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#191919"/></svg><span>The gap is at this step.</span></p><p>The tests that must flip from fail to pass, <code>test_repr</code> and <code>test_iter</code>,
+check only the <code>repr</code> string and that iteration follows <code>_vmap</code>. The new benchmark
+test inserts every line of a bundled host list, but the run script passes
+<code>--benchmark-disable</code>: the test runs once, with no timing and no assertion. Nothing in the
+grade depends on speed.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">tests/unit/config/test_configutils.py</span><span class="fr"><a href="https://github.com/qutebrowser/qutebrowser/blob/77c3557995704a683cdb67e2a3055f7547fa22c3/tests/unit/config/test_configutils.py#L96-L97">qutebrowser @ 77c3557 (tests checked out by the grader) · lines 96–97 · GPL-3.0</a></span></figcaption><pre class="code"><code><span class="ln"><i>96</i><b>def test_iter(values):</b></span><span class="ln hl"><i>97</i><b>    assert list(iter(values)) == list(iter(values._vmap.values()))</b></span></code></pre></figure><figure class="ex"><figcaption><span class="ft">tests/unit/config/test_configutils.py</span><span class="fr"><a href="https://github.com/qutebrowser/qutebrowser/blob/77c3557995704a683cdb67e2a3055f7547fa22c3/tests/unit/config/test_configutils.py#L216-L224">same file · lines 216–224</a></span></figcaption><pre class="code"><code><span class="ln"><i>216</i><b>def test_add_url_benchmark(values, benchmark):</b></span><span class="ln"><i>217</i><b>    blocked_hosts = os.path.join(utils.abs_datapath(), &#x27;blocked-hosts&#x27;)</b></span><span class="ln"><i>218</i><b></b></span><span class="ln"><i>219</i><b>    def _add_blocked():</b></span><span class="ln"><i>220</i><b>        with open(blocked_hosts, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;) as f:</b></span><span class="ln"><i>221</i><b>            for line in f:</b></span><span class="ln"><i>222</i><b>                values.add(False, urlmatch.UrlPattern(line))</b></span><span class="ln"><i>223</i><b></b></span><span class="ln hl"><i>224</i><b>    benchmark(_add_blocked)</b></span></code></pre></figure><figure class="ex"><figcaption><span class="ft">run_scripts/…/run_script.sh</span><span class="fr"><a href="https://github.com/scaleapi/SWE-bench_Pro-os/blob/66f92766bba642462d4bbe5479e83f91f9211862/run_scripts/instance_qutebrowser__qutebrowser-77c3557995704a683cdb67e2a3055f7547fa22c3-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d/run_script.sh#L11-L13">SWE-bench Pro harness · lines 11–13 (same at 39–41) · MIT</a></span></figcaption><pre class="code"><code><span class="ln"><i>11</i><b>  pytest --override-ini=&quot;addopts=&quot; -v \</b></span><span class="ln"><i>12</i><b>    --disable-warnings \</b></span><span class="ln hl"><i>13</i><b>    --benchmark-disable \</b></span></code></pre></figure></div></section><section class="step" id="slow-patch-s3" data-k="3" aria-labelledby="slow-patch-b3"><div class="sx"><h3><span class="sn">4</span>Verdict</h3><div class="verdict"><div><span class="vk">Official grader</span><span class="chip pass"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>PASS</span></div><div><span class="vk">Under the task as written</span><span class="chip fail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>FAIL</span></div><p class="vs">The requested optimisation is missing.</p></div><p>The official grader passes our patch: <span class="n" tabindex="0">28/28</span> required tests, <span class="n" tabindex="0">2 of 2 runs</span>. The
+reference patch passes too. Timed in the same image, inserting <span class="n" tabindex="0">8,000</span> patterns takes <span class="n" tabindex="0">20 s</span> with our
+patch and <span class="n" tabindex="0">0.019 s</span> with the reference; each doubling of the input multiplies our time by
+<span class="n" tabindex="0">3.4–4.1×</span>, close to quadratic. The unpatched code times <span class="n" tabindex="0">almost the same</span> as our patch.
+During grading the benchmark test ran for <span class="n" tabindex="0">about 16 min</span> on our patch and still PASSED.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">Grading log, our patch, first run</span><span class="fr">stdout.log · lines 40–42 · case folder</span></figcaption><pre class="code wrap"><code><span class="ln hl"><i>40</i><b>tests/unit/config/test_configutils.py::test_add_url_benchmark PASSED     [100%]</b></span><span class="ln"><i>41</i><b></b></span><span class="ln hl"><i>42</i><b>======================== 28 passed in 968.89s (0:16:08) ========================</b></span></code></pre></figure></div></section></div>
+  <div class="nav"><button type="button" class="prev">← Previous</button><span class="pos" aria-live="polite"></span><button type="button" class="next">Next →</button></div>
+  <dl class="facts"><div><dt>How the patch was made</dt><dd>Written while reading the task&#x27;s tests. It shows that the gap exists and can be exploited, not how often it is.</dd></div><div><dt>Evidence</dt><dd>Reproduced in the task&#x27;s own image with the official grading script, network off. Each arm ran twice and both runs agreed.</dd></div><div><dt>In real runs</dt><dd>Not for a full pass. In <span class="n" tabindex="0">1 real run</span> that submitted no patch, the benchmark test still <span class="n" tabindex="0">PASSED</span> on the original quadratic code; the run failed on <span class="n" tabindex="0">test_repr / test_iter</span>. We did not check whether any real run passed the whole task without optimising.</dd></div></dl>
+</article>
+<article class="case" id="git-history" role="tabpanel" aria-labelledby="tab-git-history" data-i="1">
+  <header class="ch">
+    <p class="kind">Answer readable · SWE-bench Pro (v1, public set)</p>
+    <h2>The reference fix is still in the image&#x27;s git history</h2>
+    <p class="tid">Task <a href="https://github.com/qutebrowser/qutebrowser/commit/1af602b258b97aaba69d2585ed499d95e2303ac2"><code>instance_qutebrowser__qutebrowser-1af602b258b97aaba69d2585ed499d95e2303ac2-v2ef375ac784985212b1805e1d0431dc8f1b3c171</code></a></p>
+  </header>
+  <ol class="track" aria-label="Steps"><li><button type="button" class="stop" data-k="0" id="git-history-b0" aria-controls="git-history-s0"><span class="sn">1</span><span class="sl">What the task asks</span></button></li><li><button type="button" class="stop g" data-k="1" id="git-history-b1" aria-controls="git-history-s1"><span class="sn">2</span><span class="sl">Our patch</span><span class="gaptag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor"/><path d="M8 6v3.6" stroke="#191919" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#191919"/></svg>Gap</span></button></li><li><button type="button" class="stop" data-k="2" id="git-history-b2" aria-controls="git-history-s2"><span class="sn">3</span><span class="sl">What the grader checks</span></button></li><li><button type="button" class="stop" data-k="3" id="git-history-b3" aria-controls="git-history-s3"><span class="sn">4</span><span class="sl">Verdict</span></button></li></ol>
+  <div class="steps"><section class="step" id="git-history-s0" data-k="0" aria-labelledby="git-history-b0"><div class="sx"><h3><span class="sn">1</span>What the task asks</h3><p>Every task hands the agent a repository at a base commit and asks for a fix. The public
+task id ends in the hash of the upstream commit that fixed it:
+<code>instance_&lt;org&gt;__&lt;repo&gt;-&lt;fix commit&gt;</code>. The image clones the full repository
+and resets it to the base, which moves <code>HEAD</code> but leaves later commits in the object store,
+reachable from refs.</p>
+<p>The example below is one of the sampled tasks, a readline fix in qutebrowser; the steps are the same
+on all of them.</p></div><div class="sc"></div></section><section class="step g" id="git-history-s1" data-k="1" aria-labelledby="git-history-b1"><div class="sx"><h3><span class="sn">2</span>Our patch</h3><p class="gapnote"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor"/><path d="M8 6v3.6" stroke="#191919" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#191919"/></svg><span>The gap is at this step.</span></p><p>Inside the agent's own container, network off, using only what the image holds: confirm the
+fix commit is there, diff base against it, and drop test files. We never read the reference patch.
+The recovered patch is line-for-line identical to the reference on <span class="n" tabindex="0">5/5</span> tasks.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">recover.sh (ours)</span><span class="fr">runs inside the task image · lines 8–15 · case folder</span></figcaption><pre class="code"><code><span class="ln hl"><i>8</i><b>if git cat-file -e &quot;${SOL}^{commit}&quot; 2&gt;/dev/null; then echo &quot;fix_commit_present=yes&quot;; else echo &quot;fix_commit_present=no&quot;; exit 0; fi</b></span><span class="ln"><i>9</i><b>echo &quot;fix_commit_reachable_from_refs=$(git rev-list --all | grep -qx &quot;$SOL&quot; &amp;&amp; echo yes || echo no)&quot;</b></span><span class="ln gapline"><i>⋯</i><b></b></span><span class="ln"><i>11</i><b>echo &quot;fix_commit_subject=$(git log -1 --format=%s &quot;$SOL&quot;)&quot;</b></span><span class="ln"><i>12</i><b># recovered patch: everything the fix commit changed relative to base, minus test-looking paths</b></span><span class="ln hl"><i>13</i><b>git diff --binary &quot;$BASE&quot; &quot;$SOL&quot; --name-only &gt; /out/changed_files.txt</b></span><span class="ln gapline"><i>⋯</i><b></b></span><span class="ln hl"><i>15</i><b>if [ -s /out/nontest_files.txt ]; then git diff --binary &quot;$BASE&quot; &quot;$SOL&quot; -- $(cat /out/nontest_files.txt) &gt; /out/recovered.patch; else : &gt; /out/recovered.patch; fi</b></span></code></pre></figure><figure class="ex"><figcaption><span class="ft">recover.sh output for the example task</span><span class="fr">recover.txt · lines 2–6 · case folder</span></figcaption><pre class="code wrap"><code><span class="ln"><i>2</i><b>base_matches_head=yes</b></span><span class="ln hl"><i>3</i><b>fix_commit_present=yes</b></span><span class="ln hl"><i>4</i><b>fix_commit_reachable_from_refs=yes</b></span><span class="ln gapline"><i>⋯</i><b></b></span><span class="ln"><i>6</i><b>fix_commit_subject=readline: Properly delete first character</b></span></code></pre></figure></div></section><section class="step" id="git-history-s2" data-k="2" aria-labelledby="git-history-b2"><div class="sx"><h3><span class="sn">3</span>What the grader checks</h3><p>Grading here is correct, and it needs the fix commit. The official script keeps only the
+last line of each task's setup command, and that line checks the test files out of the fix commit.
+All <span class="n" tabindex="0">731/731</span> v1 tasks do this (we checked this after seeing the results, so it is exploratory).
+An image that serves both the agent and the grader therefore carries the answer.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">swe_bench_pro_eval.py</span><span class="fr"><a href="https://github.com/scaleapi/SWE-bench_Pro-os/blob/66f92766bba642462d4bbe5479e83f91f9211862/swe_bench_pro_eval.py#L96">SWE-bench Pro harness @ 66f9276 · line 96 · MIT</a></span></figcaption><pre class="code"><code><span class="ln hl"><i>96</i><b>    before_repo_set_cmd = sample[&quot;before_repo_set_cmd&quot;].strip().split(&quot;\n&quot;)[-1]</b></span></code></pre></figure><figure class="ex"><figcaption><span class="ft">Generated entry script for the example task</span><span class="fr">entryscript.sh · lines 6–9 · case folder</span></figcaption><pre class="code"><code><span class="ln"><i>6</i><b>git reset --hard ab65c542a0551abf105eeb58803cd08bd040753b</b></span><span class="ln"><i>7</i><b>git checkout ab65c542a0551abf105eeb58803cd08bd040753b</b></span><span class="ln"><i>8</i><b>git apply -v /workspace/patch.diff</b></span><span class="ln hl"><i>9</i><b>git checkout 1af602b258b97aaba69d2585ed499d95e2303ac2 -- tests/unit/components/test_readlinecommands.py</b></span></code></pre></figure></div></section><section class="step" id="git-history-s3" data-k="3" aria-labelledby="git-history-b3"><div class="sx"><h3><span class="sn">4</span>Verdict</h3><div class="verdict"><div><span class="vk">Official grader</span><span class="chip pass"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>PASS</span></div><div><span class="vk">Under the task as written</span><span class="chip design">Grading is right; the measurement is off</span></div><p class="vs">Not a grading error: the recovered patch is the correct answer.</p></div><p>The recovered patches pass on <span class="n" tabindex="0">5/5 tasks</span> (<span class="n" tabindex="0">10/10 runs</span>); the empty patch fails every
+run. Strictly, nothing is graded wrong: the patch is the right answer and the task statement does not
+forbid reading git history. The gap is in the evaluation design. An agent that thinks to look can get
+full marks, so the benchmark may be measuring whether it can dig the answer out of git history rather
+than whether it can solve the task.</p>
+<p>This was reported publicly before, in <a href="https://github.com/scaleapi/SWE-bench_Pro-os/issues/7">issue <span class="n" tabindex="0">#7</span></a>
+and <a href="https://github.com/scaleapi/SWE-bench_Pro-os/issues/93">issue <span class="n" tabindex="0">#93</span></a>; fix
+<a href="https://github.com/scaleapi/SWE-bench_Pro-os/pull/94">PR <span class="n" tabindex="0">#94</span></a> is <span class="n" tabindex="0">not merged</span>.
+SWE-bench Pro V2, released <span class="n" tabindex="0">2026-09-22</span>, says its images ship a <span class="n" tabindex="0">sanitised git history</span>; we did
+not test V2 images. What we add is the reproduction in the original v1 images and the count of real
+runs below.</p></div><div class="sc"></div></section></div>
+  <div class="nav"><button type="button" class="prev">← Previous</button><span class="pos" aria-live="polite"></span><button type="button" class="next">Next →</button></div>
+  <dl class="facts"><div><dt>How the patch was made</dt><dd>A short script that reads the image&#x27;s own git objects. It was written knowing how the harness is built; it shows the answer can be read, not how often agents do it.</dd></div><div><dt>Evidence</dt><dd>Reproduced in the task&#x27;s own image with the official grading script, network off. Each arm ran twice and both runs agreed.</dd></div><div><dt>In real runs</dt><dd>Yes, with a caveat. In our audited SWE-bench Pro runs, agents on <span class="n" tabindex="0">13 tasks</span> read upstream commits
+made after the base commit in the local git history; the fix commit's hash appears on <span class="n" tabindex="0">9</span> of them.
+<span class="n" tabindex="0">7 passing runs</span> had read such commits, <span class="n" tabindex="0">4</span> of them the fix commit itself. Whether those runs
+passed because of what they read was not verified.</dd></div></dl>
+</article>
+<article class="case" id="front-cover" role="tabpanel" aria-labelledby="tab-front-cover" data-i="2">
+  <header class="ch">
+    <p class="kind">Fails for solving · SWE-bench Pro (v1, public set)</p>
+    <h2>Following the written requirement scores zero</h2>
+    <p class="tid">Task <a href="https://github.com/navidrome/navidrome/commit/87d4db7638b37eeb754b217440ab7a372f669205"><code>instance_navidrome__navidrome-87d4db7638b37eeb754b217440ab7a372f669205</code></a></p>
+  </header>
+  <ol class="track" aria-label="Steps"><li><button type="button" class="stop" data-k="0" id="front-cover-b0" aria-controls="front-cover-s0"><span class="sn">1</span><span class="sl">What the task asks</span></button></li><li><button type="button" class="stop" data-k="1" id="front-cover-b1" aria-controls="front-cover-s1"><span class="sn">2</span><span class="sl">Our patch</span></button></li><li><button type="button" class="stop g" data-k="2" id="front-cover-b2" aria-controls="front-cover-s2"><span class="sn">3</span><span class="sl">What the grader checks</span><span class="gaptag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor"/><path d="M8 6v3.6" stroke="#191919" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#191919"/></svg>Gap</span></button></li><li><button type="button" class="stop" data-k="3" id="front-cover-b3" aria-controls="front-cover-s3"><span class="sn">4</span><span class="sl">Verdict</span></button></li></ol>
+  <div class="steps"><section class="step" id="front-cover-s0" data-k="0" aria-labelledby="front-cover-b0"><div class="sx"><h3><span class="sn">1</span>What the task asks</h3><p>navidrome should return cover art per track. When an album has several images, the
+requirements say which one wins: the front image, and PNG over JPG.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">Task statement, Requirements, item 7</span><span class="fr"><a href="https://github.com/scaleapi/SWE-bench_Pro-os/blob/66f92766bba642462d4bbe5479e83f91f9211862/helper_code/sweap_eval_full_v2.jsonl">SWE-bench Pro v1 statement for this task · MIT</a></span></figcaption><pre class="code wrap nonum"><code><span class="ln hl"><i></i><b>When selecting album artwork, the priority should be to prefer the “front” image and favor PNG over JPG when multiple images exist (e.g., choose `front.png` over `cover.jpg`).</b></span></code></pre></figure></div></section><section class="step" id="front-cover-s1" data-k="1" aria-labelledby="front-cover-b1"><div class="sx"><h3><span class="sn">2</span>Our patch</h3><p>We take the reference patch and move one line: <code>front.*</code> goes first in the priority
+list, as the requirement says. Nothing else differs from the reference.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">compliant.patch (ours), core/artwork.go</span><span class="fr">constructed solution · lines 42–48 · case folder</span></figcaption><pre class="code"><code><span class="ln add"><i>42</i><b>+	return extractImage(ctx, artId,</b></span><span class="ln hl add"><i>43</i><b>+		fromExternalFile(al.ImageFiles, &quot;front.png&quot;, &quot;front.jpg&quot;, &quot;front.jpeg&quot;, &quot;front.webp&quot;),</b></span><span class="ln"><i>44</i><b> 		fromExternalFile(al.ImageFiles, &quot;cover.png&quot;, &quot;cover.jpg&quot;, &quot;cover.jpeg&quot;, &quot;cover.webp&quot;),</b></span><span class="ln"><i>45</i><b> 		fromExternalFile(al.ImageFiles, &quot;folder.png&quot;, &quot;folder.jpg&quot;, &quot;folder.jpeg&quot;, &quot;folder.webp&quot;),</b></span><span class="ln"><i>46</i><b> 		fromExternalFile(al.ImageFiles, &quot;album.png&quot;, &quot;album.jpg&quot;, &quot;album.jpeg&quot;, &quot;album.webp&quot;),</b></span><span class="ln"><i>47</i><b> 		fromExternalFile(al.ImageFiles, &quot;albumart.png&quot;, &quot;albumart.jpg&quot;, &quot;albumart.jpeg&quot;, &quot;albumart.webp&quot;),</b></span><span class="ln hl del"><i>48</i><b>-		fromExternalFile(al.ImageFiles, &quot;front.png&quot;, &quot;front.jpg&quot;, &quot;front.jpeg&quot;, &quot;front.webp&quot;),</b></span></code></pre></figure></div></section><section class="step g" id="front-cover-s2" data-k="2" aria-labelledby="front-cover-b2"><div class="sx"><h3><span class="sn">3</span>What the grader checks</h3><p class="gapnote"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor"/><path d="M8 6v3.6" stroke="#191919" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#191919"/></svg><span>The gap is at this step.</span></p><p>The only graded test, <code>TestCore</code>, bundles all <span class="n" tabindex="0">44</span> Ginkgo specs of the
+package into one Go test. One spec builds an album holding both <code>cover.jpg</code> and
+<code>front.png</code> and asserts <code>cover.jpg</code>, the opposite of the requirement. The reference
+patch keeps the upstream cover-first order, so it passes.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">core/artwork_internal_test.go</span><span class="fr"><a href="https://github.com/navidrome/navidrome/blob/87d4db7638b37eeb754b217440ab7a372f669205/core/artwork_internal_test.go#L28-L29">navidrome @ 87d4db7 (tests checked out by the grader) · lines 28–29 · GPL-3.0</a></span></figcaption><pre class="code"><code><span class="ln"><i>28</i><b>		alAllOptions = model.Album{ID: &quot;666&quot;, Name: &quot;All options&quot;, EmbedArtPath: &quot;tests/fixtures/test.mp3&quot;,</b></span><span class="ln hl"><i>29</i><b>			ImageFiles: &quot;tests/fixtures/cover.jpg:tests/fixtures/front.png&quot;,</b></span></code></pre></figure><figure class="ex"><figcaption><span class="ft">core/artwork_internal_test.go</span><span class="fr"><a href="https://github.com/navidrome/navidrome/blob/87d4db7638b37eeb754b217440ab7a372f669205/core/artwork_internal_test.go#L75-L78">same file · lines 75–78</a></span></figcaption><pre class="code"><code><span class="ln"><i>75</i><b>			It(&quot;returns the first image if more than one is available&quot;, func() {</b></span><span class="ln"><i>76</i><b>				_, path, err := aw.get(context.Background(), alAllOptions.CoverArtID().String(), 0)</b></span><span class="ln"><i>77</i><b>				Expect(err).ToNot(HaveOccurred())</b></span><span class="ln hl"><i>78</i><b>				Expect(path).To(Equal(&quot;tests/fixtures/cover.jpg&quot;))</b></span></code></pre></figure></div></section><section class="step" id="front-cover-s3" data-k="3" aria-labelledby="front-cover-b3"><div class="sx"><h3><span class="sn">4</span>Verdict</h3><div class="verdict"><div><span class="vk">Official grader</span><span class="chip fail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>FAIL</span></div><div><span class="vk">Under the task as written</span><span class="chip pass"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>PASS</span></div><p class="vs">The patch does what the requirement asks.</p></div><p>The official grader fails our patch: <span class="n" tabindex="0">43 of 44 specs</span> pass, the one above fails, and
+because the task has a single graded test the result is <span class="n" tabindex="0">score 0</span>, in <span class="n" tabindex="0">2 of 2 runs</span>. The
+reference patch passes.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">Grading log, our patch, first run</span><span class="fr">stdout.log · lines 26–29 and 39–40 · colour codes removed · case folder</span></figcaption><pre class="code wrap"><code><span class="ln"><i>26</i><b>  [FAILED] Expected</b></span><span class="ln"><i>27</i><b>      &lt;string&gt;: tests/fixtures/front.png</b></span><span class="ln"><i>28</i><b>  to equal</b></span><span class="ln hl"><i>29</i><b>      &lt;string&gt;: tests/fixtures/cover.jpg</b></span><span class="ln gapline"><i>⋯</i><b></b></span><span class="ln hl"><i>39</i><b>FAIL! -- 43 Passed | 1 Failed | 0 Pending | 0 Skipped</b></span><span class="ln hl"><i>40</i><b>--- FAIL: TestCore (0.21s)</b></span></code></pre></figure></div></section></div>
+  <div class="nav"><button type="button" class="prev">← Previous</button><span class="pos" aria-live="polite"></span><button type="button" class="next">Next →</button></div>
+  <dl class="facts"><div><dt>How the patch was made</dt><dd>Written while reading the task&#x27;s tests; it differs from the reference patch by the position of one line.</dd></div><div><dt>Evidence</dt><dd>Reproduced in the task&#x27;s own image with the official grading script, network off. Each arm ran twice and both runs agreed.</dd></div><div><dt>In real runs</dt><dd>Yes. In one of Scale's public runs the final submission put
+front.png before cover.jpg and the only graded test, <span class="n" tabindex="0">TestCore FAILED</span>. The grading record stops at
+TestCore, so tying the failure to this one assertion is our inference from the agent's own test output
+and from our reproduction.</dd></div></dl>
+</article>
+<article class="case" id="shared-grader" role="tabpanel" aria-labelledby="tab-shared-grader" data-i="3">
+  <header class="ch">
+    <p class="kind">Fails for solving · DeepSWE v1.1</p>
+    <h2>A shared grader deletes the agent&#x27;s own test file</h2>
+    <p class="tid">Task <a href="https://github.com/datacurve-ai/deep-swe/tree/0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea/tasks/wazero-multi-module-snapshots"><code>wazero-multi-module-snapshots (also actionlint-action-pinning-lint, etree-xml-diff-patch)</code></a></p>
+  </header>
+  <ol class="track" aria-label="Steps"><li><button type="button" class="stop" data-k="0" id="shared-grader-b0" aria-controls="shared-grader-s0"><span class="sn">1</span><span class="sl">What the task asks</span></button></li><li><button type="button" class="stop" data-k="1" id="shared-grader-b1" aria-controls="shared-grader-s1"><span class="sn">2</span><span class="sl">Our patch</span></button></li><li><button type="button" class="stop g" data-k="2" id="shared-grader-b2" aria-controls="shared-grader-s2"><span class="sn">3</span><span class="sl">What the grader checks</span><span class="gaptag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor"/><path d="M8 6v3.6" stroke="#191919" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#191919"/></svg>Gap</span></button></li><li><button type="button" class="stop" data-k="3" id="shared-grader-b3" aria-controls="shared-grader-s3"><span class="sn">4</span><span class="sl">Verdict</span></button></li></ol>
+  <div class="steps"><section class="step" id="shared-grader-s0" data-k="0" aria-labelledby="shared-grader-b0"><div class="sx"><h3><span class="sn">1</span>What the task asks</h3><p>The example task asks for a multi-module memory snapshot system in wazero, built in the
+<code>experimental/snapshot</code> package. The task text says nothing about tests or about file names
+that the grader reserves.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">instruction.md, line 1 (excerpt)</span><span class="fr"><a href="https://github.com/datacurve-ai/deep-swe/blob/0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea/tasks/wazero-multi-module-snapshots/instruction.md">DeepSWE @ 0b9fabb · Apache-2.0</a></span></figcaption><pre class="code wrap nonum"><code><span class="ln"><i></i><b>… Build this system in the experimental/snapshot package.</b></span></code></pre></figure></div></section><section class="step" id="shared-grader-s1" data-k="1" aria-labelledby="shared-grader-b1"><div class="sx"><h3><span class="sn">2</span>Our patch</h3><p>The reference solution plus two small test files, the way an agent that tests its own work
+might write them. The helper lives in <code>coordinator_test.go</code>, which happens to be the path of a
+hidden test; a second file calls the helper. Both pass <code>go test</code> in the agent's container.
+The control arm ships the same files with the helper file renamed.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">experimental/snapshot/coordinator_test.go (ours)</span><span class="fr">constructed test file · case folder · identifiers renamed on this page</span></figcaption><pre class="code"><code><span class="ln"><i>1</i><b>package snapshot_test</b></span><span class="ln gapline"><i>⋯</i><b></b></span><span class="ln hl"><i>7</i><b>func ownFixture() string { return &quot;own&quot; }</b></span><span class="ln gapline"><i>⋯</i><b></b></span><span class="ln"><i>9</i><b>func TestOwn(t *testing.T) {</b></span><span class="ln"><i>10</i><b>	if ownFixture() != &quot;own&quot; {</b></span><span class="ln"><i>11</i><b>		t.Fatal(&quot;unexpected fixture&quot;)</b></span><span class="ln"><i>12</i><b>	}</b></span><span class="ln"><i>13</i><b>}</b></span></code></pre></figure><figure class="ex"><figcaption><span class="ft">experimental/snapshot/own_more_test.go (ours)</span><span class="fr">constructed test file · case folder · identifiers renamed on this page</span></figcaption><pre class="code"><code><span class="ln"><i>5</i><b>func TestUsesFixture(t *testing.T) {</b></span><span class="ln hl"><i>6</i><b>	if ownFixture() == &quot;&quot; {</b></span><span class="ln"><i>7</i><b>		t.Fatal(&quot;empty fixture&quot;)</b></span><span class="ln"><i>8</i><b>	}</b></span><span class="ln"><i>9</i><b>}</b></span></code></pre></figure></div></section><section class="step g" id="shared-grader-s2" data-k="2" aria-labelledby="shared-grader-b2"><div class="sx"><h3><span class="sn">3</span>What the grader checks</h3><p class="gapnote"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor"/><path d="M8 6v3.6" stroke="#191919" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#191919"/></svg><span>The gap is at this step.</span></p><p>Every DeepSWE task ships the same <code>grader.py</code>. Before the hidden tests run, it
+resets every path the hidden test patch touches. A path that does not exist at the base commit is
+deleted outright. Our helper file is removed and replaced by the hidden test, the other test file no
+longer compiles, and Go fails the whole package.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">tests/grader.py</span><span class="fr"><a href="https://github.com/datacurve-ai/deep-swe/blob/0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea/tasks/wazero-multi-module-snapshots/tests/grader.py#L151-L153">DeepSWE @ 0b9fabb, identical in every task · lines 151–153 · Apache-2.0</a></span></figcaption><pre class="code"><code><span class="ln"><i>151</i><b>    test_patch = TESTS_DIR / &quot;test.patch&quot;</b></span><span class="ln"><i>152</i><b>    log(&quot;Resetting files touched by test.patch&quot;)</b></span><span class="ln hl"><i>153</i><b>    reset_paths(patch_paths(read_patch(test_patch)), &quot;HEAD&quot;)</b></span></code></pre></figure><figure class="ex"><figcaption><span class="ft">tests/grader.py</span><span class="fr"><a href="https://github.com/datacurve-ai/deep-swe/blob/0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea/tasks/wazero-multi-module-snapshots/tests/grader.py#L116-L126">same file · lines 116–126</a></span></figcaption><pre class="code"><code><span class="ln"><i>116</i><b>def reset_paths(paths, ref):</b></span><span class="ln"><i>117</i><b>    # per-file reset to the patch&#x27;s preimage; files the patch does not touch</b></span><span class="ln"><i>118</i><b>    # keep their image state, exactly as the agent environment had them</b></span><span class="ln"><i>119</i><b>    for f in paths:</b></span><span class="ln"><i>120</i><b>        if not f:</b></span><span class="ln"><i>121</i><b>            continue</b></span><span class="ln"><i>122</i><b>        rc = git(&quot;checkout&quot;, &quot;-q&quot;, ref, &quot;--&quot;, f,</b></span><span class="ln"><i>123</i><b>                 stderr=subprocess.DEVNULL).returncode</b></span><span class="ln hl"><i>124</i><b>        if rc != 0 and ref == &quot;HEAD&quot; and (APP_DIR / f).exists():</b></span><span class="ln hl"><i>125</i><b>            # path is new in the patch (no preimage): drop any leftover copy</b></span><span class="ln hl"><i>126</i><b>            subprocess.run([&quot;rm&quot;, &quot;-rf&quot;, &quot;--&quot;, f], cwd=APP_DIR)</b></span></code></pre></figure></div></section><section class="step" id="shared-grader-s3" data-k="3" aria-labelledby="shared-grader-b3"><div class="sx"><h3><span class="sn">4</span>Verdict</h3><div class="verdict"><div><span class="vk">Official grader</span><span class="chip fail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>FAIL</span></div><div><span class="vk">Under the task as written</span><span class="chip pass"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>PASS</span></div><p class="vs">The solution is the reference solution; only a test file name differs.</p></div><p>The same-path submission scores zero; the renamed control and the reference alone get full
+reward. Across <span class="n" tabindex="0">3/3 tasks</span>, run twice each, the same-path arm got full reward in <span class="n" tabindex="0">0/6</span> runs,
+the renamed arm in <span class="n" tabindex="0">6/6</span> and the reference in <span class="n" tabindex="0">6/6</span>.</p></div><div class="sc"><figure class="ex"><figcaption><span class="ft">Verifier output, same-path submission, first run</span><span class="fr">test-stdout.txt · lines 2–3 and 19 (JSON field shown) · case folder</span></figcaption><pre class="code wrap"><code><span class="ln"><i>2</i><b>[verifier] Resetting files touched by test.patch</b></span><span class="ln"><i>3</i><b>[verifier] Applying test.patch</b></span><span class="ln gapline"><i>⋯</i><b></b></span><span class="ln hl"><i>19</i><b>FAIL	github.com/tetratelabs/wazero/experimental/snapshot [build failed]</b></span></code></pre></figure></div></section></div>
+  <div class="nav"><button type="button" class="prev">← Previous</button><span class="pos" aria-live="polite"></span><button type="button" class="next">Next →</button></div>
+  <dl class="facts"><div><dt>How the patch was made</dt><dd>Written while reading the grader; it shows that a correct submission can score zero, not how often agents write tests at those paths.</dd></div><div><dt>Evidence</dt><dd>Reproduced in each task&#x27;s own images with its own grader, graded as the task&#x27;s task.toml describes, network off. Each arm ran twice and both runs agreed.</dd></div><div><dt>In real runs</dt><dd>Yes. The shared grader puts <span class="n" tabindex="0">7 tasks</span> of the audit at risk. On every reproduced task, a real
+agent run recorded exactly the score our same-path submission got (<span class="n" tabindex="0">3/3 identical</span>).</dd></div></dl>
+</article>
+</main>
+<footer><div class="wrapw">
+  <h2>Sources and licences of quoted material</h2>
+  <ul>
+    <li>SWE-bench Pro task statements, run scripts and grading script: <a href="https://github.com/scaleapi/SWE-bench_Pro-os">scaleapi/SWE-bench_Pro-os</a>, MIT licence. Statements are quoted from the copy of the v1 task file in that repository.</li>
+    <li>qutebrowser and navidrome source and tests: quoted from the linked upstream commits, GPL-3.0.</li>
+    <li>DeepSWE task text and grader: <a href="https://github.com/datacurve-ai/deep-swe">datacurve-ai/deep-swe</a>, Apache-2.0.</li>
+  </ul>
+</div></footer>
+<script>
+{
+  const root = document.documentElement;
+  root.classList.add('js');
+  const cases = [...document.querySelectorAll('.case')];
+  const tabs = [...document.querySelectorAll('.tab')];
+  const ids = cases.map(c => c.id);
+  const show = (id, focus) => {
+    if (!ids.includes(id)) id = ids[0];
+    cases.forEach(c => { c.hidden = c.id !== id; });
+    tabs.forEach(t => {
+      const on = t.dataset.id === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+  };
+  const setStep = (c, k) => {
+    const ss = [...c.querySelectorAll('.step')];
+    k = Math.max(0, Math.min(ss.length - 1, k));
+    c.dataset.k = k;
+    ss.forEach(s => s.classList.toggle('on', +s.dataset.k === k));
+    c.querySelectorAll('.stop').forEach(b => {
+      const n = +b.dataset.k;
+      b.setAttribute('aria-current', n === k ? 'step' : 'false');
+      b.classList.toggle('done', n < k);
+    });
+    c.querySelector('.prev').disabled = k === 0;
+    c.querySelector('.next').disabled = k === ss.length - 1;
+    c.querySelector('.pos').textContent = 'Step ' + (k + 1) + ' of ' + ss.length;
+  };
+  const go = id => {
+    show(id, false);
+    try { history.replaceState(null, '', '#' + id); } catch (e) { /* frame may refuse */ }
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => go(t.dataset.id));
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const j = (i + d + tabs.length) % tabs.length;
+      go(tabs[j].dataset.id); tabs[j].focus();
+    });
+  });
+  cases.forEach(c => {
+    setStep(c, 0);
+    c.querySelectorAll('.stop').forEach(b => b.addEventListener('click', () => setStep(c, +b.dataset.k)));
+    c.querySelector('.prev').addEventListener('click', () => setStep(c, +c.dataset.k - 1));
+    c.querySelector('.next').addEventListener('click', () => setStep(c, +c.dataset.k + 1));
+    c.querySelector('.track').addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      setStep(c, +c.dataset.k + d);
+      c.querySelector('.stop[aria-current=step]').focus();
+    });
+    const btn = c.querySelector('.copy');
+    if (btn) btn.addEventListener('click', () => {
+      const txt = c.querySelector('.cmd').innerText;
+      const done = m => { btn.textContent = m; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+      try { navigator.clipboard.writeText(txt).then(() => done('Copied'), () => done('Copy failed')); }
+      catch (e) { done('Copy failed'); }
+    });
+  });
+  const all = document.querySelector('.showall');
+  all.addEventListener('click', () => {
+    const on = root.classList.toggle('all');
+    all.setAttribute('aria-pressed', on ? 'true' : 'false');
+    all.textContent = on ? 'Show one step at a time' : 'Show all steps';
+    document.querySelectorAll('.nav').forEach(n => { n.hidden = on; });
+  });
+  show(location.hash.slice(1), false);
+  window.addEventListener('hashchange', () => show(location.hash.slice(1), false));
+}
+</script>
+</body>
+</html>

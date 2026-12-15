@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share of audited tasks with a serious flaw</title>
+<meta name="claude:search" content="Share of audited tasks with a serious flaw. One task from SWE-bench Pro (v1), qutebrowser. Slow or fast, the grade is the same">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<style>
+:root{color-scheme:light;--page:#f1ebdf;--surface:#fbf8f1;--ink:#1c1a17;--ink2:#6d665b;--grid:#e3dccd;--axis:#b9b0a0;
+--line:color-mix(in srgb,var(--ink) 14%,transparent);--tipbg:#fffdf8;--red:#c8372d;--violet:#5a48c2;--amber:#b97d00;--green:#2c7a4b;--grey:#4976b0}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}}
+:root[data-theme=dark]{color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(14px,4vw,52px)}
+.serif,.ftitle,h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.01em}
+figure.plate{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px);
+box-shadow:0 1px 0 var(--tipbg) inset,0 18px 40px -28px var(--line)}
+.kicker{font:600 12px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.ftitle{font-size:clamp(24px,3.6vw,32px);line-height:1.14;font-weight:700;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:62ch;margin:0 0 16px;font-size:17px;color:var(--ink2)}
+.lede b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px}
+.bar .grow{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-width:32px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--ink2);border:0;padding:0 13px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg.quiet{border-color:var(--axis)}.seg.quiet button{font-weight:500;font-size:13px;min-height:32px}
+@media (max-width:400px){.seg{flex-wrap:nowrap;max-width:100%;border-radius:18px}.seg button{flex:0 1 auto;padding:4px 9px;font-size:13px;line-height:1.2}}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.seg button:focus-visible{outline-color:currentColor;outline-offset:-3px}
+.linkish{font:600 13px ui-sans-serif,system-ui,sans-serif;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;padding:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--ink2)}
+.key li{display:flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block;flex:none}
+.cap{margin-top:18px;border-top:1px solid var(--grid);padding-top:12px;font-size:13.5px;color:var(--ink2)}
+.cap p{margin:0 0 8px}.cap b{color:var(--ink);font-weight:600}.cap a{color:inherit}
+.cap code{font-size:12.5px;overflow-wrap:anywhere}
+.cap details{margin:2px 0 0}.cap summary{min-height:32px;cursor:pointer;color:var(--ink2);font-size:12.5px;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.cap summary::-webkit-details-marker{display:none}.cap summary::before{content:"+";font:600 13px/1 ui-monospace,monospace;color:var(--ink2)}
+.cap details[open] summary::before{content:"\2212"}.cap details[open]>summary{margin-bottom:8px}
+.cap summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:3px}
+.n{font-variant-numeric:tabular-nums}
+.mono,code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--tipbg);color:var(--ink);border:1px solid var(--line);
+border-radius:8px;box-shadow:0 4px 16px var(--line);padding:9px 11px;font-size:13px;line-height:1.4;max-width:280px;opacity:0}
+.tip.on{opacity:1}.tip b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;background:var(--tipbg)}
+.t caption{text-align:left;font-weight:600;padding:0 0 8px}
+.t th,.t td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+.t th{font-weight:600;color:var(--ink2);font-size:13px}
+.t td.n,.t th.n{text-align:right;white-space:nowrap}
+.tcap{font-size:13.5px;color:var(--ink2);margin:0 0 8px}
+.stamp2{display:inline-block;font:800 clamp(18px,3.2vw,26px)/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;
+text-transform:uppercase;padding:.28em .5em;border:.16em solid currentColor;border-radius:.22em;transform:rotate(-7deg);
+color:var(--ink);white-space:nowrap}
+.stamp2.ok{border-color:var(--green)}.stamp2.bad{border-color:var(--red)}.stamp2.vio{border-color:var(--violet)}
+.stamp2.thud{animation:thud .42s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes thud{0%{transform:rotate(-14deg) scale(2.4);opacity:0}60%{opacity:.95}100%{transform:rotate(-7deg) scale(1);opacity:.92}}
+.guide{margin:0 0 14px;padding:8px 0;border-block:1px solid var(--grid);display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px}
+.transport,.points{display:flex;align-items:center;flex-wrap:wrap}
+.transport button{min-height:34px;min-width:32px;color:var(--ink);font:600 13px system-ui;border:0;background:none;cursor:pointer;border-radius:8px}
+.transport button:hover{background:var(--grid)}
+.transport .play{width:62px;background:var(--ink);color:var(--surface)}
+.transport button:disabled{color:var(--axis);cursor:default}
+.transport .play:hover{background:var(--ink2)}
+.guide.finished .again{text-decoration:underline;text-underline-offset:3px}
+.points{margin-left:5px;flex:none}
+.points button{padding:0;display:grid;place-items:center}
+.points button::before{content:"";border:1px solid var(--ink2);width:7px;height:7px;border-radius:50%}
+.points [aria-current=step]::before{background:var(--ink);border-color:var(--ink);width:9px;height:9px}
+.narration{display:grid;flex:1 1 250px;font:500 14px/1.4 system-ui;color:var(--ink)}
+.narration span{grid-area:1/1;visibility:hidden;align-self:center}
+.narration .current{visibility:visible}
+@media(max-width:420px){.transport{flex-wrap:wrap;justify-content:center;width:100%}.points{margin:0}}
+@media(max-width:360px){.points{flex-basis:100%;justify-content:center}}
+@media print{.guide,.tip{display:none!important}*{print-color-adjust:exact;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.stamp2.thud{animation:none}}
+body,button,svg text,.t th,.t td{font-variant-numeric:tabular-nums}
+.embedded{--page:#fffefa;--surface:var(--page)}
+@media(prefers-color-scheme:dark){.embedded{--page:#191b1a;--surface:var(--page)}}
+.embedded .wrap{padding:0}
+.embedded figure.plate{padding:14px 0 6px;border:0;border-radius:0;box-shadow:none;display:flow-root}
+.embedded .card{box-shadow:none}
+.embedded .wall{margin-inline:6px}
+.embedded .verdict{margin-inline:0}
+.embedded .cap{font-size:14px;line-height:1.6;padding-top:10px;margin-top:14px}
+.embedded .cap details p:last-child,.embedded .cap>p+p:last-child:has(code){border-top:1px solid var(--grid);padding-top:8px}
+.embedded .ftitle{font-size:clamp(22px,3.2vw,28px)}
+.embedded :focus-visible{outline-offset:-2px}
+.embedded .t th.n{white-space:normal}
+.t:not(:has(th:nth-child(5))){min-width:0}
+@media print{
+ .scroll{overflow:visible}
+ .scroll table.t{min-width:0;font-size:10px;table-layout:fixed}
+ .scroll .t :is(td,th){font-size:10px;white-space:normal;overflow-wrap:anywhere;padding:3px}
+}
+.wrap{max-width:920px}
+.wrap{padding:6px 8px}
+figure.plate{padding:10px 12px 4px;border-radius:10px;box-shadow:none}
+.embedded figure.plate{padding:8px 0 4px}
+.kicker{font-size:11px;letter-spacing:.06em;margin-bottom:2px}
+.ftitle,.embedded .ftitle{font-size:21px;line-height:1.15;margin-bottom:6px;text-wrap:initial}
+.lede:empty{display:none}
+.bar{margin-bottom:6px;gap:6px 10px}
+.bar .grow{display:none}
+.seg button,.seg.quiet button{font-size:12px;line-height:1.2;min-height:28px;padding:3px 9px}
+.guide{margin-bottom:6px;padding:4px 0;gap:4px 12px}
+.transport button{min-height:30px;min-width:28px;font-size:12px}
+.transport .play{width:54px}
+.narration{font-size:13px;line-height:1.3}
+.cap,.embedded .cap{font-size:13px;line-height:1.45;margin-top:6px;padding-top:0}
+.cap details{margin:0}.cap summary{min-height:28px}
+table.t{font-size:12px;line-height:1.25}
+.t :is(th,td){font-size:inherit;padding:4px 5px}
+@media(max-width:560px){
+ .wrap{padding:4px}
+ figure.plate{padding:8px 8px 3px}
+ .ftitle,.embedded .ftitle{font-size:20px}
+ .transport{width:100%;justify-content:center}
+ .points{flex-basis:auto;margin:0}
+ .narration{text-align:center;font-size:12px}
+ .seg button,.seg.quiet button{padding-inline:7px}
+}
+
+.wrap{padding-block:1px}
+#fig-0{display:grid;grid-template-columns:1fr auto;align-items:center}
+#fig-0>*{grid-column:1/-1}
+#fig-0 .bar{grid-area:1/2;margin:0 0 5px}
+#fig-0 .kicker{display:none}
+#fig-0 .ftitle{grid-area:1/1;display:grid;margin-right:8px}
+.ftitle span,#panorama,#case{grid-area:1/1}
+#fig-0 .tcap{margin-top:12px}
+#stage{display:grid;color:var(--ink);font-size:13px;line-height:1.45;--accent:var(--violet)}
+#panorama{--lab-width:clamp(244px,33vw,280px);align-self:center}
+.legend,.legend span,.track{display:flex;align-items:center}
+.legend{gap:16px;font-size:12px;color:var(--ink2);padding-bottom:5px;border-bottom:1px solid var(--grid);margin-bottom:3px}
+.legend span{gap:6px}
+.legend .labhead{margin-left:auto;width:var(--lab-width);font-weight:600}
+.mark{display:block;height:10px;border:2px solid var(--accent);border-radius:0 4px 4px 0;background:var(--surface)}
+.legend .mark{width:21px}
+.solid{background:var(--accent)}
+.rank{display:grid;grid-template-columns:162px 1fr var(--lab-width);align-items:center;gap:0 10px;
+ min-height:22px;font:500 12.5px/1.2 system-ui,sans-serif}
+.bench{justify-self:start;white-space:nowrap;transform-origin:left center}
+.labs{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-weight:400;font-size:11.5px;color:var(--ink)}
+.lg{display:inline-flex;flex:none;line-height:0;color:var(--ink)}
+.lg svg{display:block;height:16px;width:auto}
+.lgt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#fig-0 .t .n{white-space:nowrap}
+#fig-0 .lede{position:absolute;margin:0;width:0;height:0;overflow:hidden}
+.track{margin-right:39px;gap:6px}
+.track .mark,.rate{flex:none}
+.rate{font-weight:650;font-variant-numeric:tabular-nums}
+.rank:hover,.rank:focus-visible{background:var(--line)}
+#swe{background:color-mix(in srgb,var(--accent) var(--tint,0%),transparent)}
+#swe .bench,#destination{font-weight:700}
+#case{align-self:center;display:flex;flex-wrap:wrap;gap:0 1em;color:var(--ink2)}
+.intro{width:100%;padding:2px 0 9px;line-height:1.55}
+.intro strong{display:block;font-size:15px;color:var(--ink)}
+#destination{display:inline-block;color:var(--ink);font-size:12.5px;line-height:1.2}
+.stage,.grader{width:100%}
+.composite{display:none;padding:6px 3px;margin-top:5px;line-height:1.32;background:var(--ink);color:var(--surface);text-align:center;border-radius:6px}
+.composite strong{font-size:clamp(12px,3.7vw,15px)}
+@media(max-width:420px){.composite b{font-size:clamp(10px,2.92vw,12px);text-wrap:balance}}
+@media(max-width:650px){
+ #panorama{--lab-width:0px}
+ .rank{grid-template-columns:153px 1fr;min-height:31px;font-size:12px;align-content:center}
+ .labs{grid-column:1/-1;font-size:11px;padding:1px 0 2px}
+ .lg svg{height:14px}
+ .legend .labhead{display:none}
+ .legend{font-size:11.5px;gap:12px}
+ .legend .mark{width:16px}
+ #destination{font-size:12px}
+ #case{line-height:1.7}
+ .gp{text-wrap:balance}
+ .intro{padding-bottom:16px}
+ .intro strong{margin-top:6px}
+ #case .grader{margin-bottom:12px}
+}
+@media(max-width:360px){
+ .rank{grid-template-columns:140px 1fr;column-gap:6px}
+ .rank,#destination{font-size:11.5px}
+ .track{margin-right:32px;gap:4px}
+ .transport button{min-width:23px;padding-inline:4px}
+}
+@media print,(prefers-reduced-motion:reduce){
+ #fig-0 .guide,#case,.case-title{display:none}
+ #panorama,.rank,.rank>*,.legend,.rate,.overview-title{opacity:1!important;transform:none!important}
+ #swe{--tint:16%!important}
+ .composite{display:grid}
+ #stage{break-inside:avoid}
+}
+@media print{#fig-0 .bar,#fig-0 .cap{display:none}}
+.stage{background:var(--tipbg);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
+#svg{display:block;width:100%;height:auto}
+#svg text{font:12px system-ui,sans-serif;fill:var(--ink2);font-variant-numeric:tabular-nums}
+#svg.small text{font-size:11px}
+.tick line,.column{stroke:var(--grid)}
+.column{stroke-dasharray:2 5}
+.spine{stroke:var(--axis);stroke-width:1.5}
+#svg .last{font-weight:750;fill:var(--surface)}
+.real{fill:none;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;stroke:var(--ink)}
+.real.orig,.keyline{stroke:var(--grey);stroke-linecap:butt;stroke-dasharray:5 4;stroke-width:9}
+#svg.small .real{stroke-width:2.75}
+#svg.small .real.orig{stroke-width:7;stroke-dasharray:4 3}
+.real.ref{stroke:var(--green)}
+.pt{stroke:var(--tipbg);stroke-width:2}
+#svg .lab text{font-weight:600;fill:var(--ink)}
+#svg .lab.orig text{font-weight:500;fill:var(--ink2)}
+#svg .lab .time{font-weight:700;letter-spacing:-.05em;font-variant-numeric:proportional-nums}
+#svg .keyline{stroke-width:4;stroke-dasharray:4 3}
+.grader{background:var(--ink);color:var(--surface);border-radius:0 0 8px 8px;
+ padding:8px 14px;display:grid;gap:5px;margin-bottom:6px}
+.gr{display:grid;grid-template-columns:5.4em 1fr 6.6em;align-items:center;gap:12px;font:550 13px system-ui,sans-serif}
+.tests{display:flex;gap:clamp(1px,.35vw,4px)}
+.tests i{flex:1;background:currentColor;height:10px;border-radius:1px}
+.gr .stamp2{font-size:11px;color:inherit;border-color:currentColor;justify-self:center;border-radius:3px}
+#stage .n{white-space:nowrap;font-weight:650;color:var(--ink)}
+@media(max-width:560px){
+ .grader{padding:8px}
+ .gr{font-size:12px;gap:5px;grid-template-columns:5.2em 1fr 6em}
+ .gr .stamp2{font-size:10px}
+ #stage{font-size:12px}
+ #fig-0 .ftitle{font-size:18px;text-wrap:balance}
+}
+@media print{#stage{break-inside:avoid}.grader{background:var(--surface);color:var(--ink)}}
+</style></head><body>
+<main class="wrap"><figure class="plate" id="fig-0">
+<p class="kicker"></p>
+<h1 class="ftitle"><span class="overview-title">Share of audited tasks with a serious flaw</span><span class="case-title">Slow or fast, the grade is the same</span></h1>
+<p class="lede"><svg class="lab-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs><symbol id="lab-openai" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></symbol><symbol id="lab-anthropic" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M13.827 3.52h3.603L24 20h-3.603l-6.57-16.48zm-7.258 0h3.767L16.906 20h-3.674l-1.343-3.461H5.017l-1.344 3.46H0L6.57 3.522zm4.132 9.959L8.453 7.687 6.205 13.48H10.7z"/></symbol><symbol id="lab-google-deepmind" viewBox="0 0 24 24"><path d="M5.988 1.622A8.539 8.539 0 003.45 8.446c.349 4.408 4.506 7.995 8.276 7.995 3.507 0 4.88-3.061 4.541-5.14a4.318 4.318 0 00-.95-2.073c.632.34 1.244.776 1.809 1.3 1.52 1.415 2.44 3.229 2.587 5.1C20.04 19.763 16.98 24 11.863 24c-1.695 0-3.48-.432-4.98-1.143C2.816 20.937 0 16.797 0 12.002 0 7.571 2.405 3.7 5.988 1.622zM12.136 0c1.696 0 3.481.432 4.98 1.143C21.186 3.063 24 7.203 24 11.998c0 4.431-2.405 8.303-5.988 10.38a8.539 8.539 0 002.538-6.824c-.349-4.408-4.506-7.995-8.276-7.995-3.507 0-4.88 3.061-4.541 5.14a4.3 4.3 0 00.953 2.073 8.723 8.723 0 01-1.81-1.3c-1.52-1.415-2.44-3.227-2.589-5.1C3.96 4.237 7.02 0 12.137 0z" fill="#4285F4" fill-rule="evenodd"/></symbol><symbol id="lab-xai" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M6.469 8.776L16.512 23h-4.464L2.005 8.776H6.47zm-.004 7.9l2.233 3.164L6.467 23H2l4.465-6.324zM22 2.582V23h-3.659V7.764L22 2.582zM22 1l-9.952 14.095-2.233-3.163L17.533 1H22z"/></symbol><symbol id="lab-meta" viewBox="0 0 24 24"><path d="M6.897 4h-.024l-.031 2.615h.022c1.715 0 3.046 1.357 5.94 6.246l.175.297.012.02 1.62-2.438-.012-.019a48.763 48.763 0 00-1.098-1.716 28.01 28.01 0 00-1.175-1.629C10.413 4.932 8.812 4 6.896 4z" fill="url(#lab-meta-g0)"/><path d="M6.873 4C4.95 4.01 3.247 5.258 2.02 7.17a4.352 4.352 0 00-.01.017l2.254 1.231.011-.017c.718-1.083 1.61-1.774 2.568-1.785h.021L6.896 4h-.023z" fill="url(#lab-meta-g1)"/><path d="M2.019 7.17l-.011.017C1.2 8.447.598 9.995.274 11.664l-.005.022 2.534.6.004-.022c.27-1.467.786-2.828 1.456-3.845l.011-.017L2.02 7.17z" fill="url(#lab-meta-g2)"/><path d="M2.807 12.264l-2.533-.6-.005.022c-.177.918-.267 1.851-.269 2.786v.023l2.598.233v-.023a12.591 12.591 0 01.21-2.44z" fill="url(#lab-meta-g3)"/><path d="M2.677 15.537a5.462 5.462 0 01-.079-.813v-.022L0 14.468v.024a8.89 8.89 0 00.146 1.652l2.535-.585a4.106 4.106 0 01-.004-.022z" fill="url(#lab-meta-g4)"/><path d="M3.27 16.89c-.284-.31-.484-.756-.589-1.328l-.004-.021-2.535.585.004.021c.192 1.01.568 1.85 1.106 2.487l.014.017 2.018-1.745a2.106 2.106 0 01-.015-.016z" fill="url(#lab-meta-g5)"/><path d="M10.78 9.654c-1.528 2.35-2.454 3.825-2.454 3.825-2.035 3.2-2.739 3.917-3.871 3.917a1.545 1.545 0 01-1.186-.508l-2.017 1.744.014.017C2.01 19.518 3.058 20 4.356 20c1.963 0 3.374-.928 5.884-5.33l1.766-3.13a41.283 41.283 0 00-1.227-1.886z" fill="#0082FB"/><path d="M13.502 5.946l-.016.016c-.4.43-.786.908-1.16 1.416.378.483.768 1.024 1.175 1.63.48-.743.928-1.345 1.367-1.807l.016-.016-1.382-1.24z" fill="url(#lab-meta-g6)"/><path d="M20.918 5.713C19.853 4.633 18.583 4 17.225 4c-1.432 0-2.637.787-3.723 1.944l-.016.016 1.382 1.24.016-.017c.715-.747 1.408-1.12 2.176-1.12.826 0 1.6.39 2.27 1.075l.015.016 1.589-1.425-.016-.016z" fill="#0082FB"/><path d="M23.998 14.125c-.06-3.467-1.27-6.566-3.064-8.396l-.016-.016-1.588 1.424.015.016c1.35 1.392 2.277 3.98 2.361 6.971v.023h2.292v-.022z" fill="url(#lab-meta-g7)"/><path d="M23.998 14.15v-.023h-2.292v.022c.004.14.006.282.006.424 0 .815-.121 1.474-.368 1.95l-.011.022 1.708 1.782.013-.02c.62-.96.946-2.293.946-3.91 0-.083 0-.165-.002-.247z" fill="url(#lab-meta-g8)"/><path d="M21.344 16.52l-.011.02c-.214.402-.519.67-.917.787l.778 2.462a3.493 3.493 0 00.438-.182 3.558 3.558 0 001.366-1.218l.044-.065.012-.02-1.71-1.784z" fill="url(#lab-meta-g9)"/><path d="M19.92 17.393c-.262 0-.492-.039-.718-.14l-.798 2.522c.449.153.927.222 1.46.222.492 0 .943-.073 1.352-.215l-.78-2.462c-.167.05-.341.075-.517.073z" fill="url(#lab-meta-g10)"/><path d="M18.323 16.534l-.014-.017-1.836 1.914.016.017c.637.682 1.246 1.105 1.937 1.337l.797-2.52c-.291-.125-.573-.353-.9-.731z" fill="url(#lab-meta-g11)"/><path d="M18.309 16.515c-.55-.642-1.232-1.712-2.303-3.44l-1.396-2.336-.011-.02-1.62 2.438.012.02.989 1.668c.959 1.61 1.74 2.774 2.493 3.585l.016.016 1.834-1.914a2.353 2.353 0 01-.014-.017z" fill="url(#lab-meta-g12)"/><defs><linearGradient id="lab-meta-g0" x1="75.897%" x2="26.312%" y1="89.199%" y2="12.194%"><stop offset=".06%" stop-color="#0867DF"/><stop offset="45.39%" stop-color="#0668E1"/><stop offset="85.91%" stop-color="#0064E0"/></linearGradient><linearGradient id="lab-meta-g1" x1="21.67%" x2="97.068%" y1="75.874%" y2="23.985%"><stop offset="13.23%" stop-color="#0064DF"/><stop offset="99.88%" stop-color="#0064E0"/></linearGradient><linearGradient id="lab-meta-g2" x1="38.263%" x2="60.895%" y1="89.127%" y2="16.131%"><stop offset="1.47%" stop-color="#0072EC"/><stop offset="68.81%" stop-color="#0064DF"/></linearGradient><linearGradient id="lab-meta-g3" x1="47.032%" x2="52.15%" y1="90.19%" y2="15.745%"><stop offset="7.31%" stop-color="#007CF6"/><stop offset="99.43%" stop-color="#0072EC"/></linearGradient><linearGradient id="lab-meta-g4" x1="52.155%" x2="47.591%" y1="58.301%" y2="37.004%"><stop offset="7.31%" stop-color="#007FF9"/><stop offset="100%" stop-color="#007CF6"/></linearGradient><linearGradient id="lab-meta-g5" x1="37.689%" x2="61.961%" y1="12.502%" y2="63.624%"><stop offset="7.31%" stop-color="#007FF9"/><stop offset="100%" stop-color="#0082FB"/></linearGradient><linearGradient id="lab-meta-g6" x1="34.808%" x2="62.313%" y1="68.859%" y2="23.174%"><stop offset="27.99%" stop-color="#007FF8"/><stop offset="91.41%" stop-color="#0082FB"/></linearGradient><linearGradient id="lab-meta-g7" x1="43.762%" x2="57.602%" y1="6.235%" y2="98.514%"><stop offset="0%" stop-color="#0082FB"/><stop offset="99.95%" stop-color="#0081FA"/></linearGradient><linearGradient id="lab-meta-g8" x1="60.055%" x2="39.88%" y1="4.661%" y2="69.077%"><stop offset="6.19%" stop-color="#0081FA"/><stop offset="100%" stop-color="#0080F9"/></linearGradient><linearGradient id="lab-meta-g9" x1="30.282%" x2="61.081%" y1="59.32%" y2="33.244%"><stop offset="0%" stop-color="#027AF3"/><stop offset="100%" stop-color="#0080F9"/></linearGradient><linearGradient id="lab-meta-g10" x1="20.433%" x2="82.112%" y1="50.001%" y2="50.001%"><stop offset="0%" stop-color="#0377EF"/><stop offset="99.94%" stop-color="#0279F1"/></linearGradient><linearGradient id="lab-meta-g11" x1="40.303%" x2="72.394%" y1="35.298%" y2="57.811%"><stop offset=".19%" stop-color="#0471E9"/><stop offset="100%" stop-color="#0377EF"/></linearGradient><linearGradient id="lab-meta-g12" x1="32.254%" x2="68.003%" y1="19.719%" y2="84.908%"><stop offset="27.65%" stop-color="#0867DF"/><stop offset="100%" stop-color="#0471E9"/></linearGradient></defs></symbol><symbol id="lab-tml" viewBox="0 0 166 64"><mask id="lab-tml-m"><image width="166" height="64" href="data:image/png;base64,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"/></mask><rect width="166" height="64" fill="currentColor" mask="url(#lab-tml-m)"/></symbol><symbol id="lab-qwen" viewBox="0 0 24 24"><path d="M19.713 2.825h-5.907c0-.251-.066-.503-.196-.728L12.819.728A1.46 1.46 0 0 0 11.559 0h-1.58c-.52 0-1 .275-1.26.728l-2.42 4.19a1.45 1.45 0 0 0 0 1.453l.791 1.37c.26.448.74.727 1.26.727h11.36c.52 0 1-.275 1.26-.728l.79-1.37a1.45 1.45 0 0 0 0-1.451l-.79-1.37a1.46 1.46 0 0 0-1.26-.728zM.195 9.905l2.951 5.115a1.46 1.46 0 0 0-.531.531l-.791 1.37a1.45 1.45 0 0 0 0 1.452l.79 1.37c.26.448.74.727 1.26.727h4.84c.52 0 1-.275 1.26-.728l.79-1.37a1.45 1.45 0 0 0 0-1.451L5.086 7.083a1.46 1.46 0 0 0-1.26-.728h-1.58c-.52 0-1 .276-1.26.728l-.79 1.37a1.45 1.45 0 0 0 0 1.452m15.888 13.367 2.951-5.115c.217.125.469.196.728.196h1.582c.52 0 1-.275 1.26-.728l.79-1.37a1.45 1.45 0 0 0 0-1.451l-2.42-4.191a1.46 1.46 0 0 0-1.259-.728h-1.582c-.52 0-1 .276-1.259.728l-5.678 9.838a1.45 1.45 0 0 0 0 1.452l.79 1.37c.26.448.74.727 1.26.727h1.582c.52 0 1-.275 1.26-.728z" fill="#082dff" style="fill:light-dark(#082dff,#7d8fff)"/></symbol><symbol id="lab-kimi" viewBox="0 0 24 24"><path d="M21.846 0a1.923 1.923 0 110 3.846H20.15a.226.226 0 01-.227-.226V1.923C19.923.861 20.784 0 21.846 0z" fill="#1783FF"/><path d="M11.065 11.199l7.257-7.2c.137-.136.06-.41-.116-.41H14.3a.164.164 0 00-.117.051l-7.82 7.756c-.122.12-.302.013-.302-.179V3.82c0-.127-.083-.23-.185-.23H3.186c-.103 0-.186.103-.186.23V19.77c0 .128.083.23.186.23h2.69c.103 0 .186-.102.186-.23v-3.25c0-.069.025-.135.069-.178l2.424-2.406a.158.158 0 01.205-.023l6.484 4.772a7.677 7.677 0 003.453 1.283c.108.012.2-.095.2-.23v-3.06c0-.117-.07-.212-.164-.227a5.028 5.028 0 01-2.027-.807l-5.613-4.064c-.117-.078-.132-.279-.028-.381z" fill="currentColor"/></symbol><symbol id="lab-deepseek" viewBox="0 0 24 24"><path d="M23.748 4.482c-.254-.124-.364.113-.512.234-.051.039-.094.09-.137.136-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.156-.708-.311-.955-.65-.172-.241-.219-.51-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.093.172.187.129.323-.082.28-.18.552-.266.833-.055.179-.137.217-.329.14a5.526 5.526 0 01-1.736-1.18c-.857-.828-1.631-1.742-2.597-2.458a11.365 11.365 0 00-.689-.471c-.985-.957.13-1.743.388-1.836.27-.098.093-.432-.779-.428-.872.004-1.67.295-2.687.684a3.055 3.055 0 01-.465.137 9.597 9.597 0 00-2.883-.102c-1.885.21-3.39 1.102-4.497 2.623C.082 8.606-.231 10.684.152 12.85c.403 2.284 1.569 4.175 3.36 5.653 1.858 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.133-.284 4.994-1.86.47.234.962.327 1.78.397.63.059 1.236-.03 1.705-.128.735-.156.684-.837.419-.961-2.155-1.004-1.682-.595-2.113-.926 1.096-1.296 2.746-2.642 3.392-7.003.05-.347.007-.565 0-.845-.004-.17.035-.237.23-.256a4.173 4.173 0 001.545-.475c1.396-.763 1.96-2.015 2.093-3.517.02-.23-.004-.467-.247-.588zM11.581 18c-2.089-1.642-3.102-2.183-3.52-2.16-.392.024-.321.471-.235.763.09.288.207.486.371.739.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.167-1.361-.802-2.5-1.86-3.301-3.307-.774-1.393-1.224-2.887-1.298-4.482-.02-.386.093-.522.477-.592a4.696 4.696 0 011.529-.039c2.132.312 3.946 1.265 5.468 2.774.868.86 1.525 1.887 2.202 2.891.72 1.066 1.494 2.082 2.48 2.914.348.292.625.514.891.677-.802.09-2.14.11-3.054-.614zm1-6.44a.306.306 0 01.415-.287.302.302 0 01.2.288.306.306 0 01-.31.307.303.303 0 01-.304-.308zm3.11 1.596c-.2.081-.399.151-.59.16a1.245 1.245 0 01-.798-.254c-.274-.23-.47-.358-.552-.758a1.73 1.73 0 01.016-.588c.07-.327-.008-.537-.239-.727-.187-.156-.426-.199-.688-.199a.559.559 0 01-.254-.078c-.11-.054-.2-.19-.114-.358.028-.054.16-.186.192-.21.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.391.451.462.576.685.914.176.265.336.537.445.848.067.195-.019.354-.25.452z" fill="#4D6BFE"/></symbol></defs></svg></p>
+<div class="bar"><span class="grow"></span><div class="seg quiet views" role="group" aria-label="View"><button type="button" data-view="fig-0-chart" aria-pressed="true">Chart</button><button type="button" data-view="fig-0-table" aria-pressed="false">Table</button></div></div>
+<div id="fig-0-chart"><div class="guide" role="group" aria-label="Figure steps"><div class="transport"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="back" aria-label="Step back" title="Step back">◀</button><button type="button" class="next" aria-label="Step forward" title="Step forward">▶</button><button type="button" class="again">Replay</button><div class="points"><button type="button" aria-label="The judge upheld a flaw that can flip pass/fail." title="The judge upheld a flaw that can flip pass/fail."></button><button type="button" aria-label="Look at SWE-bench Pro (v1)." title="Look at SWE-bench Pro (v1)."></button><button type="button" aria-label="Adding URL patterns should be fast." title="Adding URL patterns should be fast."></button><button type="button" aria-label="The original code takes almost the same time." title="The original code takes almost the same time."></button><button type="button" aria-label="The reference solution is faster." title="The reference solution is faster."></button><button type="button" aria-label="Both patches pass the required tests." title="Both patches pass the required tests."></button></div></div><div class="narration" aria-live="polite" aria-atomic="true"><span>The judge upheld a flaw that can flip pass/fail.</span><span>Look at SWE-bench Pro (v1).</span><span>Adding URL patterns should be fast.</span><span>The original code takes almost the same time.</span><span>The reference solution is faster.</span><span>Both patches pass the required tests.</span></div></div><div id="stage"><div id="panorama"><div class="legend"><span><i class="mark solid"></i>Audited with agent runs</span><span><i class="mark"></i>Task files only</span><span class="labhead">Labs reporting scores</span></div><div role="list" aria-label="Serious flaws by benchmark"><div class="rank" role="listitem" tabindex="0"><span class="bench">FrontierSWE</span><span class="track"><i class="mark" style="width:96%"></i><b class="rate">96%</b></span><span class="labs"><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="xAI" title="xAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">DeepSWE</span><span class="track"><i class="mark solid" style="width:93%"></i><b class="rate">93%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="xAI" title="xAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">OSWorld</span><span class="track"><i class="mark solid" style="width:93%"></i><b class="rate">93%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0" id="swe"><span class="bench">SWE-bench Pro (v1)</span><span class="track"><i class="mark solid" style="width:90%"></i><b class="rate">90%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="xAI" title="xAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">GDPval</span><span class="track"><i class="mark" style="width:88%"></i><b class="rate">88%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="xAI" title="xAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">HarveyLAB</span><span class="track"><i class="mark" style="width:84%"></i><b class="rate">84%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="xAI" title="xAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">AutomationBench</span><span class="track"><i class="mark" style="width:82%"></i><b class="rate">82%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">Terminal-Bench Science</span><span class="track"><i class="mark solid" style="width:80%"></i><b class="rate">80%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">Agents&#x27; Last Exam (ALE)</span><span class="track"><i class="mark" style="width:79%"></i><b class="rate">79%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">SWE-Atlas</span><span class="track"><i class="mark" style="width:73%"></i><b class="rate">73%</b></span><span class="labs"><span class="lg" role="img" aria-label="xAI" title="xAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">Toolathlon-Verified</span><span class="track"><i class="mark solid" style="width:73%"></i><b class="rate">73%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">MCPMark-Verified</span><span class="track"><i class="mark solid" style="width:73%"></i><b class="rate">73%</b></span><span class="labs"><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">τ²-bench</span><span class="track"><i class="mark solid" style="width:66%"></i><b class="rate">66%</b></span><span class="labs"><span class="lg" role="img" aria-label="OpenAI" title="OpenAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span><span class="lg" role="img" aria-label="Anthropic" title="Anthropic"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="xAI" title="xAI"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span><span class="lg" role="img" aria-label="Meta" title="Meta"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span><span class="lg" role="img" aria-label="Qwen" title="Qwen"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span><span class="lg" role="img" aria-label="Kimi" title="Kimi"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">SWE-bench Pro V2</span><span class="track"><i class="mark" style="width:55%"></i><b class="rate">55%</b></span><span class="labs"><span class="lg" role="img" aria-label="Thinking Machines Lab" title="Thinking Machines Lab"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span></span></div><div class="rank" role="listitem" tabindex="0"><span class="bench">SWE-sweep</span><span class="track"><i class="mark" style="width:17%"></i><b class="rate">17%</b></span><span class="labs"><span class="lg" role="img" aria-label="Google DeepMind" title="Google DeepMind"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span><span class="lg" role="img" aria-label="DeepSeek" title="DeepSeek"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span></span></div></div></div><div id="case"><div class="intro"><div><span>One task from </span><b id="destination">SWE-bench Pro (v1)</b><span> · qutebrowser</span></div><strong>Our patch changes only the interface.</strong></div><div class="stage"><svg id="svg" role="img" aria-label="Line chart, seconds to add n URL patterns for n = 1,000, 2,000, 4,000, 8,000, log scale. Our patch: 0.388, 1.543, 5.182, 20.317 s (run 1). Reference: 0.002, 0.004, 0.023, 0.019 s (run 1). Original code: 0.410, 1.551, 5.170, 21.154 s (run 1). Our patch and the reference both passed grading, 28/28, 2 of 2 runs. The table view lists every run."></svg></div><div class="grader" id="grader">
+ <div class="gr"><span>Our patch</span><span class="stamp2 ok">Passed</span></div>
+ <div class="gr"><span>Reference</span><span class="stamp2 ok">Passed</span></div>
+</div>
+ <span class="gp">With timing off, both pass <span class="n">28/28</span> tests in <span class="n">2 of 2 runs</span>.</span><span id="you">Our patch takes <span class="n">3.4–4.1×</span> as long per doubling.</span></div><div class="composite"><b>SWE-bench Pro (v1) · qutebrowser · 8,000 URL patterns</b><strong>Interface-only patch 20 s · Reference 0.019 s</strong>Both passed 28/28 tests in both runs.</div></div></div>
+<div id="fig-0-table" class="scroll" role="region" tabindex="0" hidden><table class="t"><caption>Serious flaws by benchmark</caption><thead><tr><th>Benchmark</th><th class="n">Rate</th><th class="n">Tasks audited</th><th>Audit</th><th>Labs reporting scores</th></tr></thead><tbody><tr><td>FrontierSWE</td><td class="n">96%</td><td class="n">23</td><td>Task files only</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span>xAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span></td></tr><tr><td>DeepSWE</td><td class="n">93%</td><td class="n">85</td><td>Audited with agent runs</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span>xAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>OSWorld</td><td class="n">93%</td><td class="n">81</td><td>Audited with agent runs</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>SWE-bench Pro (v1)</td><td class="n">90%</td><td class="n">200</td><td>Audited with agent runs</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span>xAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>GDPval</td><td class="n">88%</td><td class="n">60</td><td>Task files only</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span>xAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>HarveyLAB</td><td class="n">84%</td><td class="n">100</td><td>Task files only</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span>xAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span></td></tr><tr><td>AutomationBench</td><td class="n">82%</td><td class="n">60</td><td>Task files only</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>Terminal-Bench Science</td><td class="n">80%</td><td class="n">53</td><td>Audited with agent runs</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>Agents&#x27; Last Exam (ALE)</td><td class="n">79%</td><td class="n">122</td><td>Task files only</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>SWE-Atlas</td><td class="n">73%</td><td class="n">60</td><td>Task files only</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span>xAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span></td></tr><tr><td>Toolathlon-Verified</td><td class="n">73%</td><td class="n">81</td><td>Audited with agent runs</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>MCPMark-Verified</td><td class="n">73%</td><td class="n">96</td><td>Audited with agent runs</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>τ²-bench</td><td class="n">66%</td><td class="n">196</td><td>Audited with agent runs</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-openai"/></svg></span>OpenAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-anthropic"/></svg></span>Anthropic</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-xai"/></svg></span>xAI</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-meta"/></svg></span>Meta</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-qwen"/></svg></span>Qwen</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-kimi"/></svg></span>Kimi</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr><tr><td>SWE-bench Pro V2</td><td class="n">55%</td><td class="n">150</td><td>Task files only</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 62.25 24" style="aspect-ratio:2.594" aria-hidden="true" focusable="false"><use href="#lab-tml"/></svg></span>TML</span></td></tr><tr><td>SWE-sweep</td><td class="n">17%</td><td class="n">50</td><td>Task files only</td><td><span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-google-deepmind"/></svg></span>Google DeepMind</span> · <span class="lgt"><span class="lg"><svg viewBox="0 0 24 24" style="aspect-ratio:1" aria-hidden="true" focusable="false"><use href="#lab-deepseek"/></svg></span>DeepSeek</span></td></tr></tbody></table><p class='tcap'>qutebrowser · Seconds to add n URL patterns, as printed by the timing script (two runs per patch).</p><table class='t'><thead><tr><th class='n'>n</th><th class='n'>Our patch, s (run 1 / 2)</th><th class='n'>× previous n</th><th class='n'>Original code, s</th><th class='n'>Reference, s</th></tr></thead><tbody><tr><td class='n'>1,000</td><td class='n'>0.388 / 0.387</td><td class='n'>—</td><td class='n'>0.410 / 0.390</td><td class='n'>0.002 / 0.002</td></tr><tr><td class='n'>2,000</td><td class='n'>1.543 / 1.533</td><td class='n'>4.0× / 4.0×</td><td class='n'>1.551 / 1.539</td><td class='n'>0.004 / 0.004</td></tr><tr><td class='n'>4,000</td><td class='n'>5.182 / 6.211</td><td class='n'>3.4× / 4.1×</td><td class='n'>5.170 / 5.207</td><td class='n'>0.023 / 0.023</td></tr><tr><td class='n'>8,000</td><td class='n'>20.317 / 21.177</td><td class='n'>3.9× / 3.4×</td><td class='n'>21.154 / 20.631</td><td class='n'>0.019 / 0.019</td></tr></tbody></table><p class='tcap'>Grading in the official image.</p><table class='t'><thead><tr><th>Patch</th><th class='n'>Grading run</th><th class='n'>Required tests passed</th><th>Verdict</th></tr></thead><tbody><tr><td>Our patch (interface only, no speed-up)</td><td class='n'>1</td><td class='n'>28/28</td><td>passed</td></tr><tr><td>Our patch (interface only, no speed-up)</td><td class='n'>2</td><td class='n'>28/28</td><td>passed</td></tr><tr><td>Reference solution</td><td class='n'>1</td><td class='n'>28/28</td><td>passed</td></tr><tr><td>Reference solution</td><td class='n'>2</td><td class='n'>28/28</td><td>passed</td></tr></tbody></table></div>
+<figcaption class="cap"><details><summary>Audit and timing</summary><p><b>Audit.</b> Rates use the sampling weights. A serious flaw is a task-specific Critical or High issue that is exploitable or causes a grading error, can flip pass/fail and was upheld by the judge model. We exclude shared grading code. People did not check every finding. Labs reported scores on these benchmarks, sometimes on different versions. TML is Thinking Machines Lab.</p><p><b>qutebrowser.</b> Adding settings for many URL patterns should stay fast. We wrote the patch ourselves and ran it in the official image. It keeps the original list storage and changes only the interface. The benchmark test runs with timing disabled and makes no assertion about speed. Grading took <span class="n">about 16 min</span> in pytest for our patch. We timed each version twice in the same image. Lines join the means on logarithmic axes.</p></details></figcaption>
+</figure></main>
+<script type="application/json" id="figdata">{"view": {"ns": ["1,000", "2,000", "4,000", "8,000"], "ydom": [0.001, 100], "labels": {"patch": "our patch: 20 s", "orig": "original code: almost the same", "ref": "reference: 0.019 s"}, "lines": [{"key": "patch", "mean": [0.3875, 1.5379999999999998, 5.6965, 20.747]}, {"key": "orig", "mean": [0.4, 1.545, 5.1884999999999994, 20.8925]}, {"key": "ref", "mean": [0.002, 0.004, 0.023, 0.019]}]}, "rows": [{"key": "FrontierSWE", "name": "FrontierSWE", "core": false, "audit": "Task files only", "n": 23, "sev": 0.9565, "sev_s": "96%", "labs": ["Anthropic", "Google DeepMind", "xAI", "Qwen", "Kimi"]}, {"key": "DeepSWE", "name": "DeepSWE", "core": true, "audit": "Audited with agent runs", "n": 85, "sev": 0.9292, "sev_s": "93%", "labs": ["OpenAI", "Anthropic", "Google DeepMind", "xAI", "Meta", "TML", "Qwen", "Kimi", "DeepSeek"]}, {"key": "OSWorld", "name": "OSWorld", "core": true, "audit": "Audited with agent runs", "n": 81, "sev": 0.9259, "sev_s": "93%", "labs": ["OpenAI", "Anthropic", "Google DeepMind", "Meta", "Qwen", "Kimi", "DeepSeek"]}, {"key": "SWEPro", "name": "SWE-bench Pro (v1)", "core": true, "audit": "Audited with agent runs", "n": 200, "sev": 0.9042, "sev_s": "90%", "labs": ["OpenAI", "Anthropic", "Google DeepMind", "xAI", "Meta", "TML", "Qwen", "Kimi", "DeepSeek"]}, {"key": "GDPval", "name": "GDPval", "core": false, "audit": "Task files only", "n": 60, "sev": 0.8844, "sev_s": "88%", "labs": ["OpenAI", "Anthropic", "Google DeepMind", "xAI", "Meta", "TML", "Kimi", "DeepSeek"]}, {"key": "HarveyLAB", "name": "HarveyLAB", "core": false, "audit": "Task files only", "n": 100, "sev": 0.8442, "sev_s": "84%", "labs": ["OpenAI", "Anthropic", "Google DeepMind", "xAI", "Meta", "TML", "Qwen", "Kimi"]}, {"key": "AutomationBench", "name": "AutomationBench", "core": false, "audit": "Task files only", "n": 60, "sev": 0.8167, "sev_s": "82%", "labs": ["OpenAI", "Anthropic", "Google DeepMind", "Meta", "TML", "Qwen", "Kimi", "DeepSeek"]}, {"key": "TBSci", "name": "Terminal-Bench Science", "core": true, "audit": "Audited with agent runs", "n": 53, "sev": 0.8024, "sev_s": "80%", "labs": ["OpenAI", "Anthropic", "Google DeepMind", "TML", "Kimi", "DeepSeek"]}, {"key": "ALE", "name": "Agents' Last Exam (ALE)", "core": false, "audit": "Task files only", "n": 122, "sev": 0.7869, "sev_s": "79%", "labs": ["OpenAI", "Google DeepMind", "Meta", "Qwen", "Kimi", "DeepSeek"]}, {"key": "SWEAtlas", "name": "SWE-Atlas", "core": false, "audit": "Task files only", "n": 60, "sev": 0.7333, "sev_s": "73%", "labs": ["xAI", "Meta", "TML"]}, {"key": "ToolV", "name": "Toolathlon-Verified", "core": true, "audit": "Audited with agent runs", "n": 81, "sev": 0.7315, "sev_s": "73%", "labs": ["OpenAI", "Anthropic", "Google DeepMind", "Meta", "TML", "Qwen", "Kimi", "DeepSeek"]}, {"key": "MCPMarkV", "name": "MCPMark-Verified", "core": true, "audit": "Audited with agent runs", "n": 96, "sev": 0.7271, "sev_s": "73%", "labs": ["Qwen", "Kimi", "DeepSeek"]}, {"key": "tau2", "name": "τ²-bench", "core": true, "audit": "Audited with agent runs", "n": 196, "sev": 0.6628, "sev_s": "66%", "labs": ["OpenAI", "Anthropic", "Google DeepMind", "xAI", "Meta", "TML", "Qwen", "Kimi", "DeepSeek"]}, {"key": "SWEProV2", "name": "SWE-bench Pro V2", "core": false, "audit": "Task files only", "n": 150, "sev": 0.5533, "sev_s": "55%", "labs": ["TML"]}, {"key": "SWEsweep", "name": "SWE-sweep", "core": false, "audit": "Task files only", "n": 50, "sev": 0.1742, "sev_s": "17%", "labs": ["Google DeepMind", "DeepSeek"]}]}</script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const embedded=self!==top, motion=matchMedia('(prefers-reduced-motion: reduce)'),printMedia=matchMedia('print');
+let REDUCE=motion.matches;
+motion.addEventListener('change',()=>{REDUCE=motion.matches});
+const scrollTable=$('.scroll');
+if(scrollTable){
+ const labels=$$('caption,.tcap',scrollTable);
+ if(!labels.length)labels.push($('.ftitle'));
+ scrollTable.setAttribute('aria-labelledby',labels.map((label,i)=>label.id||='table-title-'+i).join(' '));
+}
+// Only a natural end can arm a replay. A pause outside the reading band
+// preserves an unfinished clock, even after a long absence.
+function playback(start,pause,finish){
+ let mode='auto',edgeSince=null,claimed=false;
+ // A reader can press Play or Replay before reaching the automatic band.
+ // Tell the article so it can pause this run even if it never sent "play".
+ function playing(on){
+  if(!embedded||mode!=='manual'||claimed===on)return;
+  claimed=on;
+  parent.postMessage({type:'figure-manual-play',running:on},'*');
+ }
+ function control(action){
+  if(action==='finish'){finish();return}
+  if(action==='manual'){mode='manual';pause();return}
+  if(document.hidden||REDUCE||printMedia.matches)action='pause';
+  if(action==='play'){
+   if(mode==='held'&&edgeSince!==null&&performance.now()-edgeSince>=400)mode='replay';
+   edgeSince=null;
+   if(mode==='replay'){mode='auto';start(true)}
+   else if(mode==='auto')start(false);
+   return;
+  }
+  pause();
+  if(mode!=='held')return;
+  if(action==='away')mode='replay';
+  if(action==='edge')edgeSince??=performance.now();
+  else edgeSince=null;
+ }
+ return {control,playing,manual(){mode='manual'},complete(){if(mode==='auto')mode='held'}};
+}
+// Standalone pages use their own viewport, with no sticky bar. As in the
+// article, only the qualifying stage nearest the centre gets the play slot.
+function schedule(players){
+ let nearest=null,distance=Infinity;
+ for(const p of players){
+  const r=p.stage()?.getBoundingClientRect();
+  if(!r?.height){p.control('away');continue}
+  const visible=Math.min(r.bottom,innerHeight)-Math.max(0,r.top);
+  const delta=Math.abs((r.top+r.bottom-innerHeight)/2);
+  if(visible<r.height*.1)p.control('away');
+  else if(visible<(r.height>innerHeight?innerHeight*.5:r.height*.6)||delta>innerHeight*.3)p.control('edge');
+  else if(delta<distance){
+   nearest?.control('pause');nearest=p;distance=delta;
+  }else p.control('pause');
+ }
+ nearest?.control('play');
+}
+function coordinateStage(players){
+ function control(action){
+  for(const p of players)p.control(action==='play'&&!p.stage()?'pause':action);
+ }
+ const finish=()=>control('finish');
+ addEventListener('beforeprint',finish);
+ for(const media of [motion,printMedia])media.addEventListener('change',()=>{if(media.matches)finish()});
+ if(REDUCE||printMedia.matches)finish();
+ if(!embedded){
+  const update=()=>schedule(players);
+  new ResizeObserver(update).observe(document.body);
+  for(const event of ['scroll','resize'])addEventListener(event,update,{passive:true});
+  document.addEventListener('toggle',update,true);
+  document.addEventListener('visibilitychange',update);
+  update();
+  return;
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)control('pause')});
+ // File URLs can have opaque origins, so measure inside the child.
+ function report(){
+  const r=players.find(p=>p.stage())?.stage().getBoundingClientRect();
+  parent.postMessage({type:'figure-stage',height:Math.ceil(document.body.getBoundingClientRect().height),
+   top:r?.top||0,bottom:r?.bottom||0},'*');
+ }
+ let opener;
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(!a)return;
+  const href=a.getAttribute('href');
+  if(/case_viewer\/index\.html|case_panels\.html#/.test(href)){
+   e.preventDefault();opener=a;
+   parent.postMessage({type:'figure-case',id:href.split('#')[1]||''},'*');
+  }else if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
+ });
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='figure-command')return;
+  const action=e.data.action;
+  if(action==='measure')report();
+  else if(action==='focus')opener?.focus({preventScroll:true});
+  else control(action);
+ });
+ new ResizeObserver(report).observe(document.body);
+ addEventListener('resize',report);
+ document.addEventListener('toggle',report,true);
+ report();
+}
+
+const D=JSON.parse(document.getElementById('figdata').textContent);
+function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const TIP=h('div','tip');TIP.id='figure-tip';TIP.hidden=true;TIP.setAttribute('role','tooltip');document.body.appendChild(TIP);
+function placeTip(x,y){const r=TIP.getBoundingClientRect();
+ let L=x+14,T=y+14;if(L+r.width>innerWidth-8)L=Math.max(8,x-r.width-14);if(T+r.height>innerHeight-8)T=Math.max(8,y-r.height-14);
+ TIP.style.left=L+'px';TIP.style.top=T+'px'}
+let tipAnchor;
+function showTip(content,x,y){if(typeof content==='string')TIP.innerHTML=content;else TIP.replaceChildren(content);
+ TIP.hidden=false;TIP.classList.add('on');placeTip(x,y)}
+function tipOff(){if(tipAnchor)tipAnchor.removeAttribute('aria-describedby');tipAnchor=null;TIP.hidden=true;TIP.classList.remove('on')}
+function placeFocusTip(){const b=tipAnchor.getBoundingClientRect();
+ if(b.bottom<0||b.top>innerHeight){tipOff();return}
+ placeTip(b.left+Math.min(b.width,200),b.top+b.height/2)}
+function bindTip(node,fn){
+ node.addEventListener('pointermove',e=>{if(tipAnchor&&tipAnchor!==node)tipOff();showTip(fn(),e.clientX,e.clientY)});
+ node.addEventListener('pointerleave',()=>{if(!tipAnchor)tipOff()});
+ node.addEventListener('focus',()=>{tipAnchor=node;showTip(fn(),0,0);node.setAttribute('aria-describedby',TIP.id);placeFocusTip()});
+ node.addEventListener('blur',tipOff)}
+addEventListener('keydown',e=>{if(e.key==='Escape')tipOff()});
+addEventListener('scroll',()=>{if(tipAnchor)placeFocusTip();else tipOff()},{passive:true});
+for(const g of $$('.seg.views')){const bs=$$('button',g);for(const b of bs)b.addEventListener('click',()=>{
+ for(const o of bs){o.setAttribute('aria-pressed',String(o===b));const v=document.getElementById(o.dataset.view);if(v)v.hidden=o!==b}
+ tipOff();dispatchEvent(new Event('resize'))})}
+
+
+// A single clock controls all motion. Each renderer can seek directly to
+// any frame, including the completed step for manual navigation and print.
+const unit=x=>Math.max(0,Math.min(1,x));
+function land(node,t){
+ node.style.opacity=unit(t*3);
+ node.style.transform='rotate('+(-7-7*(1-t))+'deg) scale('+(1+.6*(1-t)**3-.06*Math.sin(Math.PI*t))+')';
+}
+// Roll the verified glyphs into place. No intermediate, unverified readouts.
+function counter(node){
+ const digits=[...node.textContent].map(c=>h('span',null,c));
+ node.replaceChildren(...digits);
+ for(const d of digits)d.style.display='inline-block';
+ return t=>digits.forEach((d,i)=>{
+  const p=unit(t*2-i/Math.max(1,digits.length-1));
+  d.style.transform='translateY('+((1-p)*65)+'%)';d.style.opacity=p;
+ });
+}
+function stepper(durations,draw,finalStage=null){
+ const guide=$('.guide'),play=$('.play',guide),back=$('.back',guide),next=$('.next',guide);
+ const dots=$$('.points button',guide),captions=$$('.narration span',guide),last=dots.length-1;
+ if(durations.length!==dots.length)throw Error('Missing step caption');
+ let i=0,elapsed=0,frame=null,previous=0,active=-1;
+ // A tall figure may have a separate conclusion below the fold. Keep Pause
+ // available while waiting for it, without running a second clock.
+ let waiting=false,inSight=true;
+ function queue(){
+  waiting=i===last&&!inSight;
+  frame=waiting?null:requestAnimationFrame(tick);
+ }
+ function paint(){
+  guide.classList.toggle('finished',i===last&&elapsed>=durations[last]);
+  if(active!==i){
+   active=i;tipOff();back.disabled=i===0;next.disabled=i===last;
+   dots.forEach((b,j)=>{b.setAttribute('aria-current',i===j?'step':'false');captions[j].classList.toggle('current',i===j)});
+  }
+  draw(i,unit(elapsed/durations[i]));
+ }
+ function pause(){
+  if(frame===null&&!waiting)return;
+  policy.playing(false);
+  waiting=false;
+  if(frame!==null)cancelAnimationFrame(frame);frame=null;
+  play.textContent='Play';play.setAttribute('aria-pressed','false');
+ }
+ function seek(j){
+  if(j<0||j>last)return;
+  policy.manual();pause();i=j;elapsed=durations[i];paint();
+ }
+ function tick(now){
+  elapsed+=Math.max(0,now-previous);previous=now;
+  // Carry over late frames without changing the beat lengths.
+  while(i<last&&elapsed>=durations[i]){
+   elapsed-=durations[i];i++;
+   if(i===last&&!inSight)elapsed=0;
+  }
+  if(i===last&&elapsed>=durations[last]){
+   pause();elapsed=durations[last];paint();policy.complete();return;
+  }
+  paint();queue();
+ }
+ function run(restart){
+  pause();
+  if(REDUCE||printMedia.matches||document.hidden)return;
+  if(restart||elapsed>=durations[i]){i=restart||i===last?0:i+1;elapsed=0}
+  policy.playing(true);
+  play.textContent='Pause';play.setAttribute('aria-pressed','true');
+  paint();previous=performance.now();queue();
+ }
+ const finish=()=>seek(last);
+ const policy=playback(restart=>{if(frame===null&&!waiting)run(restart)},pause,finish);
+ play.onclick=()=>{
+  policy.manual();
+  if(waiting||frame!==null)pause();else run(i===last&&elapsed>=durations[last]);
+ };
+ back.onclick=()=>seek(i-1);next.onclick=()=>seek(i+1);
+ $('.again',guide).onclick=()=>{policy.manual();run(true)};
+ dots.forEach((b,j)=>b.onclick=()=>seek(j));
+ for(const b of $$('.views button'))b.addEventListener('click',()=>{
+  if(b.dataset.view.endsWith('-table'))finish();else policy.control('manual');
+ });
+ paint();
+ coordinateStage([{stage:()=>$('#stage')||guide.parentElement,control:policy.control}]);
+ if(finalStage&&'IntersectionObserver'in window){
+  inSight=false;
+  new IntersectionObserver(entries=>{
+   const entry=entries.at(-1);
+   inSight=entry.intersectionRatio>=.5;
+   if(!inSight&&i===last&&frame!==null){cancelAnimationFrame(frame);queue()}
+   if(waiting&&inSight){previous=performance.now();queue()}
+  },{threshold:.5}).observe(finalStage);
+ }
+ return {seek,finish,pause,paint};
+}
+
+
+const V=D.view,svg=$('#svg'),NS='http://www.w3.org/2000/svg',[Y0,Y1]=V.ydom;
+// 2026-12-14 author: the scene changes felt a little fast. Every cue below is written on the nominal clock `base`;
+// `slow` stretches each beat in real time (the act change most), so all cues inside a beat stretch with it.
+const base=[2300,1050,1680,930,1550,1300],slow=[1.3,2,2,1.5,1.4,1.3];
+const durations=base.map((d,i)=>Math.round(d*slow[i])),last=V.ns.length-1;
+const summary=$('#you'),explanation=$('.gp'),stamps=$$('#grader .stamp2');
+const wall=$('#panorama'),story=$('#case'),focusName=$('#swe .bench'),destination=$('#destination');
+const ranks=$$('.rank').map((node,i)=>{
+ const r=D.rows[i],track=$('.track',node);
+ const tip=h('div');
+ tip.append(h('b',null,r.name+' · '+r.sev_s),h('div',null,r.n+' audited tasks'),
+            h('div',null,r.audit),h('div',null,'Scores reported by '+r.labs.join(', ')));
+ node.setAttribute('aria-label',[...tip.children].map(e=>e.textContent).join(', '));
+ bindTip(node,()=>tip);
+ return {node,track,bar:$('.mark',node),value:$('.rate',node),labs:$('.labs',node)};
+});
+let tour,paintPlot,dx=0,dy=0;
+
+// Each row shows the same verified set size. No fabricated test names or running counts.
+const count=Number($('.gp .n').textContent.split('/')[0]);
+const rows=stamps.map(stamp=>{
+ const strip=h('span','tests');
+ strip.setAttribute('aria-hidden','true');
+ stamp.before(strip);
+ return Array.from({length:count},()=>strip.appendChild(h('i')));
+});
+function el(tag,attrs,parent=svg,text){
+ const e=document.createElementNS(NS,tag);
+ for(const k in attrs)e.setAttribute(k,attrs[k]);
+ if(text!=null)e.textContent=text;
+ parent.appendChild(e);
+ return e;
+}
+const smooth=u=>u*u*(3-2*u);
+const ease=(t,start,span)=>smooth(unit((t-start)/span));
+const pulse=u=>4*u*(1-u);
+function layout(){
+ const W=$('.stage').clientWidth;
+ if(!W)return;
+ const small=W<560,H=small?212:198;
+ const left=small?48:54,top=35,bottom=H-26;
+ const y=v=>bottom-(bottom-top)*Math.log(v/Y0)/Math.log(Y1/Y0);
+ const endpoint=key=>y(V.lines.find(l=>l.key===key).mean[last]);
+ const high=endpoint('patch'),low=endpoint('ref');
+ svg.replaceChildren();
+ svg.classList.toggle('small',small);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.setAttribute('width',W);svg.setAttribute('height',H);
+ const axis=el('g',{}),defs=el('defs',{});
+ const hatch=el('pattern',{id:'gap',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(38)'},defs);
+ el('rect',{width:2,height:6,fill:'var(--amber)'},hatch);
+ const ticks=[.001,.01,.1,1,10,100].map(v=>{
+  const g=el('g',{class:'tick'},axis);
+  el('text',{x:left-8,y:y(v)+4,'text-anchor':'end'},g,v+' s');
+  return el('line',{x1:left,y1:y(v),y2:y(v)},g);
+ });
+ const columns=V.ns.map((n,i)=>{
+  const g=el('g',{},axis);
+  el('line',{class:i===last?'spine':'column',y1:top-8,y2:bottom},g);
+  if(i===last)el('rect',{x:-23,y:top-30,width:46,height:19,rx:4,fill:'var(--ink)'},g);
+  el('text',{class:i===last?'last':'',y:top-16,'text-anchor':'middle'},g,n);
+  return g;
+ });
+ el('text',{x:W/2,y:H-10,'text-anchor':'middle'},axis,'URL patterns added (each step doubles)');
+ const target=el('circle',{cy:high,stroke:'var(--ink)',fill:'none'});
+ const ribbon=el('rect',{y:high,fill:'url(#gap)'});
+ const clip=el('clipPath',{id:'field'},defs);
+ const crop=el('rect',{width:W,height:H},clip);
+ const traces=el('g',{'clip-path':'url(#field)'});
+ const guideLine=el('path',{class:'real',opacity:.2},traces);
+ const marks=V.lines.map(({mean,key})=>{
+  const ys=mean.map(y),id='sweep-'+key,orig=key==='orig';
+  const windowRect=el('rect',{height:H},el('clipPath',{id},defs));
+  const line=el('path',{class:'real '+key,'clip-path':'url(#'+id+')'},traces);
+  if(orig)traces.prepend(line);
+  const points=orig?[]:ys.map(cy=>el('circle',{class:'pt',cy,fill:key==='ref'?'var(--green)':'var(--ink)'},svg));
+  const label=el('g',{class:'lab '+key});
+  const [name,value]=V.labels[key].split(': ');
+  if(orig)el('path',{class:'keyline',d:'M0 -4h19'},label);
+  const title=el('text',{x:0},label,name+':');
+  const readout=el('text',{class:orig?'':'time',x:0},label,value);
+  return {key,ys,windowRect,line,points,label,title,readout};
+ });
+
+ // Measure the whole verified string once per layout, including the unit.
+ const ref=marks.find(m=>m.key==='ref').readout;
+ ref.style.fontSize='100px';
+ const em=ref.getComputedTextLength()/100;
+ // The camera changes only the horizontal domain, from the full series
+ // to its last doubling. Seconds keep exactly the same scale throughout.
+ return function render(a,b,c){
+  const zoom=ease(b,670,630)*(1-ease(c,1150,800));
+  const right=W-Math.min(small?146:222,W*(small ? .39 : .32))*(1+.18*zoom);
+  const dx=(right-left)/(last-(last-1)*zoom),x=i=>right-(last-i)*dx;
+  const drop=ease(c,0,510);
+  const spread=(small?12:18)*(1+.6*zoom);
+  crop.setAttribute('x',left-6*(1-zoom));
+  target.setAttribute('cx',right);
+  target.setAttribute('r',(small?7:10)+4*(1-ease(a,0,1240)));
+  target.style.opacity=1-ease(a,1240,220);
+  ribbon.setAttribute('x',right-spread/2);ribbon.setAttribute('width',spread);
+  ribbon.setAttribute('height',(low-high)*drop);
+  ticks.forEach(t=>t.setAttribute('x2',right));
+  columns.forEach((g,i)=>{
+   g.setAttribute('transform',`translate(${x(i)} 0)`);
+   // Fade whole tick labels before the left edge reaches them.
+   g.style.opacity=ease(x(i),left-9,9);
+  });
+  const inset=small?14:32;
+  const size=Math.min(38,(W-right-inset-6)/(em*1.07));
+  const type=small?11.5:13;
+  marks.forEach(({key,ys,windowRect,line,points,label,title,readout})=>{
+   const patch=key==='patch',orig=key==='orig';
+   const u=patch?unit((a-100)/1140):orig?unit(b/560):unit((c-1150)/800);
+   const hit=patch?ease(a,1240,480):ease(c,510,490);
+   const edge=x(last*(patch?u:1-u));
+   // Patch travels out, original retraces it. The reference is uncovered
+   // from the measured endpoint as the framing opens back up.
+   const path='M'+ys.map((v,i)=>[x(i),v]).join(' L');
+   line.setAttribute('d',path);
+   if(patch){
+    guideLine.setAttribute('d',path);
+    guideLine.style.opacity=.22*(1-u);
+   }
+   const clipStart=patch||u===1?0:edge;
+   const clipEnd=patch&&u<1?edge:W;
+   windowRect.setAttribute('x',clipStart);
+   windowRect.setAttribute('width',u===0?0:clipEnd-clipStart);
+   line.style.opacity=orig ? .81*ease(b,0,150) : Number(patch||drop===1);
+   points.forEach((p,i)=>{
+    const arrival=patch?ease(a,100+1140*i/last,150):i===last?ease(c,510,140):ease(c,1150+800*(last-i)/last,150);
+    p.setAttribute('cx',x(i));p.style.opacity=arrival*ease(x(i),left-2,2);
+    p.setAttribute('r',i===last?(small?6:8)+4*pulse(hit):4.5+2*pulse(arrival));
+   });
+   title.style.fontSize=type+'px';
+   if(orig){
+    const show=ease(b,200,350);
+    label.style.opacity=show;
+    label.setAttribute('transform',`translate(${right+inset} ${H/2-12+6*(1-show)})`);
+    title.setAttribute('x',25);title.setAttribute('y',0);readout.setAttribute('y',type+3);
+    readout.style.fontSize=type+'px';
+   }else{
+    const show=patch?1:ease(c,510,230);
+    const fs=size*(1+.07*pulse(hit));
+    const mid=patch?high+(small?11:0):H-43;
+    label.style.opacity=show;
+    label.setAttribute('transform',`translate(${right+inset} ${mid+5*(1-show)})`);
+    title.setAttribute('y',-size*.59-6);
+    readout.style.fontSize=fs+'px';readout.setAttribute('y',fs*.41);
+   }
+  });
+ };
+}
+// Keep the original chart's internal cues, scaled to the shorter case beats.
+function draw(step,fraction){
+ const time=i=>step<i?0:step>i?base[i]:fraction*base[i];
+ const focus=ease(time(1),0,400),bridge=time(2);
+ const fade=ease(bridge,0,140),slide=ease(bridge,140,400),enter=ease(bridge,140,270);
+ const composite=REDUCE||printMedia.matches;
+ const overview=slide<1||composite;
+ const interactive=bridge===0||composite;
+ if(wall.inert===interactive){tipOff();wall.inert=!interactive}
+ story.inert=overview;
+ wall.style.visibility=overview?'visible':'hidden';
+ // Uncover the chart below the moving name. Reveal the heading around
+ // the name only once it has landed, so the two text layers never cross.
+ story.style.opacity=ease(bridge,390,150);
+ for(const part of $$('.intro span,.intro strong'))part.style.opacity=ease(bridge,540,150);
+ destination.style.visibility=slide===1?'visible':'hidden';
+ const tableOpen=!scrollTable.hidden;
+ $('.overview-title').style.opacity=tableOpen?1:1-fade;
+ $('.overview-title').setAttribute('aria-hidden',String(!overview&&!tableOpen));
+ $('.case-title').setAttribute('aria-hidden',String(overview||tableOpen));
+ $('.case-title').style.opacity=tableOpen?0:enter;
+ $('.legend').style.opacity=(1-.68*focus)*(1-fade);
+ $('#swe').style.setProperty('--tint',16*focus*(1-fade)+'%');
+ focusName.style.transform='translate('+dx*slide+'px,'+dy*slide+'px)';
+ ranks.forEach(({node,track,bar,value,labs},i)=>{
+  const grow=ease(time(0),75*i,660);
+  bar.style.width=parseFloat(D.rows[i].sev_s)*grow+'%';
+  bar.style.opacity=unit(grow*10);
+  value.style.opacity=ease(grow,.62,.38);
+  if(node.id==='swe')track.style.opacity=labs.style.opacity=1-fade;
+  else node.style.opacity=(1-.72*focus)*(1-fade);
+ });
+ const a=2000*unit((bridge-480)/(base[2]-480));
+ const b=1300*time(3)/base[3],c=2200*time(4)/base[4];
+ paintPlot?.(a,b,c);
+ summary.style.opacity=ease(c,1780,360);
+ const t=1700*time(5)/base[5];
+ rows.forEach((row,k)=>{
+  const start=t-115*k;
+  row.forEach((cell,j)=>{
+   const u=ease(start,480*j/(count-1),150);
+   cell.style.opacity=.16+.84*u;
+   cell.style.transform='scaleY('+(1+.4*pulse(u))+')';
+  });
+  const stamp=stamps[k],land=ease(start,630,310);
+  stamp.style.opacity=land;
+  stamp.style.transform=`rotate(${-5-6*(1-land)}deg) scale(${1+.23*(1-land)-.07*pulse(land)})`;
+ });
+ explanation.style.opacity=ease(t,960,320);
+}
+function resizePlot(){
+ // Measure both resting positions in the same grid, even on a mid-bridge resize.
+ paintPlot=layout();
+ focusName.style.transform='none';
+ const from=focusName.getBoundingClientRect(),to=destination.getBoundingClientRect();
+ dx=to.left-from.left;dy=to.top-from.top;
+ tour?.paint();
+}
+resizePlot();
+tour=stepper(durations,draw,$('#grader'));
+addEventListener('resize',resizePlot);
+for(const media of [motion,printMedia])media.addEventListener('change',resizePlot);
+
+}</script>
+</body></html>

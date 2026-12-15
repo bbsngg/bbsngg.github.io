@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ranking robustness check</title>
+<meta name="claude:search" content="Appendix figure for a research blog post auditing agent benchmarks. A dot strip showing, for eight leaderboards, where the rank correlation after dropping flagged tasks falls among 1,000 random drops, with the below-5th-percentile zone shaded, dots dropping in on first view, and a table view.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<style>
+:root{color-scheme:light;--page:#f1ebdf;--surface:#fbf8f1;--ink:#1c1a17;--ink2:#6d665b;--grid:#e3dccd;--axis:#b9b0a0;
+--line:color-mix(in srgb,var(--ink) 14%,transparent);--tipbg:#fffdf8;--red:#c8372d;--violet:#5a48c2;--amber:#b97d00;--green:#2c7a4b;--grey:#4976b0}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}}
+:root[data-theme=dark]{color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(14px,4vw,52px)}
+.serif,.ftitle,h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.01em}
+figure.plate{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px);
+box-shadow:0 1px 0 var(--tipbg) inset,0 18px 40px -28px var(--line)}
+.kicker{font:600 12px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.ftitle{font-size:clamp(24px,3.6vw,32px);line-height:1.14;font-weight:700;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:62ch;margin:0 0 16px;font-size:17px;color:var(--ink2)}
+.lede b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px}
+.bar .grow{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-width:32px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--ink2);border:0;padding:0 13px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg.quiet{border-color:var(--axis)}.seg.quiet button{font-weight:500;font-size:13px;min-height:32px}
+@media (max-width:400px){.seg{flex-wrap:nowrap;max-width:100%;border-radius:18px}.seg button{flex:0 1 auto;padding:4px 9px;font-size:13px;line-height:1.2}}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.seg button:focus-visible{outline-color:currentColor;outline-offset:-3px}
+.linkish{font:600 13px ui-sans-serif,system-ui,sans-serif;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;padding:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--ink2)}
+.key li{display:flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block;flex:none}
+.cap{margin-top:18px;border-top:1px solid var(--grid);padding-top:12px;font-size:13.5px;color:var(--ink2)}
+.cap p{margin:0 0 8px}.cap b{color:var(--ink);font-weight:600}.cap a{color:inherit}
+.cap code{font-size:12.5px;overflow-wrap:anywhere}
+.cap details{margin:2px 0 0}.cap summary{min-height:32px;cursor:pointer;color:var(--ink2);font-size:12.5px;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.cap summary::-webkit-details-marker{display:none}.cap summary::before{content:"+";font:600 13px/1 ui-monospace,monospace;color:var(--ink2)}
+.cap details[open] summary::before{content:"\2212"}.cap details[open]>summary{margin-bottom:8px}
+.cap summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:3px}
+.n{font-variant-numeric:tabular-nums}
+.mono,code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--tipbg);color:var(--ink);border:1px solid var(--line);
+border-radius:8px;box-shadow:0 4px 16px var(--line);padding:9px 11px;font-size:13px;line-height:1.4;max-width:280px;opacity:0}
+.tip.on{opacity:1}.tip b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;background:var(--tipbg)}
+.t caption{text-align:left;font-weight:600;padding:0 0 8px}
+.t th,.t td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+.t th{font-weight:600;color:var(--ink2);font-size:13px}
+.t td.n,.t th.n{text-align:right;white-space:nowrap}
+.tcap{font-size:13.5px;color:var(--ink2);margin:0 0 8px}
+.stamp2{display:inline-block;font:800 clamp(18px,3.2vw,26px)/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;
+text-transform:uppercase;padding:.28em .5em;border:.16em solid currentColor;border-radius:.22em;transform:rotate(-7deg);
+color:var(--ink);white-space:nowrap}
+.stamp2.ok{border-color:var(--green)}.stamp2.bad{border-color:var(--red)}.stamp2.vio{border-color:var(--violet)}
+.stamp2.thud{animation:thud .42s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes thud{0%{transform:rotate(-14deg) scale(2.4);opacity:0}60%{opacity:.95}100%{transform:rotate(-7deg) scale(1);opacity:.92}}
+.guide{margin:0 0 14px;padding:8px 0;border-block:1px solid var(--grid);display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px}
+.transport,.points{display:flex;align-items:center;flex-wrap:wrap}
+.transport button{min-height:34px;min-width:32px;color:var(--ink);font:600 13px system-ui;border:0;background:none;cursor:pointer;border-radius:8px}
+.transport button:hover{background:var(--grid)}
+.transport .play{width:62px;background:var(--ink);color:var(--surface)}
+.transport button:disabled{color:var(--axis);cursor:default}
+.transport .play:hover{background:var(--ink2)}
+.guide.finished .again{text-decoration:underline;text-underline-offset:3px}
+.points{margin-left:5px;flex:none}
+.points button{padding:0;display:grid;place-items:center}
+.points button::before{content:"";border:1px solid var(--ink2);width:7px;height:7px;border-radius:50%}
+.points [aria-current=step]::before{background:var(--ink);border-color:var(--ink);width:9px;height:9px}
+.narration{display:grid;flex:1 1 250px;font:500 14px/1.4 system-ui;color:var(--ink)}
+.narration span{grid-area:1/1;visibility:hidden;align-self:center}
+.narration .current{visibility:visible}
+@media(max-width:420px){.transport{flex-wrap:wrap;justify-content:center;width:100%}.points{margin:0}}
+@media(max-width:360px){.points{flex-basis:100%;justify-content:center}}
+@media print{.guide,.tip{display:none!important}*{print-color-adjust:exact;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.stamp2.thud{animation:none}}
+body,button,svg text,.t th,.t td{font-variant-numeric:tabular-nums}
+.embedded{--page:#fffefa;--surface:var(--page)}
+@media(prefers-color-scheme:dark){.embedded{--page:#191b1a;--surface:var(--page)}}
+.embedded .wrap{padding:0}
+.embedded figure.plate{padding:14px 0 6px;border:0;border-radius:0;box-shadow:none;display:flow-root}
+.embedded .card{box-shadow:none}
+.embedded .wall{margin-inline:6px}
+.embedded .verdict{margin-inline:0}
+.embedded .cap{font-size:14px;line-height:1.6;padding-top:10px;margin-top:14px}
+.embedded .cap details p:last-child,.embedded .cap>p+p:last-child:has(code){border-top:1px solid var(--grid);padding-top:8px}
+.embedded .ftitle{font-size:clamp(22px,3.2vw,28px)}
+.embedded :focus-visible{outline-offset:-2px}
+.embedded .t th.n{white-space:normal}
+.t:not(:has(th:nth-child(5))){min-width:0}
+@media print{
+ .scroll{overflow:visible}
+ .scroll table.t{min-width:0;font-size:10px;table-layout:fixed}
+ .scroll .t :is(td,th){font-size:10px;white-space:normal;overflow-wrap:anywhere;padding:3px}
+}
+.wrap{max-width:920px}
+.tip .tn{font:700 15px/1.25 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin-bottom:4px}
+.tip .tr{display:flex;gap:8px;align-items:baseline}
+.tip .tr strong{font-size:14px;font-variant-numeric:tabular-nums}
+.tip .def{color:var(--ink2);margin-top:6px}
+.badge{display:inline-block;font:600 11px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.03em;color:var(--ink2);
+border:1px solid var(--axis);border-radius:3px;padding:1px 5px;white-space:nowrap;background:var(--surface)}
+.gridline{position:absolute;inset:0 auto 0 var(--end);width:1px;background:var(--grid)}
+.gridline.zero{background:var(--axis)}
+.lg{font-style:normal}
+.ticks span{white-space:nowrap}
+.scale-stack,.axt{display:grid}
+.scale-stack>*,.axt>span{grid-area:1/1}
+.ticks.intro{border-top:1px solid var(--axis)}
+.ticks.intro span::before{content:"";position:absolute;top:-3px;left:50%;height:4px;width:1px;background:var(--axis)}
+.ticks.intro span{top:4px;transform:translateX(-50%)}
+.ticks.intro span:first-child{transform:none}.ticks.intro span:last-child{transform:translateX(-100%)}
+.ticks.intro span:first-child::before{left:0}.ticks.intro span:last-child::before{left:100%}
+.intro[aria-hidden=true],.result[aria-hidden=true]{visibility:hidden}
+
+.rows,.hd{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 4.6em;column-gap:12px;align-items:center}
+.hd{align-items:end;margin-bottom:4px}.zl{position:relative;height:34px}
+.zn{position:absolute;left:0;bottom:2px;font-size:12px;line-height:1.25;color:var(--ink2);white-space:nowrap}
+.vh{font-size:13px;color:var(--ink2);text-align:right}
+.row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;cursor:default}.row>div{padding:4px 0}
+.lab{font-size:14px;line-height:1.3;text-align:right}.lab .badge{display:block;width:max-content;margin:2px 0 0 auto}
+.pl{position:relative;height:36px}
+.pl::before{content:"";position:absolute;inset:0 auto 0 0;width:5%;background:var(--warn);border-right:1px solid var(--axis)}
+#fig-c1{--warn:color-mix(in srgb,var(--red) 16%,transparent)}
+.dot{position:absolute;top:11px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface)}
+.val{font:700 16px/1 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-variant-numeric:tabular-nums;text-align:right}
+.sw.kd{width:12px;height:12px;border-radius:50%;background:var(--ink)}.sw.kz{width:18px;height:14px;background:var(--warn);border:1px solid var(--axis)}
+.zn{color:var(--ink2);font-weight:600}
+.verdict{display:flex;justify-content:flex-end;margin:0 -8px -14px;padding:24px 12px;overflow:clip}
+#fig-c1 .bar{position:relative}
+.hist-title{position:absolute;inset:0 auto auto 0;font-size:13px;color:var(--ink2);max-width:70%;display:none}
+.hist{display:none;position:absolute;inset:3px 0;align-items:end;gap:.5px;border-bottom:1px solid var(--axis)}
+.hist i{flex:1;background:var(--grey)}
+.sampling .hist{display:flex}
+.sampling .hist-title{display:block}
+.sampling .pl::before,.sampling .gridline{display:none}
+.sampling :is(.key,.hd,.val){visibility:hidden}
+.row:hover>div,.row:focus>div{background-color:color-mix(in srgb,var(--ink) 5%,transparent)}
+.row:focus .lab>span:first-child{text-decoration:underline}
+.axis{display:contents}.axis>div{padding:0}
+.ticks{position:relative;height:20px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;top:2px;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.axt{grid-column:2;margin:2px 0 0;font-size:13px;color:var(--ink2);text-align:center}
+@media (max-width:560px){.rows,.hd{grid-template-columns:6.8em minmax(0,1fr) 3.6em;column-gap:8px}.lab{font-size:13px}
+.ticks.result span:nth-child(even){display:none}
+.zl{height:auto}.zn{position:static;display:block;white-space:normal;text-wrap:balance}
+.lab .badge{max-width:100%;white-space:normal;text-align:center}}
+.lab{overflow-wrap:anywhere}
+@media(max-width:420px){
+ .rows,.dirs,.hd{grid-template-columns:minmax(0,1fr) 4em;column-gap:10px}
+ .row .lab{grid-column:1/-1;text-align:left;padding:6px 0 0}
+ .lab .badge{display:inline-block;margin-left:4px}
+ .dirs>div:first-child,.hd>div:first-child,.axis>div:first-child{display:none}
+ .axt{grid-column:1/-1}
+}
+@media(max-width:420px){.verdict .stamp2{font-size:14px}.verdict{justify-content:center}}
+</style></head><body>
+<main class="wrap"><figure class="plate" id="fig-c1">
+<p class="kicker">Figure C1 · appendix</p>
+<h1 class="ftitle">Ranking change after dropping flagged tasks, compared with random drops</h1>
+<p class="lede">In 0 of 8 leaderboards does dropping every flagged task reorder models more than dropping the same number of random tasks. A leaderboard counts as reordered beyond random only if its observed τ<sub>b</sub> falls below the 5th percentile of the random-drop distribution; the closest, Terminal-Bench Science, sits at percentile position 0.135.</p>
+<div class="bar"><span class="hist-title">Rank correlation · lower to higher →</span><ul class="key"><li><span class="sw kd"></span>Observed ranking after dropping flagged tasks</li><li><span class="sw kz"></span>Below the 5th percentile of random drops (beyond random)</li></ul><span class="grow"></span></div>
+<div id="fig-c1-chart"><div class="guide" role="group" aria-label="Figure steps"><div class="transport"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="back" aria-label="Step back" title="Step back">◀</button><button type="button" class="next" aria-label="Step forward" title="Step forward">▶</button><button type="button" class="again">Replay</button><div class="points"><button type="button" aria-label="Random drops build a distribution of rank correlations." title="Random drops build a distribution of rank correlations."></button><button type="button" aria-label="The dot shows rank correlation after dropping flagged tasks." title="The dot shows rank correlation after dropping flagged tasks."></button><button type="button" aria-label="No leaderboard falls beyond random." title="No leaderboard falls beyond random."></button></div></div><div class="narration" aria-live="polite" aria-atomic="true"><span>Random drops build a distribution of rank correlations.</span><span>The dot shows rank correlation after dropping flagged tasks.</span><span>No leaderboard falls beyond random.</span></div></div><div class="hd"><div></div><div class="zl"><span class="zn">Beyond random<i class="lg"><br>(below the 5th percentile)</i></span></div><div class="vh">Percentile</div></div><div class="rows" role="list" aria-label="Percentile of the observed rank correlation among random drops"><div class="row" role="listitem" tabindex="0" data-i="0" aria-label="Terminal-Bench Science: observed tau 0.891 sits at percentile 0.135 of random drops; 5th percentile 0.862; 8 tasks dropped, 45 left"><div class="lab"><span>Terminal-Bench Science</span></div><div class="pl"><span class="dot" style="left:13.50%;--i:0"></span></div><div class="val">0.135</div></div><div class="row" role="listitem" tabindex="0" data-i="1" aria-label="τ²-bench banking: observed tau 0.684 sits at percentile 0.150 of random drops; 5th percentile 0.615; 58 tasks dropped, 26 left"><div class="lab"><span>τ²-bench banking</span></div><div class="pl"><span class="dot" style="left:15.00%;--i:1"></span></div><div class="val">0.150</div></div><div class="row" role="listitem" tabindex="0" data-i="2" aria-label="SWE-bench Pro (v1): observed tau 0.809 sits at percentile 0.163 of random drops; 5th percentile 0.769; 111 tasks dropped, 89 left"><div class="lab"><span>SWE-bench Pro (v1)</span></div><div class="pl"><span class="dot" style="left:16.30%;--i:2"></span></div><div class="val">0.163</div></div><div class="row" role="listitem" tabindex="0" data-i="3" aria-label="DeepSWE: observed tau 0.702 sits at percentile 0.461 of random drops; 5th percentile 0.562; 74 tasks dropped, 11 left"><div class="lab"><span>DeepSWE</span> <span class="badge">only 11 / 85 tasks left</span></div><div class="pl"><span class="dot" style="left:46.10%;--i:3"></span></div><div class="val">0.461</div></div><div class="row" role="listitem" tabindex="0" data-i="4" aria-label="OSWorld: observed tau 0.975 sits at percentile 0.880 of random drops; 5th percentile 0.750; 41 tasks dropped, 40 left"><div class="lab"><span>OSWorld</span></div><div class="pl"><span class="dot" style="left:88.00%;--i:4"></span></div><div class="val">0.880</div></div><div class="row" role="listitem" tabindex="0" data-i="5" aria-label="Toolathlon-Verified: observed tau 0.939 sits at percentile 0.988 of random drops; 5th percentile 0.636; 48 tasks dropped, 33 left"><div class="lab"><span>Toolathlon-Verified</span></div><div class="pl"><span class="dot" style="left:98.80%;--i:5"></span></div><div class="val">0.988</div></div><div class="row" role="listitem" tabindex="0" data-i="6" aria-label="MCPMark-Verified: observed tau 1.000 sits at percentile 1.000 of random drops; 5th percentile 0.857; 37 tasks dropped, 59 left"><div class="lab"><span>MCPMark-Verified</span></div><div class="pl"><span class="dot" style="left:100.00%;--i:6"></span></div><div class="val">1.000</div></div><div class="row" role="listitem" tabindex="0" data-i="7" aria-label="τ²-bench telecom: observed tau 1.000 sits at percentile 1.000 of random drops; 5th percentile 0.667; 35 tasks dropped, 38 left"><div class="lab"><span>τ²-bench telecom</span></div><div class="pl"><span class="dot" style="left:100.00%;--i:7"></span></div><div class="val">1.000</div></div><div class="axis"><div></div><div class="scale-stack"><div class="ticks intro" aria-hidden="true"><span style="left:0.00000%">0.4</span><span style="left:33.33333%">0.6</span><span style="left:66.66667%">0.8</span><span style="left:100.00000%">1.0</span></div><div class="ticks result"><span style="left:0%">0</span><span style="left:25%">0.25</span><span style="left:50%">0.5</span><span style="left:75%">0.75</span><span style="left:100%">1</span></div></div><div></div></div><p class="axt"><span class="intro" aria-hidden="true">Rank correlation τ<sub>b</sub></span><span class="result">Share of 1,000 random drops whose rank correlation is at or below the observed one</span></p></div><div class="verdict"><span class="stamp2 ok" id="c1stamp">None beyond random</span></div></div>
+<div id="fig-c1-table" class="scroll" role="region" tabindex="0" hidden><table class='t'><thead><tr><th>Leaderboard</th><th class='n'>Configurations</th><th class='n'>Tasks dropped (left)</th><th class='n'>Observed τ<sub>b</sub></th><th class='n'>Random drops: 5th pct / median τ<sub>b</sub></th><th class='n'>Percentile of observed</th><th>Beyond random?</th></tr></thead><tbody><tr><td>Terminal-Bench Science</td><td class='n'>12</td><td class='n'>8 (45 of 53)</td><td class='n'>0.891</td><td class='n'>0.862 / 0.931</td><td class='n'>0.135</td><td>No</td></tr><tr><td>τ²-bench banking</td><td class='n'>13</td><td class='n'>58 (26 of 84)</td><td class='n'>0.684</td><td class='n'>0.615 / 0.795</td><td class='n'>0.150</td><td>No</td></tr><tr><td>SWE-bench Pro (v1)</td><td class='n'>12</td><td class='n'>111 (89 of 200)</td><td class='n'>0.809</td><td class='n'>0.769 / 0.879</td><td class='n'>0.163</td><td>No</td></tr><tr><td>DeepSWE</td><td class='n'>70</td><td class='n'>74 (11 of 85)</td><td class='n'>0.702</td><td class='n'>0.562 / 0.709</td><td class='n'>0.461</td><td>No</td></tr><tr><td>OSWorld</td><td class='n'>7</td><td class='n'>41 (40 of 81)</td><td class='n'>0.975</td><td class='n'>0.750 / 0.923</td><td class='n'>0.880</td><td>No</td></tr><tr><td>Toolathlon-Verified</td><td class='n'>12</td><td class='n'>48 (33 of 81)</td><td class='n'>0.939</td><td class='n'>0.636 / 0.788</td><td class='n'>0.988</td><td>No</td></tr><tr><td>MCPMark-Verified</td><td class='n'>6</td><td class='n'>37 (59 of 96)</td><td class='n'>1.000</td><td class='n'>0.857 / 0.966</td><td class='n'>1.000</td><td>No</td></tr><tr><td>τ²-bench telecom</td><td class='n'>4</td><td class='n'>35 (38 of 73)</td><td class='n'>1.000</td><td class='n'>0.667 / 1.000</td><td class='n'>1.000</td><td>No</td></tr></tbody></table></div>
+<figcaption class="cap"><p><b>Setting:</b> for each leaderboard we drop every audited task with a flagged issue and compare the new ranking of configurations with the original one (Kendall τ<sub>b</sub>, the observed value).</p><details><summary>Setting</summary><p>The reference is 1,000 random drops of the same number of audited tasks (fixed seed). A leaderboard counts as reordered beyond random if its observed τ<sub>b</sub> is below the 5th percentile of the random drops. Upper-bound version (every judge-upheld issue counts); with each issue kept at the judge's measured precision of 0.886 the count is still 0 of 8. The answer-readable class is excluded. DeepSWE keeps only 11 of 85 tasks after the drop, so its check is weak. τ²-bench airline (one configuration) is not ranked. Score changes from dropping tasks are not reported: they mostly reflect the difficulty of the tasks that remain. The random-drop distributions themselves were not stored, only their 5th percentile and median, so the chart shows positions, not the distributions.</p></details></figcaption>
+</figure></main>
+<script type="application/json" id="figdata">{"rows": [{"key": "TBSci", "name": "Terminal-Bench Science", "pct": 0.135, "pct_s": "0.135", "tau": "0.891", "p05": "0.862", "med": "0.931", "drop": 8, "left": 45, "n": 53, "cfg": 12, "r1": false, "few": false}, {"key": "tau2-banking_knowledge", "name": "τ²-bench banking", "pct": 0.15, "pct_s": "0.150", "tau": "0.684", "p05": "0.615", "med": "0.795", "drop": 58, "left": 26, "n": 84, "cfg": 13, "r1": false, "few": false}, {"key": "SWEPro", "name": "SWE-bench Pro (v1)", "pct": 0.163, "pct_s": "0.163", "tau": "0.809", "p05": "0.769", "med": "0.879", "drop": 111, "left": 89, "n": 200, "cfg": 12, "r1": false, "few": false}, {"key": "DeepSWE", "name": "DeepSWE", "pct": 0.461, "pct_s": "0.461", "tau": "0.702", "p05": "0.562", "med": "0.709", "drop": 74, "left": 11, "n": 85, "cfg": 70, "r1": false, "few": true}, {"key": "OSWorld", "name": "OSWorld", "pct": 0.88, "pct_s": "0.880", "tau": "0.975", "p05": "0.750", "med": "0.923", "drop": 41, "left": 40, "n": 81, "cfg": 7, "r1": false, "few": false}, {"key": "ToolV", "name": "Toolathlon-Verified", "pct": 0.988, "pct_s": "0.988", "tau": "0.939", "p05": "0.636", "med": "0.788", "drop": 48, "left": 33, "n": 81, "cfg": 12, "r1": false, "few": false}, {"key": "MCPMarkV", "name": "MCPMark-Verified", "pct": 1.0, "pct_s": "1.000", "tau": "1.000", "p05": "0.857", "med": "0.966", "drop": 37, "left": 59, "n": 96, "cfg": 6, "r1": false, "few": false}, {"key": "tau2-telecom", "name": "τ²-bench telecom", "pct": 1.0, "pct_s": "1.000", "tau": "1.000", "p05": "0.667", "med": "1.000", "drop": 35, "left": 38, "n": 73, "cfg": 4, "r1": false, "few": false}], "R1_count": 0, "R1_count_p0886": 0, "draws": 1000, "not_judged": ["tau2-airline"], "plots": [{"series": [43, 38, 47, 40, 41, 46, 40, 41, 32, 46, 41, 43, 39, 42, 36, 46, 41, 43, 46, 47, 41, 36, 44, 43, 44, 44, 47, 33, 39, 40, 44, 43, 41, 38, 41, 43, 43, 46, 42, 39, 42, 43, 35, 43, 39, 39, 41, 41, 41, 46, 46, 43, 42, 41, 43, 40, 44, 42, 46, 42, 41, 41, 36, 39, 39, 43, 47, 36, 47, 44, 46, 42, 41, 40, 43, 36, 41, 44, 41, 41, 41, 46, 42, 44, 38, 35, 38, 41, 41, 41, 44, 38, 47, 44, 45, 42, 36, 40, 43, 35, 43, 45, 41, 46, 44, 39, 44, 45, 43, 43, 43, 39, 44, 43, 43, 44, 44, 41, 46, 41, 44, 43, 40, 41, 41, 44, 37, 43, 46, 41, 46, 43, 38, 42, 33, 39, 43, 44, 34, 41, 36, 44, 46, 41, 36, 41, 39, 42, 44, 43, 45, 47, 39, 36, 42, 42, 43, 41, 43, 43, 44, 46, 41, 43, 41, 39, 41, 44, 44, 41, 36, 44, 46, 41, 45, 44, 40, 46, 43, 38, 45, 40, 36, 42, 44, 46, 42, 41, 44, 41, 44, 44, 43, 43, 44, 39, 42, 37, 41, 44, 42, 43, 43, 45, 38, 44, 44, 44, 41, 43, 44, 43, 44, 44, 43, 41, 41, 44, 46, 38, 41, 43, 43, 45, 43, 45, 42, 46, 41, 44, 44, 46, 47, 46, 40, 43, 44, 40, 35, 43, 42, 46, 44, 36, 39, 44, 34, 38, 43, 43, 41, 40, 43, 43, 46, 44, 41, 41, 44, 44, 39, 44, 34, 39, 42, 41, 44, 46, 43, 39, 34, 44, 44, 40, 46, 41, 44, 30, 41, 39, 45, 41, 46, 41, 44, 43, 41, 40, 41, 44, 43, 40, 39, 44, 47, 44, 44, 41, 41, 42, 43, 39, 39, 44, 46, 43, 44, 46, 34, 40, 36, 46, 44, 41, 46, 42, 44, 42, 43, 41, 46, 32, 43, 46, 41, 39, 41, 37, 44, 38, 39, 39, 44, 42, 43, 41, 43, 46, 44, 42, 46, 40, 44, 41, 37, 43, 41, 43, 41, 43, 44, 39, 38, 43, 39, 44, 46, 41, 42, 44, 47, 41, 38, 46, 44, 36, 41, 41, 42, 40, 41, 38, 43, 36, 38, 41, 41, 41, 41, 44, 39, 44, 44, 42, 44, 47, 46, 44, 36, 41, 35, 44, 41, 46, 44, 41, 40, 42, 44, 41, 37, 41, 44, 39, 38, 42, 41, 39, 40, 47, 36, 44, 39, 39, 40, 39, 44, 41, 41, 40, 41, 41, 38, 46, 41, 36, 43, 42, 44, 44, 34, 40, 41, 46, 41, 41, 36, 46, 41, 41, 42, 46, 40, 42, 44, 44, 45, 40, 44, 44, 42, 41, 43, 41, 47, 41, 43, 45, 41, 43, 43, 46, 43, 44, 37, 39, 40, 47, 45, 47, 40, 39, 41, 44, 46, 47, 41, 38, 39, 40, 45, 46, 36, 36, 41, 38, 44, 44, 45, 39, 42, 47, 46, 46, 43, 41, 47, 38, 41, 44, 41, 46, 36, 47, 41, 46, 44, 34, 44, 41, 33, 32, 39, 41, 44, 44, 39, 41, 39, 42, 46, 45, 36, 44, 41, 44, 43, 42, 41, 46, 43, 46, 44, 43, 40, 32, 40, 41, 39, 43, 43, 44, 39, 46, 41, 39, 40, 33, 40, 43, 45, 46, 46, 45, 46, 36, 43, 47, 41, 39, 41, 41, 46, 43, 41, 41, 41, 46, 38, 37, 40, 42, 42, 44, 38, 43, 46, 38, 45, 41, 41, 41, 46, 41, 46, 42, 44, 44, 41, 38, 44, 43, 42, 43, 43, 45, 39, 37, 38, 41, 40, 41, 36, 44, 44, 39, 44, 41, 46, 39, 44, 45, 44, 39, 44, 43, 43, 44, 39, 44, 46, 34, 44, 33, 41, 44, 41, 41, 40, 42, 39, 43, 46, 44, 41, 39, 39, 47, 43, 44, 34, 46, 44, 45, 32, 41, 43, 45, 41, 46, 41, 41, 43, 45, 44, 40, 39, 44, 44, 46, 46, 43, 43, 45, 41, 41, 37, 41, 44, 42, 43, 40, 43, 41, 46, 36, 43, 44, 46, 44, 43, 46, 39, 36, 42, 44, 37, 44, 43, 38, 45, 41, 41, 39, 43, 44, 41, 37, 43, 41, 41, 40, 43, 44, 44, 42, 44, 35, 44, 41, 45, 44, 40, 47, 39, 40, 43, 44, 39, 43, 45, 41, 42, 45, 46, 44, 43, 43, 41, 39, 46, 41, 44, 37, 45, 43, 36, 46, 44, 42, 41, 43, 39, 46, 46, 41, 46, 42, 42, 42, 46, 41, 44, 43, 47, 43, 40, 41, 46, 46, 46, 38, 45, 37, 41, 39, 44, 44, 39, 40, 44, 39, 43, 44, 40, 38, 44, 36, 41, 41, 34, 41, 39, 42, 39, 43, 37, 44, 37, 47, 41, 36, 40, 43, 41, 41, 43, 40, 35, 44, 43, 44, 43, 39, 41, 46, 44, 43, 44, 44, 44, 43, 44, 36, 43, 41, 38, 47, 43, 40, 40, 41, 46, 46, 42, 41, 45, 37, 45, 42, 41, 47, 36, 41, 39, 41, 39, 41, 38, 38, 43, 39, 43, 44, 41, 46, 44, 40, 44, 47, 41, 38, 44, 39, 43, 40, 44, 38, 41, 44, 36, 44, 44, 38, 47, 46, 47, 40, 41, 39, 46, 41, 44, 42, 44, 43, 41, 46, 45, 44, 39, 40, 36, 40, 44, 43, 41, 41, 46, 42, 46, 46, 47, 43, 43, 44, 41, 43, 43, 45, 46, 43, 40, 46, 43, 43, 46, 41, 42, 42, 41, 45, 34, 44, 44, 40, 38, 46, 45, 40, 44, 42, 43, 40, 44, 32, 44, 46, 39, 35, 42, 43, 47, 45, 47, 41, 43, 43, 42, 39, 40, 43, 45, 40, 43, 41, 40, 46, 39, 39, 39, 44, 41, 43, 46, 41, 34, 43, 38, 43, 44, 40, 44, 42, 35, 39, 39, 41, 42, 43, 40, 42, 43, 46, 41, 41, 43, 38, 44, 42, 34, 43, 38, 41, 44, 41, 44, 43, 45, 43, 44, 36, 41, 44, 32, 44, 46, 46, 44, 38], "observed": 0.8178895646385689}, {"series": [14, 35, 35, 24, 31, 28, 37, 17, 26, 30, 32, 33, 33, 33, 30, 37, 43, 33, 28, 26, 22, 34, 35, 15, 43, 35, 42, 26, 32, 24, 36, 35, 33, 17, 35, 21, 30, 30, 15, 37, 37, 17, 35, 23, 39, 38, 35, 33, 33, 35, 33, 39, 35, 39, 24, 26, 44, 27, 39, 37, 29, 35, 33, 31, 42, 26, 29, 37, 31, 42, 31, 31, 24, 22, 39, 35, 24, 23, 33, 37, 35, 28, 29, 44, 30, 42, 28, 14, 24, 33, 41, 35, 37, 20, 26, 19, 28, 17, 33, 26, 38, 10, 35, 37, 15, 35, 22, 24, 33, 28, 35, 25, 40, 19, 26, 27, 31, 33, 29, 39, 31, 30, 37, 28, 15, 39, 30, 39, 35, 23, 33, 28, 26, 26, 24, 28, 38, 31, 33, 34, 31, 9, 39, 30, 20, 30, 43, 13, 31, 19, 41, 27, 33, 19, 33, 37, 31, 35, 37, 33, 28, 24, 37, 33, 26, 20, 26, 33, 28, 17, 19, 43, 30, 35, 33, 35, 38, 39, 37, 37, 30, 19, 24, 35, 29, 28, 33, 35, 35, 37, 43, 33, 37, 28, 35, 33, 37, 28, 41, 35, 35, 29, 26, 31, 30, 19, 26, 33, 30, 41, 39, 34, 35, 38, 41, 24, 35, 31, 26, 39, 28, 27, 28, 24, 34, 28, 22, 33, 33, 32, 43, 26, 30, 43, 24, 26, 22, 38, 25, 32, 28, 15, 27, 36, 31, 37, 14, 29, 41, 35, 26, 28, 41, 26, 27, 35, 16, 35, 27, 35, 28, 24, 37, 22, 28, 18, 29, 45, 35, 30, 33, 33, 24, 26, 26, 21, 29, 35, 27, 24, 41, 33, 15, 28, 32, 35, 24, 28, 33, 29, 33, 33, 34, 27, 29, 26, 28, 31, 25, 29, 37, 37, 39, 13, 30, 24, 21, 30, 40, 19, 29, 27, 39, 31, 15, 39, 27, 33, 36, 35, 38, 33, 26, 37, 21, 22, 29, 23, 35, 40, 25, 14, 33, 40, 33, 34, 24, 16, 19, 28, 35, 38, 33, 36, 28, 37, 28, 31, 29, 28, 46, 19, 22, 29, 42, 35, 26, 30, 35, 33, 33, 33, 35, 19, 21, 33, 33, 28, 33, 32, 19, 22, 39, 30, 35, 38, 45, 30, 22, 29, 26, 19, 35, 18, 26, 37, 32, 26, 38, 29, 35, 34, 25, 26, 35, 21, 26, 45, 20, 32, 35, 20, 29, 41, 33, 31, 35, 33, 31, 39, 24, 31, 21, 24, 28, 17, 35, 37, 12, 7, 28, 24, 24, 38, 37, 32, 35, 35, 42, 44, 33, 32, 24, 26, 37, 15, 36, 21, 20, 31, 30, 24, 29, 30, 20, 41, 28, 37, 39, 34, 37, 43, 38, 45, 22, 26, 25, 28, 37, 25, 37, 27, 22, 35, 29, 28, 34, 25, 25, 33, 26, 35, 36, 33, 15, 35, 34, 41, 40, 27, 37, 26, 39, 26, 28, 43, 21, 25, 39, 34, 27, 20, 33, 34, 30, 26, 35, 30, 39, 30, 18, 25, 30, 28, 28, 33, 38, 33, 35, 35, 26, 37, 41, 17, 22, 22, 22, 35, 39, 39, 33, 26, 33, 37, 23, 37, 22, 26, 30, 24, 27, 20, 33, 28, 30, 39, 35, 31, 43, 42, 22, 25, 24, 39, 22, 28, 36, 31, 29, 28, 30, 32, 35, 33, 35, 19, 19, 39, 41, 24, 16, 27, 13, 30, 27, 41, 33, 39, 30, 26, 33, 27, 23, 37, 40, 33, 17, 22, 25, 35, 28, 35, 24, 27, 33, 25, 35, 26, 40, 21, 19, 44, 31, 26, 27, 26, 9, 19, 30, 27, 31, 23, 26, 39, 25, 23, 39, 32, 22, 3, 33, 26, 37, 30, 28, 15, 33, 35, 22, 33, 23, 37, 24, 39, 41, 39, 35, 20, 28, 34, 37, 28, 33, 20, 30, 30, 36, 29, 36, 35, 35, 32, 38, 29, 30, 35, 27, 28, 38, 39, 28, 27, 26, 43, 38, 37, 29, 31, 29, 30, 25, 27, 34, 40, 26, 12, 35, 35, 29, 32, 27, 31, 17, 29, 29, 23, 34, 33, 29, 24, 12, 26, 31, 31, 35, 16, 24, 35, 37, 33, 33, 34, 31, 18, 43, 31, 28, 47, 33, 31, 41, 24, 17, 30, 35, 25, 41, 22, 22, 26, 28, 29, 24, 35, 33, 23, 7, 41, 31, 37, 37, 35, 40, 21, 28, 39, 28, 26, 28, 24, 29, 24, 22, 31, 36, 40, 41, 40, 31, 17, 27, 35, 41, 36, 28, 28, 46, 41, 35, 37, 33, 30, 8, 38, 19, 26, 33, 32, 41, 27, 33, 37, 26, 35, 41, 24, 37, 45, 39, 37, 26, 35, 6, 25, 29, 24, 30, 31, 33, 45, 39, 37, 39, 34, 35, 36, 39, 26, 24, 20, 37, 26, 39, 21, 33, 33, 31, 37, 23, 18, 5, 21, 30, 39, 34, 45, 22, 28, 36, 33, 36, 35, 31, 15, 17, 31, 16, 29, 41, 28, 29, 28, 35, 26, 31, 21, 37, 28, 30, 30, 33, 31, 35, 26, 39, 21, 24, 26, 31, 37, 27, 35, 31, 39, 35, 37, 26, 26, 36, 22, 28, 16, 44, 28, 19, 37, 31, 41, 37, 20, 21, 33, 41, 37, 36, 13, 26, 19, 20, 39, 28, 22, 38, 23, 36, 18, 31, 29, 39, 28, 31, 36, 37, 38, 30, 30, 18, 28, 29, 37, 30, 19, 18, 33, 30, 26, 34, 6, 35, 39, 17, 30, 37, 38, 37, 30, 16, 37, 33, 33, 45, 28, 35, 37, 41, 27, 31, 29, 30, 30, 27, 22, 24, 39, 34, 32, 42, 26, 35, 41, 33, 41, 29, 26, 35, 28, 28, 31, 39, 34, 35, 39, 35, 14, 25, 35, 30, 34, 22, 15, 30, 35, 19, 5, 28, 33, 32, 41, 20, 29, 33, 37, 39, 35, 23, 26, 22, 27, 37, 8, 31, 24, 12, 36, 35, 26, 35, 35, 35, 30, 35, 32, 22, 27, 28, 35, 33, 28, 33, 33, 26, 24, 12, 43, 27, 22, 34, 29, 25, 21], "observed": 0.4731420011209577}, {"series": [36, 29, 42, 27, 37, 35, 42, 40, 32, 40, 32, 40, 43, 38, 38, 42, 30, 33, 42, 44, 32, 40, 35, 40, 42, 32, 34, 44, 33, 36, 32, 37, 30, 40, 30, 35, 33, 40, 35, 42, 30, 42, 40, 43, 44, 35, 40, 41, 42, 44, 44, 37, 32, 37, 31, 35, 37, 40, 37, 40, 45, 40, 35, 37, 35, 35, 37, 37, 37, 43, 43, 32, 35, 39, 39, 40, 44, 28, 42, 37, 32, 35, 40, 40, 37, 42, 35, 34, 43, 37, 40, 42, 35, 40, 44, 35, 46, 30, 39, 35, 44, 36, 39, 40, 42, 37, 30, 25, 40, 40, 40, 35, 42, 33, 38, 39, 38, 42, 27, 35, 33, 37, 37, 35, 44, 42, 40, 43, 33, 25, 35, 35, 35, 40, 40, 35, 34, 31, 40, 43, 32, 37, 37, 32, 44, 44, 47, 39, 35, 35, 35, 40, 37, 31, 30, 37, 42, 35, 39, 40, 30, 42, 40, 43, 27, 44, 35, 38, 40, 43, 39, 35, 43, 40, 40, 30, 40, 30, 37, 38, 35, 42, 38, 31, 42, 38, 31, 40, 36, 38, 43, 38, 40, 44, 34, 42, 41, 34, 44, 35, 25, 36, 36, 40, 40, 40, 40, 42, 41, 37, 30, 45, 27, 35, 44, 37, 43, 27, 31, 40, 42, 40, 31, 39, 40, 28, 37, 40, 26, 33, 40, 37, 42, 44, 35, 37, 40, 36, 40, 40, 44, 35, 41, 42, 33, 46, 38, 37, 44, 33, 34, 35, 32, 42, 40, 40, 30, 40, 40, 30, 42, 35, 33, 38, 41, 31, 40, 32, 38, 33, 32, 32, 35, 43, 37, 36, 40, 37, 43, 43, 35, 38, 32, 35, 36, 32, 35, 27, 40, 37, 38, 25, 44, 44, 44, 26, 45, 40, 38, 35, 40, 40, 44, 38, 40, 37, 38, 38, 32, 44, 44, 38, 32, 40, 35, 42, 35, 36, 36, 42, 40, 40, 36, 32, 44, 42, 47, 37, 38, 27, 40, 35, 45, 38, 35, 37, 41, 42, 33, 35, 39, 37, 33, 33, 27, 43, 37, 31, 41, 40, 44, 33, 35, 33, 47, 42, 44, 44, 39, 37, 35, 45, 25, 36, 37, 43, 40, 45, 35, 40, 40, 35, 39, 28, 40, 38, 40, 38, 38, 35, 35, 35, 35, 40, 43, 45, 36, 35, 38, 35, 40, 42, 41, 37, 36, 31, 40, 42, 40, 37, 37, 43, 39, 32, 42, 38, 43, 42, 37, 46, 37, 40, 40, 43, 43, 35, 44, 37, 38, 39, 37, 38, 30, 38, 35, 35, 27, 33, 27, 40, 40, 43, 32, 38, 27, 36, 40, 30, 37, 32, 42, 28, 40, 38, 32, 37, 35, 35, 37, 37, 37, 32, 44, 40, 38, 37, 43, 32, 40, 35, 36, 32, 40, 40, 33, 33, 27, 37, 32, 40, 40, 44, 44, 32, 16, 42, 27, 44, 39, 42, 38, 40, 35, 35, 42, 40, 40, 28, 45, 41, 42, 40, 43, 35, 45, 32, 40, 36, 40, 43, 39, 44, 38, 36, 40, 38, 44, 30, 40, 43, 40, 35, 26, 42, 40, 32, 32, 44, 35, 47, 40, 39, 35, 39, 30, 36, 37, 33, 37, 41, 36, 37, 41, 37, 28, 40, 37, 35, 35, 43, 40, 35, 32, 41, 35, 37, 42, 40, 32, 40, 43, 40, 40, 35, 42, 37, 40, 32, 38, 40, 44, 32, 37, 40, 34, 42, 44, 39, 41, 40, 37, 33, 37, 32, 44, 41, 45, 36, 35, 38, 42, 23, 44, 40, 40, 32, 31, 43, 37, 35, 38, 45, 33, 37, 44, 37, 32, 32, 35, 42, 40, 47, 30, 35, 38, 44, 32, 40, 38, 38, 27, 35, 44, 37, 32, 27, 40, 40, 32, 32, 45, 35, 27, 37, 43, 36, 37, 40, 32, 35, 38, 36, 40, 37, 37, 43, 29, 42, 38, 39, 35, 37, 44, 41, 39, 41, 37, 30, 44, 32, 40, 44, 33, 40, 35, 36, 38, 27, 40, 35, 42, 29, 27, 37, 40, 40, 33, 40, 35, 40, 37, 42, 39, 43, 40, 43, 32, 37, 35, 32, 44, 40, 44, 37, 40, 42, 37, 45, 37, 39, 40, 41, 31, 42, 33, 38, 35, 39, 47, 32, 40, 33, 35, 41, 27, 40, 27, 38, 41, 29, 43, 31, 38, 37, 38, 38, 37, 41, 42, 31, 37, 36, 44, 32, 40, 44, 38, 38, 41, 38, 34, 47, 33, 45, 40, 39, 30, 35, 42, 43, 40, 35, 45, 33, 34, 38, 26, 40, 47, 34, 47, 38, 43, 40, 41, 35, 33, 40, 37, 38, 40, 30, 37, 32, 39, 40, 32, 35, 37, 33, 33, 33, 44, 43, 38, 30, 39, 42, 45, 43, 32, 37, 40, 40, 44, 38, 38, 36, 45, 33, 42, 33, 37, 40, 30, 44, 32, 29, 30, 44, 40, 40, 35, 38, 37, 44, 44, 42, 43, 42, 32, 47, 36, 27, 47, 43, 40, 35, 25, 31, 40, 42, 37, 25, 30, 43, 37, 35, 42, 32, 40, 33, 42, 44, 35, 32, 33, 37, 37, 40, 40, 32, 40, 36, 32, 38, 14, 37, 40, 37, 35, 39, 38, 37, 41, 37, 43, 40, 40, 30, 36, 33, 38, 35, 40, 33, 42, 45, 40, 40, 40, 39, 41, 44, 46, 39, 37, 40, 36, 35, 41, 37, 29, 31, 40, 27, 35, 35, 32, 38, 38, 44, 42, 40, 40, 40, 35, 29, 34, 35, 34, 35, 40, 40, 35, 42, 38, 38, 32, 35, 40, 46, 37, 47, 40, 39, 35, 34, 42, 33, 35, 44, 35, 42, 37, 37, 43, 32, 37, 27, 44, 35, 35, 42, 37, 41, 33, 42, 38, 42, 42, 44, 35, 35, 42, 35, 22, 32, 37, 33, 27, 44, 41, 38, 31, 47, 40, 38, 34, 35, 30, 38, 42, 27, 37, 33, 38, 40, 36, 38, 45, 42, 32, 37, 36, 42, 39, 40, 38, 35, 32, 44, 40, 40, 35, 44, 32, 38, 35, 41, 33, 45, 40, 32, 44, 35, 37, 33, 33, 42], "observed": 0.6819731365533476}, {"series": [19, 21, 27, 18, 19, 26, 25, 13, 24, 23, 25, 32, 23, 29, 26, 32, 26, 16, 31, 19, 31, 14, 17, 23, 34, 26, 17, 27, 29, 30, 28, 30, 18, 13, 13, 27, 15, 28, 27, 26, 15, 31, 30, 29, 23, 24, 26, 14, 22, 8, 26, 25, 23, 26, 20, 17, 28, 31, 29, 29, 19, 25, 25, 27, 33, 18, 20, 24, 11, 24, 21, 18, 14, 25, 25, 19, 27, 21, 26, 17, 17, 28, 22, 19, 24, 28, 13, 22, 27, 1, 19, 13, 17, 16, 21, 24, 27, 22, 26, 15, 16, 34, 16, 16, 22, 13, 21, 26, 23, 23, 27, 18, 16, 23, 31, 19, 29, 17, 23, 24, 29, 20, 24, 21, 14, 26, 23, 26, 24, 29, 23, 29, 18, 21, 26, 30, 5, 28, 20, 18, 20, 21, 28, 33, 30, 27, 25, 24, 10, 11, 25, 14, 22, 18, 31, 29, 21, 30, 28, 24, 25, 16, 22, 27, 18, 28, 17, 25, 19, 23, 12, 31, 24, 23, 28, 25, 13, 19, 28, 10, 22, 30, 26, 20, 28, 27, 21, 27, 28, 25, 12, 17, 29, 13, 29, 23, 25, 30, 30, 28, 5, 24, 18, 19, 12, 26, 21, 25, 24, 22, 27, 29, 22, 25, 24, 28, 14, 21, 29, 20, 28, 23, 30, 7, 22, 22, 16, 26, 25, 29, 28, 31, 36, 20, 29, 25, 28, 21, 12, 17, 16, 28, 24, 28, 26, 26, 22, 22, 16, 27, 30, 26, 25, 30, 17, 2, 24, 28, 18, 5, 29, 31, 26, 6, 28, 27, 22, 22, 24, 27, 5, 27, 18, 22, 23, 23, 17, 10, 21, 26, 32, 27, 14, 19, 33, 15, 30, 28, 23, 28, 27, 31, 29, 26, 18, 19, 25, 15, 24, 18, 21, 24, 15, 24, 26, 24, 28, 0, 26, 22, 24, 24, 21, 24, 27, 21, 31, 23, 13, 20, 22, 20, 25, 16, 25, 14, 19, 33, 26, 26, 29, 24, 20, 15, 27, 24, 19, 25, 19, 24, 25, 25, 19, 20, 28, 22, 2, 19, 23, 31, 25, 20, 29, 31, 20, 20, 19, 24, 13, 32, 27, 20, 24, 19, 21, 26, 12, 0, 26, 20, 29, 23, 24, 21, 24, 29, 22, 17, 21, 29, 27, 22, 23, 22, 18, 18, 22, 31, 24, 32, 20, 30, 25, 26, 24, 25, 33, 25, 24, 24, 33, 18, 23, 17, 25, 30, 20, 17, 19, 25, 30, 6, 26, 21, 29, 14, 11, 27, 31, 16, 27, 25, 24, 16, 23, 29, 23, 20, 29, 27, 24, 31, 34, 13, 23, 18, 27, 26, 20, 25, 24, 24, 24, 23, 18, 23, 19, 18, 10, 21, 29, 29, 21, 32, 20, 8, 26, 25, 24, 25, 27, 25, 26, 30, 23, 17, 22, 25, 27, 23, 21, 24, 17, 5, 14, 27, 28, 31, 28, 31, 13, 27, 24, 25, 21, 26, 29, 19, 18, 26, 26, 26, 25, 22, 23, 28, 16, 27, 27, 18, 17, 19, 32, 20, 21, 24, 27, 17, 28, 20, 24, 21, 27, 22, 28, 22, 21, 29, 28, 20, 11, 28, 29, 22, 28, 28, 28, 18, 24, 26, 14, 29, 28, 25, 11, 19, 27, 30, 17, 30, 29, 21, 20, 25, 19, 24, 22, 34, 23, 28, 29, 29, 26, 23, 27, 26, 33, 29, 19, 31, 28, 30, 23, 8, 27, 18, 24, 8, 25, 21, 32, 26, 10, 26, 23, 28, 28, 25, 27, 33, 25, 31, 32, 15, 29, 17, 27, 25, 29, 28, 21, 34, 23, 32, 26, 25, 19, 20, 29, 23, 30, 32, 27, 29, 28, 22, 27, 21, 30, 16, 22, 17, 24, 25, 23, 20, 25, 25, 8, 17, 22, 23, 26, 25, 22, 23, 22, 23, 29, 24, 26, 10, 31, 13, 23, 27, 24, 28, 20, 23, 16, 23, 28, 14, 22, 22, 27, 20, 28, 27, 20, 28, 24, 20, 19, 22, 20, 30, 18, 26, 20, 25, 10, 25, 23, 34, 20, 23, 7, 21, 12, 24, 23, 27, 27, 28, 24, 13, 22, 28, 22, 23, 21, 23, 13, 20, 24, 31, 6, 12, 20, 19, 24, 6, 24, 23, 25, 25, 20, 25, 23, 24, 31, 24, 27, 30, 26, 33, 29, 25, 23, 25, 18, 22, 17, 20, 19, 30, 5, 29, 18, 28, 25, 29, 18, 13, 19, 13, 24, 13, 25, 26, 21, 26, 20, 25, 18, 28, 25, 9, 20, 28, 24, 28, 26, 29, 23, 27, 23, 8, 29, 26, 21, 24, 25, 23, 16, 27, 27, 12, 23, 20, 13, 21, 11, 24, 30, 19, 16, 26, 29, 23, 24, 26, 24, 20, 21, 23, 15, 26, 23, 28, 32, 30, 29, 25, 26, 27, 32, 17, 19, 16, 27, 31, 13, 31, 26, 20, 25, 28, 2, 21, 28, 27, 25, 20, 27, 9, 20, 31, 24, 24, 28, 16, 25, 28, 19, 22, 27, 28, 26, 18, 24, 28, 25, 29, 28, 29, 30, 25, 19, 28, 25, 31, 16, 15, 27, 22, 24, 23, 25, 23, 23, 23, 28, 28, 26, 31, 17, 25, 26, 21, 20, 27, 27, 13, 31, 13, 30, 23, 31, 22, 29, 21, 29, 22, 32, 24, 26, 22, 23, 8, 28, 28, 28, 28, 28, 26, 29, 25, 21, 16, 27, 22, 30, 25, 24, 24, 25, 24, 27, 28, 30, 26, 21, 27, 34, 23, 29, 23, 25, 20, 30, 27, 29, 11, 19, 23, 30, 28, 21, 29, 23, 28, 25, 22, 21, 20, 20, 15, 13, 24, 13, 14, 16, 18, 26, 28, 28, 28, 25, 24, 27, 30, 27, 27, 24, 16, 28, 24, 28, 31, 26, 21, 21, 27, 28, 24, 19, 27, 24, 15, 24, 23, 29, 15, 27, 25, 28, 22, 15, 26, 26, 27, 17, 17, 9, 28, 16, 26, 21, 13, 12, 29, 18, 27, 26, 29, 22, 22, 21, 28, 26, 15, 17, 26, 30, 28, 24, 24, 30, 19, 13, 30, 28, 24, 20, 27, 29, 27], "observed": 0.5035312875462702}, {"series": [45, 40, 46, 44, 41, 45, 33, 46, 41, 35, 33, 41, 41, 44, 44, 40, 17, 44, 45, 47, 47, 33, 43, 44, 41, 46, 44, 33, 37, 35, 37, 31, 38, 41, 45, 45, 45, 35, 41, 29, 31, 33, 39, 25, 44, 34, 39, 33, 44, 33, 22, 36, 44, 45, 36, 36, 36, 43, 45, 37, 45, 40, 41, 41, 27, 44, 33, 44, 47, 41, 38, 41, 29, 41, 39, 17, 28, 37, 41, 45, 14, 28, 43, 41, 36, 46, 43, 36, 40, 46, 33, 45, 46, 43, 37, 44, 24, 11, 14, 46, 47, 45, 46, 45, 37, 41, 33, 20, 33, 33, 45, 33, 44, 33, 44, 36, 39, 41, 31, 45, 28, 31, 47, 40, 45, 11, 45, 41, 41, 44, 43, 44, 28, 33, 41, 28, 45, 45, 29, 41, 33, 47, 44, 41, 29, 44, 41, 33, 37, 44, 44, 43, 41, 32, 36, 27, 44, 41, 30, 39, 46, 37, 41, 37, 35, 44, 47, 41, 47, 46, 45, 20, 45, 44, 44, 45, 47, 44, 39, 41, 44, 45, 47, 44, 41, 45, 44, 47, 24, 44, 44, 33, 44, 46, 45, 28, 41, 25, 41, 38, 47, 22, 47, 34, 47, 44, 44, 37, 37, 41, 46, 45, 44, 44, 44, 28, 36, 14, 36, 41, 44, 46, 24, 45, 41, 28, 31, 35, 44, 38, 43, 45, 44, 45, 41, 44, 43, 46, 45, 39, 44, 31, 44, 43, 31, 36, 45, 46, 45, 38, 10, 41, 37, 47, 44, 45, 45, 41, 37, 33, 46, 33, 41, 28, 47, 41, 44, 34, 44, 11, 41, 45, 44, 45, 40, 34, 41, 47, 44, 44, 33, 38, 44, 45, 43, 41, 41, 46, 38, 43, 45, 44, 41, 47, 44, 33, 45, 44, 47, 45, 33, 41, 46, 41, 47, 47, 33, 44, 43, 44, 30, 45, 33, 44, 41, 37, 45, 41, 40, 36, 44, 47, 41, 28, 45, 33, 39, 46, 41, 43, 44, 41, 38, 36, 44, 43, 37, 34, 28, 47, 15, 45, 41, 45, 32, 35, 45, 34, 44, 25, 46, 33, 46, 41, 37, 22, 43, 45, 44, 45, 45, 33, 38, 45, 38, 33, 41, 41, 46, 43, 41, 46, 33, 45, 44, 45, 45, 44, 35, 45, 30, 36, 45, 47, 38, 41, 41, 24, 44, 47, 45, 41, 35, 37, 44, 45, 37, 45, 44, 36, 33, 32, 33, 41, 45, 44, 46, 41, 33, 31, 46, 24, 28, 20, 43, 47, 33, 44, 28, 39, 41, 37, 44, 37, 36, 38, 41, 35, 43, 39, 22, 45, 41, 41, 36, 41, 28, 44, 45, 43, 47, 41, 37, 22, 46, 24, 46, 44, 41, 37, 41, 47, 45, 46, 37, 33, 44, 37, 37, 41, 41, 25, 44, 36, 47, 31, 37, 41, 45, 44, 37, 41, 39, 47, 44, 45, 41, 45, 41, 43, 36, 40, 28, 44, 28, 41, 41, 41, 33, 44, 37, 41, 41, 32, 46, 41, 37, 41, 44, 41, 39, 29, 28, 36, 33, 45, 33, 36, 44, 46, 37, 36, 41, 33, 33, 44, 30, 44, 40, 45, 45, 31, 46, 36, 37, 44, 38, 37, 44, 37, 36, 35, 37, 41, 41, 44, 41, 33, 45, 38, 41, 36, 33, 41, 41, 44, 37, 40, 41, 44, 44, 46, 25, 28, 41, 36, 44, 38, 13, 21, 46, 45, 41, 44, 40, 44, 38, 41, 41, 33, 41, 45, 44, 32, 43, 44, 44, 45, 44, 37, 41, 47, 41, 45, 41, 41, 44, 36, 22, 47, 41, 37, 44, 45, 47, 20, 39, 36, 44, 45, 39, 33, 46, 41, 41, 46, 43, 44, 37, 47, 37, 44, 33, 28, 41, 45, 44, 44, 44, 33, 44, 33, 46, 44, 33, 47, 37, 37, 40, 46, 44, 41, 38, 29, 41, 28, 33, 41, 39, 34, 44, 45, 38, 46, 46, 44, 45, 44, 27, 20, 41, 33, 45, 41, 37, 41, 29, 41, 46, 44, 43, 36, 43, 36, 44, 41, 35, 45, 33, 40, 47, 33, 37, 31, 28, 37, 44, 44, 45, 36, 44, 44, 41, 37, 43, 45, 44, 44, 33, 41, 36, 36, 44, 28, 33, 33, 44, 46, 35, 47, 30, 44, 36, 38, 43, 29, 41, 41, 45, 33, 40, 45, 44, 36, 44, 41, 41, 45, 47, 36, 43, 41, 43, 45, 41, 46, 44, 41, 47, 44, 44, 41, 44, 45, 46, 46, 41, 44, 41, 36, 43, 39, 41, 47, 43, 41, 41, 41, 41, 41, 45, 45, 44, 41, 36, 45, 47, 39, 41, 45, 46, 41, 44, 33, 45, 45, 47, 44, 31, 45, 33, 44, 46, 36, 44, 44, 44, 44, 37, 47, 45, 43, 38, 34, 46, 45, 36, 41, 47, 36, 43, 35, 29, 39, 20, 41, 44, 41, 36, 46, 41, 37, 45, 44, 46, 47, 44, 33, 39, 45, 37, 47, 46, 36, 44, 41, 45, 44, 44, 41, 44, 28, 43, 44, 47, 44, 36, 45, 45, 41, 36, 47, 36, 41, 37, 44, 41, 46, 44, 33, 36, 41, 41, 33, 45, 46, 45, 36, 41, 37, 30, 47, 44, 33, 43, 33, 33, 44, 37, 45, 43, 35, 32, 45, 45, 41, 40, 47, 45, 20, 33, 44, 41, 44, 46, 47, 44, 45, 44, 33, 44, 46, 36, 47, 44, 41, 33, 41, 45, 47, 43, 37, 37, 33, 33, 41, 45, 44, 45, 41, 45, 38, 45, 44, 45, 43, 44, 45, 36, 43, 46, 45, 35, 39, 45, 44, 41, 36, 28, 31, 46, 29, 45, 37, 47, 28, 36, 36, 44, 37, 45, 41, 40, 38, 39, 44, 47, 44, 41, 43, 41, 41, 36, 44, 38, 36, 22, 46, 33, 33, 41, 38, 40, 36, 33, 43, 41, 44, 37, 44, 38, 41, 46, 47, 46, 37, 44, 41, 46, 35, 44, 40, 45, 36, 40, 37, 44, 41, 41, 44, 47, 35, 47, 47, 41, 45, 44, 37, 46, 45, 33, 44, 41, 29, 44, 45, 33, 41, 44, 36], "observed": 0.9577990574681607}, {"series": [35, 35, 33, 40, 27, 33, 33, 33, 30, 33, 27, 32, 25, 43, 31, 23, 16, 31, 37, 31, 38, 38, 32, 27, 26, 40, 33, 26, 32, 35, 28, 31, 38, 30, 28, 28, 16, 28, 38, 31, 42, 30, 32, 37, 26, 21, 33, 22, 18, 31, 24, 41, 44, 20, 32, 23, 30, 37, 19, 28, 38, 31, 16, 32, 36, 42, 31, 27, 33, 30, 25, 31, 39, 27, 15, 32, 18, 30, 28, 28, 28, 21, 29, 26, 40, 38, 32, 26, 35, 38, 40, 35, 19, 25, 30, 35, 33, 21, 18, 16, 43, 29, 27, 34, 26, 30, 27, 35, 31, 33, 38, 40, 33, 27, 23, 37, 26, 30, 34, 26, 35, 23, 32, 38, 34, 29, 40, 35, 35, 22, 35, 35, 35, 34, 44, 20, 28, 33, 28, 31, 30, 33, 40, 33, 37, 31, 25, 33, 37, 37, 36, 38, 30, 23, 35, 37, 20, 27, 12, 26, 35, 18, 35, 40, 22, 40, 26, 22, 21, 25, 27, 37, 32, 43, 35, 35, 18, 21, 32, 31, 26, 28, 30, 32, 35, 21, 26, 38, 32, 18, 21, 30, 11, 36, 24, 30, 28, 38, 40, 28, 38, 23, 26, 25, 31, 35, 35, 22, 37, 31, 40, 36, 31, 35, 38, 31, 35, 32, 26, 31, 40, 28, 28, 40, 27, 40, 29, 27, 25, 14, 26, 27, 40, 29, 42, 35, 30, 30, 21, 35, 28, 18, 33, 40, 26, 35, 35, 28, 33, 35, 27, 18, 28, 33, 40, 28, 30, 39, 28, 35, 31, 23, 31, 27, 40, 22, 41, 33, 28, 35, 28, 32, 16, 28, 18, 38, 28, 23, 24, 25, 36, 25, 31, 18, 31, 42, 39, 39, 26, 27, 36, 35, 38, 42, 23, 30, 27, 25, 17, 42, 32, 20, 35, 38, 38, 30, 21, 27, 17, 33, 25, 21, 35, 31, 38, 18, 29, 31, 40, 30, 13, 25, 43, 32, 18, 25, 37, 20, 39, 33, 35, 26, 36, 34, 31, 21, 40, 36, 40, 34, 25, 23, 35, 28, 27, 33, 18, 28, 29, 41, 32, 32, 30, 22, 35, 35, 34, 40, 23, 39, 40, 35, 23, 38, 35, 35, 26, 37, 37, 38, 32, 27, 26, 30, 31, 30, 11, 41, 22, 38, 21, 40, 33, 29, 30, 24, 21, 25, 31, 28, 32, 10, 15, 30, 27, 21, 23, 34, 35, 18, 30, 35, 35, 37, 30, 36, 22, 33, 32, 26, 40, 30, 38, 38, 31, 35, 35, 31, 31, 35, 23, 23, 27, 31, 44, 4, 31, 15, 31, 33, 36, 28, 27, 35, 31, 28, 32, 35, 32, 27, 26, 20, 35, 28, 38, 32, 38, 42, 40, 28, 25, 31, 33, 35, 47, 32, 28, 25, 31, 43, 27, 38, 31, 43, 33, 28, 25, 36, 26, 26, 24, 37, 31, 35, 26, 28, 30, 34, 26, 26, 32, 26, 23, 13, 18, 31, 31, 31, 32, 26, 40, 40, 27, 38, 33, 29, 28, 20, 25, 16, 35, 39, 28, 25, 32, 31, 35, 24, 35, 28, 47, 28, 33, 35, 26, 32, 31, 29, 26, 37, 35, 23, 33, 27, 35, 28, 27, 19, 28, 32, 25, 33, 31, 22, 27, 37, 32, 35, 38, 33, 28, 25, 21, 35, 44, 22, 29, 36, 20, 36, 35, 40, 28, 23, 26, 23, 25, 36, 31, 33, 31, 18, 29, 33, 31, 35, 18, 33, 35, 32, 32, 30, 19, 32, 35, 40, 30, 33, 37, 32, 28, 27, 30, 32, 33, 30, 28, 35, 18, 31, 38, 25, 22, 33, 31, 26, 34, 43, 21, 31, 26, 40, 38, 28, 35, 20, 31, 30, 18, 35, 28, 21, 32, 35, 23, 32, 38, 33, 23, 38, 30, 27, 33, 32, 32, 35, 23, 26, 45, 23, 40, 35, 32, 38, 33, 22, 23, 22, 23, 35, 35, 30, 16, 34, 34, 18, 23, 23, 28, 25, 40, 31, 35, 35, 33, 28, 40, 28, 35, 35, 28, 31, 30, 27, 35, 37, 31, 37, 26, 31, 34, 32, 27, 26, 35, 35, 25, 32, 32, 28, 43, 43, 21, 32, 21, 40, 28, 31, 33, 36, 40, 42, 29, 28, 28, 35, 31, 27, 31, 40, 26, 30, 32, 30, 27, 31, 35, 38, 31, 24, 28, 30, 30, 31, 18, 31, 34, 27, 38, 35, 40, 21, 26, 43, 32, 38, 35, 18, 26, 40, 26, 33, 10, 35, 28, 33, 34, 41, 43, 43, 28, 28, 38, 28, 32, 24, 32, 21, 28, 32, 26, 40, 30, 27, 31, 28, 30, 40, 30, 31, 22, 27, 40, 30, 40, 18, 33, 33, 35, 30, 35, 34, 38, 25, 35, 37, 44, 30, 31, 38, 35, 37, 26, 27, 35, 43, 32, 27, 43, 35, 28, 40, 16, 38, 27, 32, 32, 25, 23, 35, 28, 28, 23, 31, 6, 35, 33, 30, 27, 24, 37, 31, 31, 29, 26, 38, 40, 35, 30, 22, 38, 40, 29, 30, 35, 37, 31, 40, 25, 45, 27, 35, 18, 31, 40, 26, 38, 34, 26, 35, 27, 35, 40, 38, 15, 32, 28, 38, 11, 31, 29, 26, 26, 26, 32, 37, 23, 25, 38, 35, 39, 28, 35, 22, 21, 33, 33, 17, 30, 30, 35, 38, 45, 26, 41, 35, 27, 37, 31, 32, 28, 35, 37, 28, 26, 36, 27, 33, 32, 26, 33, 10, 40, 27, 35, 18, 28, 32, 32, 25, 38, 40, 31, 30, 23, 23, 31, 43, 14, 38, 22, 35, 35, 22, 26, 35, 40, 42, 27, 37, 28, 31, 28, 29, 32, 35, 31, 21, 27, 30, 33, 28, 30, 42, 38, 33, 40, 28, 33, 30, 23, 32, 23, 30, 22, 38, 33, 32, 37, 31, 29, 31, 19, 44, 26, 31, 33, 30, 35, 31, 31, 37, 30, 22, 33, 35, 40, 35, 27, 35, 30, 28, 31, 38, 32, 33, 37, 40, 28, 31, 23, 13, 25, 31, 40, 31, 30, 32, 43, 40, 31, 35, 40, 27, 23, 18, 23, 30, 32, 38], "observed": 0.8989898989898991}, {"series": [45, 45, 47, 45, 45, 45, 45, 45, 47, 45, 45, 42, 45, 45, 47, 34, 42, 45, 45, 45, 45, 45, 47, 45, 45, 42, 45, 45, 45, 42, 42, 45, 45, 34, 30, 30, 45, 47, 47, 45, 42, 45, 45, 36, 45, 45, 45, 36, 47, 47, 45, 45, 45, 42, 47, 45, 45, 45, 47, 45, 47, 45, 45, 45, 45, 45, 47, 45, 45, 45, 45, 45, 45, 47, 45, 42, 45, 45, 45, 42, 45, 42, 45, 47, 45, 45, 47, 45, 45, 45, 36, 45, 45, 45, 45, 45, 47, 30, 47, 45, 45, 45, 42, 45, 45, 45, 45, 47, 45, 45, 45, 42, 39, 39, 36, 45, 45, 45, 45, 45, 45, 45, 45, 45, 42, 39, 45, 45, 30, 45, 45, 45, 45, 47, 45, 47, 47, 45, 47, 45, 45, 45, 30, 45, 47, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 47, 47, 47, 45, 45, 45, 45, 45, 47, 45, 45, 47, 45, 45, 45, 47, 45, 34, 45, 45, 45, 45, 45, 45, 45, 45, 47, 30, 47, 47, 45, 47, 45, 45, 45, 45, 42, 47, 45, 42, 45, 36, 47, 45, 45, 45, 45, 45, 45, 47, 45, 45, 47, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 47, 45, 42, 47, 47, 47, 45, 45, 45, 45, 45, 45, 42, 45, 47, 45, 47, 47, 45, 47, 45, 45, 34, 42, 45, 42, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 42, 47, 45, 47, 42, 45, 42, 34, 45, 47, 45, 45, 45, 34, 34, 47, 47, 45, 45, 45, 34, 47, 45, 45, 45, 45, 45, 45, 45, 47, 45, 45, 45, 45, 42, 47, 45, 45, 47, 45, 45, 45, 47, 45, 45, 45, 45, 34, 47, 42, 45, 42, 45, 45, 45, 45, 47, 45, 45, 45, 47, 47, 42, 42, 42, 45, 42, 45, 47, 45, 47, 47, 45, 45, 47, 45, 45, 47, 45, 45, 45, 45, 34, 47, 45, 34, 42, 45, 45, 47, 45, 45, 42, 42, 47, 45, 34, 45, 45, 47, 45, 47, 45, 47, 34, 47, 45, 42, 45, 45, 45, 45, 42, 45, 47, 45, 45, 47, 45, 45, 45, 42, 47, 45, 34, 45, 45, 47, 45, 45, 45, 45, 45, 45, 45, 45, 47, 47, 34, 45, 45, 47, 45, 47, 45, 45, 42, 42, 45, 42, 45, 34, 47, 45, 45, 42, 45, 45, 45, 47, 45, 45, 45, 45, 42, 34, 45, 45, 45, 47, 45, 45, 45, 45, 45, 45, 45, 45, 42, 47, 45, 45, 45, 45, 47, 42, 45, 47, 47, 45, 45, 45, 42, 47, 45, 42, 45, 45, 45, 45, 42, 47, 47, 42, 45, 45, 45, 47, 47, 45, 45, 34, 45, 45, 47, 42, 42, 45, 45, 45, 45, 47, 45, 42, 45, 45, 42, 45, 45, 45, 34, 47, 45, 45, 42, 45, 47, 45, 42, 45, 42, 45, 39, 34, 47, 47, 45, 45, 34, 45, 45, 47, 47, 45, 39, 42, 42, 45, 45, 47, 47, 45, 45, 47, 42, 45, 47, 47, 45, 45, 45, 45, 45, 47, 45, 45, 45, 45, 45, 42, 47, 45, 45, 45, 42, 36, 42, 45, 45, 45, 45, 45, 45, 42, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 47, 42, 45, 45, 45, 45, 47, 47, 45, 45, 45, 45, 45, 35, 45, 45, 45, 45, 45, 45, 45, 47, 45, 45, 45, 45, 45, 45, 47, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 42, 42, 45, 34, 45, 45, 47, 45, 42, 34, 45, 47, 45, 47, 45, 45, 45, 42, 45, 42, 47, 45, 42, 45, 45, 42, 45, 42, 42, 45, 45, 23, 45, 45, 45, 45, 45, 42, 47, 45, 45, 47, 45, 47, 45, 47, 47, 45, 47, 42, 45, 47, 42, 42, 47, 42, 47, 45, 47, 42, 42, 45, 45, 45, 45, 45, 45, 45, 42, 45, 45, 45, 45, 47, 42, 45, 47, 34, 47, 47, 45, 47, 45, 45, 47, 45, 45, 45, 47, 45, 42, 38, 45, 42, 45, 45, 42, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 47, 45, 45, 47, 45, 45, 45, 42, 47, 47, 45, 45, 47, 45, 47, 42, 45, 47, 45, 45, 47, 45, 45, 47, 45, 45, 45, 45, 45, 45, 47, 45, 47, 34, 45, 47, 45, 45, 45, 45, 34, 47, 45, 47, 45, 45, 47, 45, 45, 42, 36, 42, 45, 45, 47, 42, 45, 45, 45, 45, 47, 45, 42, 45, 45, 47, 45, 47, 45, 45, 45, 47, 42, 45, 45, 47, 45, 30, 42, 47, 45, 45, 47, 45, 47, 42, 47, 47, 47, 47, 47, 45, 45, 47, 47, 45, 45, 45, 47, 45, 47, 45, 45, 45, 45, 42, 45, 42, 45, 42, 47, 45, 45, 47, 45, 45, 42, 45, 45, 45, 34, 45, 45, 45, 45, 45, 45, 42, 45, 45, 45, 45, 45, 42, 45, 30, 42, 45, 45, 45, 42, 45, 42, 34, 45, 45, 45, 45, 45, 47, 45, 45, 47, 45, 45, 30, 47, 45, 47, 45, 45, 34, 47, 47, 45, 45, 45, 34, 36, 45, 45, 47, 45, 47, 42, 45, 47, 45, 47, 47, 45, 45, 47, 45, 45, 45, 45, 42, 45, 45, 45, 47, 47, 42, 42, 45, 45, 42, 34, 47, 34, 45, 45, 45, 45, 47, 45, 45, 45, 47, 47, 45, 42, 45, 45, 45, 45, 42, 45, 47, 47, 45, 42, 47, 45, 45, 45, 45, 45, 42, 47, 45, 45, 47, 45, 45, 42, 42, 45, 45, 45, 45, 45, 45, 47, 34, 45, 42, 45, 45, 45, 47, 42, 45, 42, 42, 45, 45, 45, 42, 47, 45, 45, 45, 42, 45, 45, 45, 45, 45, 47, 42, 47, 45, 47], "observed": 1.0}, {"series": [47, 47, 47, 47, 47, 21, 47, 47, 41, 47, 47, 47, 47, 47, 41, 47, 21, 47, 47, 47, 21, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 21, 47, 47, 47, 41, 21, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 21, 47, 47, 47, 21, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 41, 47, 21, 47, 47, 47, 21, 47, 47, 47, 47, 21, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 41, 47, 47, 47, 47, 47, 47, 41, 47, 21, 47, 47, 47, 47, 21, 47, 47, 47, 21, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 41, 47, 47, 21, 21, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 41, 47, 41, 47, 47, 41, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 41, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 21, 21, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 41, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 21, 47, 41, 47, 41, 47, 47, 21, 47, 47, 47, 47, 47, 21, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 41, 47, 47, 47, 21, 47, 47, 47, 47, 41, 47, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 47, 41, 47, 21, 47, 47, 41, 47, 41, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 21, 21, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 21, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 41, 47, 41, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 21, 47, 47, 21, 47, 47, 47, 47, 47, 41, 47, 21, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 21, 47, 41, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 21, 47, 41, 47, 47, 21, 47, 41, 47, 21, 47, 47, 47, 47, 47, 47, 21, 21, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 21, 47, 47, 47, 47, 41, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 21, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 41, 47, 41, 47, 47, 47, 47, 47, 21, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 47, 47, 21, 47, 47, 47, 21, 41, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 41, 41, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 47, 21, 47, 47, 47, 47, 21, 21, 47, 41, 47, 47, 47, 47, 47, 47, 47, 21, 47, 21, 47, 47, 47, 47, 47, 47, 21, 47, 47, 21, 41, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 47, 41, 41, 47, 47, 47, 21, 47, 47, 47, 47, 21, 47, 47, 47, 47, 47, 47, 41, 47, 47, 47, 41, 21, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 21, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 47, 21, 47, 47, 47, 41, 47, 47, 47, 47, 21], "observed": 1.0}], "bins": 48, "tau_domain": [0.4, 1]}</script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const embedded=self!==top, motion=matchMedia('(prefers-reduced-motion: reduce)'),printMedia=matchMedia('print');
+let REDUCE=motion.matches;
+motion.addEventListener('change',()=>{REDUCE=motion.matches});
+const scrollTable=$('.scroll');
+if(scrollTable){
+ const labels=$$('caption,.tcap',scrollTable);
+ if(!labels.length)labels.push($('.ftitle'));
+ scrollTable.setAttribute('aria-labelledby',labels.map((label,i)=>label.id||='table-title-'+i).join(' '));
+}
+// Only a natural end can arm a replay. A pause outside the reading band
+// preserves an unfinished clock, even after a long absence.
+function playback(start,pause,finish){
+ let mode='auto',edgeSince=null,claimed=false;
+ // A reader can press Play or Replay before reaching the automatic band.
+ // Tell the article so it can pause this run even if it never sent "play".
+ function playing(on){
+  if(!embedded||mode!=='manual'||claimed===on)return;
+  claimed=on;
+  parent.postMessage({type:'figure-manual-play',running:on},'*');
+ }
+ function control(action){
+  if(action==='finish'){finish();return}
+  if(action==='manual'){mode='manual';pause();return}
+  if(document.hidden||REDUCE||printMedia.matches)action='pause';
+  if(action==='play'){
+   if(mode==='held'&&edgeSince!==null&&performance.now()-edgeSince>=400)mode='replay';
+   edgeSince=null;
+   if(mode==='replay'){mode='auto';start(true)}
+   else if(mode==='auto')start(false);
+   return;
+  }
+  pause();
+  if(mode!=='held')return;
+  if(action==='away')mode='replay';
+  if(action==='edge')edgeSince??=performance.now();
+  else edgeSince=null;
+ }
+ return {control,playing,manual(){mode='manual'},complete(){if(mode==='auto')mode='held'}};
+}
+// Standalone pages use their own viewport, with no sticky bar. As in the
+// article, only the qualifying stage nearest the centre gets the play slot.
+function schedule(players){
+ let nearest=null,distance=Infinity;
+ for(const p of players){
+  const r=p.stage()?.getBoundingClientRect();
+  if(!r?.height){p.control('away');continue}
+  const visible=Math.min(r.bottom,innerHeight)-Math.max(0,r.top);
+  const delta=Math.abs((r.top+r.bottom-innerHeight)/2);
+  if(visible<r.height*.1)p.control('away');
+  else if(visible<(r.height>innerHeight?innerHeight*.5:r.height*.6)||delta>innerHeight*.3)p.control('edge');
+  else if(delta<distance){
+   nearest?.control('pause');nearest=p;distance=delta;
+  }else p.control('pause');
+ }
+ nearest?.control('play');
+}
+function coordinateStage(players){
+ function control(action){
+  for(const p of players)p.control(action==='play'&&!p.stage()?'pause':action);
+ }
+ const finish=()=>control('finish');
+ addEventListener('beforeprint',finish);
+ for(const media of [motion,printMedia])media.addEventListener('change',()=>{if(media.matches)finish()});
+ if(REDUCE||printMedia.matches)finish();
+ if(!embedded){
+  const update=()=>schedule(players);
+  new ResizeObserver(update).observe(document.body);
+  for(const event of ['scroll','resize'])addEventListener(event,update,{passive:true});
+  document.addEventListener('toggle',update,true);
+  document.addEventListener('visibilitychange',update);
+  update();
+  return;
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)control('pause')});
+ // File URLs can have opaque origins, so measure inside the child.
+ function report(){
+  const r=players.find(p=>p.stage())?.stage().getBoundingClientRect();
+  parent.postMessage({type:'figure-stage',height:Math.ceil(document.body.getBoundingClientRect().height),
+   top:r?.top||0,bottom:r?.bottom||0},'*');
+ }
+ let opener;
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(!a)return;
+  const href=a.getAttribute('href');
+  if(/case_viewer\/index\.html|case_panels\.html#/.test(href)){
+   e.preventDefault();opener=a;
+   parent.postMessage({type:'figure-case',id:href.split('#')[1]||''},'*');
+  }else if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
+ });
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='figure-command')return;
+  const action=e.data.action;
+  if(action==='measure')report();
+  else if(action==='focus')opener?.focus({preventScroll:true});
+  else control(action);
+ });
+ new ResizeObserver(report).observe(document.body);
+ addEventListener('resize',report);
+ document.addEventListener('toggle',report,true);
+ report();
+}
+
+const D=JSON.parse(document.getElementById('figdata').textContent);
+function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const TIP=h('div','tip');TIP.id='figure-tip';TIP.hidden=true;TIP.setAttribute('role','tooltip');document.body.appendChild(TIP);
+function placeTip(x,y){const r=TIP.getBoundingClientRect();
+ let L=x+14,T=y+14;if(L+r.width>innerWidth-8)L=Math.max(8,x-r.width-14);if(T+r.height>innerHeight-8)T=Math.max(8,y-r.height-14);
+ TIP.style.left=L+'px';TIP.style.top=T+'px'}
+let tipAnchor;
+function showTip(content,x,y){if(typeof content==='string')TIP.innerHTML=content;else TIP.replaceChildren(content);
+ TIP.hidden=false;TIP.classList.add('on');placeTip(x,y)}
+function tipOff(){if(tipAnchor)tipAnchor.removeAttribute('aria-describedby');tipAnchor=null;TIP.hidden=true;TIP.classList.remove('on')}
+function placeFocusTip(){const b=tipAnchor.getBoundingClientRect();
+ if(b.bottom<0||b.top>innerHeight){tipOff();return}
+ placeTip(b.left+Math.min(b.width,200),b.top+b.height/2)}
+function bindTip(node,fn){
+ node.addEventListener('pointermove',e=>{if(tipAnchor&&tipAnchor!==node)tipOff();showTip(fn(),e.clientX,e.clientY)});
+ node.addEventListener('pointerleave',()=>{if(!tipAnchor)tipOff()});
+ node.addEventListener('focus',()=>{tipAnchor=node;showTip(fn(),0,0);node.setAttribute('aria-describedby',TIP.id);placeFocusTip()});
+ node.addEventListener('blur',tipOff)}
+addEventListener('keydown',e=>{if(e.key==='Escape')tipOff()});
+addEventListener('scroll',()=>{if(tipAnchor)placeFocusTip();else tipOff()},{passive:true});
+for(const g of $$('.seg.views')){const bs=$$('button',g);for(const b of bs)b.addEventListener('click',()=>{
+ for(const o of bs){o.setAttribute('aria-pressed',String(o===b));const v=document.getElementById(o.dataset.view);if(v)v.hidden=o!==b}
+ tipOff();dispatchEvent(new Event('resize'))})}
+
+
+// A single clock controls all motion. Each renderer can seek directly to
+// any frame, including the completed step for manual navigation and print.
+const unit=x=>Math.max(0,Math.min(1,x));
+function land(node,t){
+ node.style.opacity=unit(t*3);
+ node.style.transform='rotate('+(-7-7*(1-t))+'deg) scale('+(1+.6*(1-t)**3-.06*Math.sin(Math.PI*t))+')';
+}
+// Roll the verified glyphs into place. No intermediate, unverified readouts.
+function counter(node){
+ const digits=[...node.textContent].map(c=>h('span',null,c));
+ node.replaceChildren(...digits);
+ for(const d of digits)d.style.display='inline-block';
+ return t=>digits.forEach((d,i)=>{
+  const p=unit(t*2-i/Math.max(1,digits.length-1));
+  d.style.transform='translateY('+((1-p)*65)+'%)';d.style.opacity=p;
+ });
+}
+function stepper(durations,draw,finalStage=null){
+ const guide=$('.guide'),play=$('.play',guide),back=$('.back',guide),next=$('.next',guide);
+ const dots=$$('.points button',guide),captions=$$('.narration span',guide),last=dots.length-1;
+ if(durations.length!==dots.length)throw Error('Missing step caption');
+ let i=0,elapsed=0,frame=null,previous=0,active=-1;
+ // A tall figure may have a separate conclusion below the fold. Keep Pause
+ // available while waiting for it, without running a second clock.
+ let waiting=false,inSight=true;
+ function queue(){
+  waiting=i===last&&!inSight;
+  frame=waiting?null:requestAnimationFrame(tick);
+ }
+ function paint(){
+  guide.classList.toggle('finished',i===last&&elapsed>=durations[last]);
+  if(active!==i){
+   active=i;tipOff();back.disabled=i===0;next.disabled=i===last;
+   dots.forEach((b,j)=>{b.setAttribute('aria-current',i===j?'step':'false');captions[j].classList.toggle('current',i===j)});
+  }
+  draw(i,unit(elapsed/durations[i]));
+ }
+ function pause(){
+  if(frame===null&&!waiting)return;
+  policy.playing(false);
+  waiting=false;
+  if(frame!==null)cancelAnimationFrame(frame);frame=null;
+  play.textContent='Play';play.setAttribute('aria-pressed','false');
+ }
+ function seek(j){
+  if(j<0||j>last)return;
+  policy.manual();pause();i=j;elapsed=durations[i];paint();
+ }
+ function tick(now){
+  elapsed+=Math.max(0,now-previous);previous=now;
+  // Carry over late frames without changing the beat lengths.
+  while(i<last&&elapsed>=durations[i]){
+   elapsed-=durations[i];i++;
+   if(i===last&&!inSight)elapsed=0;
+  }
+  if(i===last&&elapsed>=durations[last]){
+   pause();elapsed=durations[last];paint();policy.complete();return;
+  }
+  paint();queue();
+ }
+ function run(restart){
+  pause();
+  if(REDUCE||printMedia.matches||document.hidden)return;
+  if(restart||elapsed>=durations[i]){i=restart||i===last?0:i+1;elapsed=0}
+  policy.playing(true);
+  play.textContent='Pause';play.setAttribute('aria-pressed','true');
+  paint();previous=performance.now();queue();
+ }
+ const finish=()=>seek(last);
+ const policy=playback(restart=>{if(frame===null&&!waiting)run(restart)},pause,finish);
+ play.onclick=()=>{
+  policy.manual();
+  if(waiting||frame!==null)pause();else run(i===last&&elapsed>=durations[last]);
+ };
+ back.onclick=()=>seek(i-1);next.onclick=()=>seek(i+1);
+ $('.again',guide).onclick=()=>{policy.manual();run(true)};
+ dots.forEach((b,j)=>b.onclick=()=>seek(j));
+ for(const b of $$('.views button'))b.addEventListener('click',()=>{
+  if(b.dataset.view.endsWith('-table'))finish();else policy.control('manual');
+ });
+ paint();
+ coordinateStage([{stage:()=>$('#stage')||guide.parentElement,control:policy.control}]);
+ if(finalStage&&'IntersectionObserver'in window){
+  inSight=false;
+  new IntersectionObserver(entries=>{
+   const entry=entries.at(-1);
+   inSight=entry.intersectionRatio>=.5;
+   if(!inSight&&i===last&&frame!==null){cancelAnimationFrame(frame);queue()}
+   if(waiting&&inSight){previous=performance.now();queue()}
+  },{threshold:.5}).observe(finalStage);
+ }
+ return {seek,finish,pause,paint};
+}
+
+
+const el=h;
+function tipRow(v,l){const r=h('div','tr');r.append(h('strong',null,v),h('span',null,l));return r}
+function bindTips(sel,build){for(const node of $$(sel))bindTip(node,()=>build(node))}
+// Both titles occupy the same grid cell so the longer one reserves its height.
+function rowAxis(){
+ const layers=['intro','result'].map(cls=>$$('.scale-stack .'+cls+',.axt .'+cls));
+ return mix=>{
+  layers.forEach((nodes,i)=>{
+   // Fade through the midpoint so the two sets of units never overlap.
+   const alpha=unit((i?mix:1-mix)*2-1);
+   for(const node of nodes){
+    node.style.opacity=alpha;node.setAttribute('aria-hidden',String(!alpha));
+   }
+  });
+ };
+}
+
+const plate=$('#fig-c1'),stamp=$('#c1stamp'),axis=rowAxis();
+const charts=$$('.row').map((row,i)=>{
+ const {series,observed}=D.plots[i],plot=h('div','hist'),dot=$('.dot',row);
+ for(const tick of $$('.ticks.result span')){
+  const line=h('i','gridline');line.style.setProperty('--end',tick.style.left);dot.before(line);
+ }
+ plot.setAttribute('aria-hidden','true');dot.before(plot);
+ const bars=Array.from({length:D.bins},()=>plot.appendChild(h('i')));
+ const counts=bars.map(()=>0);
+ for(const bin of series)counts[bin]++;
+ const peak=Math.max(...counts);counts.fill(0);
+ let drawn=0;
+ function fill(n){
+  if(n===drawn)return;
+  if(n<drawn){counts.fill(0);drawn=0}
+  while(drawn<n)counts[series[drawn++]]++;
+  bars.forEach((bar,j)=>bar.style.height=counts[j]*100/peak+'%');
+ }
+ return {fill,dot,plot,observed,val:$('.val',row)};
+});
+const beats=[3600,2100,2000],conclusion=$('.narration span:last-child');
+stepper(beats,(step,t)=>{
+ const ms=t*beats[step],last=step===2,percentile=last&&ms>=250;
+ const old=last?1-unit(ms/250):1,reveal=last?unit((ms-650)/250):0;
+ axis(percentile?1:0);
+ plate.classList.toggle('sampling',!percentile);
+ charts.forEach(({fill,dot,plot,observed,val},i)=>{
+  fill(step?D.draws:Math.floor(unit(ms/3000)*D.draws));
+  plot.style.opacity=old;
+  dot.style.left=100*(percentile?D.rows[i].pct:observed)+'%';
+  dot.style.opacity=step===0?0:step===1?unit((ms-i*90)/350):percentile?reveal:old;
+  val.style.opacity=reveal;
+ });
+ const verdict=last?unit((ms-1450)/550):0;
+ conclusion.style.opacity=verdict;
+ if(stamp)stamp.style.opacity=verdict;
+});
+bindTips('.row',m=>{const x=D.rows[+m.dataset.i],f=document.createDocumentFragment();
+ f.append(el('div','tn',x.name));
+ f.append(tipRow(x.pct_s,'share of random drops with τ at or below the observed'));
+ f.append(tipRow(x.tau,'observed τb after dropping flagged tasks'));
+ f.append(tipRow(`${x.p05} / ${x.med}`,'random drops: 5th percentile / median τb'));
+ f.append(tipRow(`${x.drop} dropped, ${x.left} left`,`of ${x.n} audited tasks; ${x.cfg} configurations`));
+ f.append(el('div','def',x.r1?'Beyond random.':'Within the range of random drops.'));
+ if(x.few)f.append(el('div','def','Few tasks left after the drop: a weak check.'));
+ return f});
+
+}</script>
+</body></html>

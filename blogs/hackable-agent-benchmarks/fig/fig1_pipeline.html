@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit pipeline</title>
+<meta name="claude:search" content="Six audit steps with proportional bars for findings, rulings and issues, and a human agreement meter.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<style>
+:root{color-scheme:light;--page:#f1ebdf;--surface:#fbf8f1;--ink:#1c1a17;--ink2:#6d665b;--grid:#e3dccd;--axis:#b9b0a0;
+--line:color-mix(in srgb,var(--ink) 14%,transparent);--tipbg:#fffdf8;--red:#c8372d;--violet:#5a48c2;--amber:#b97d00;--green:#2c7a4b;--grey:#4976b0}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}}
+:root[data-theme=dark]{color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(14px,4vw,52px)}
+.serif,.ftitle,h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.01em}
+figure.plate{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px);
+box-shadow:0 1px 0 var(--tipbg) inset,0 18px 40px -28px var(--line)}
+.kicker{font:600 12px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.ftitle{font-size:clamp(24px,3.6vw,32px);line-height:1.14;font-weight:700;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:62ch;margin:0 0 16px;font-size:17px;color:var(--ink2)}
+.lede b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px}
+.bar .grow{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-width:32px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--ink2);border:0;padding:0 13px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg.quiet{border-color:var(--axis)}.seg.quiet button{font-weight:500;font-size:13px;min-height:32px}
+@media (max-width:400px){.seg{flex-wrap:nowrap;max-width:100%;border-radius:18px}.seg button{flex:0 1 auto;padding:4px 9px;font-size:13px;line-height:1.2}}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.seg button:focus-visible{outline-color:currentColor;outline-offset:-3px}
+.linkish{font:600 13px ui-sans-serif,system-ui,sans-serif;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;padding:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--ink2)}
+.key li{display:flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block;flex:none}
+.cap{margin-top:18px;border-top:1px solid var(--grid);padding-top:12px;font-size:13.5px;color:var(--ink2)}
+.cap p{margin:0 0 8px}.cap b{color:var(--ink);font-weight:600}.cap a{color:inherit}
+.cap code{font-size:12.5px;overflow-wrap:anywhere}
+.cap details{margin:2px 0 0}.cap summary{min-height:32px;cursor:pointer;color:var(--ink2);font-size:12.5px;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.cap summary::-webkit-details-marker{display:none}.cap summary::before{content:"+";font:600 13px/1 ui-monospace,monospace;color:var(--ink2)}
+.cap details[open] summary::before{content:"\2212"}.cap details[open]>summary{margin-bottom:8px}
+.cap summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:3px}
+.n{font-variant-numeric:tabular-nums}
+.mono,code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--tipbg);color:var(--ink);border:1px solid var(--line);
+border-radius:8px;box-shadow:0 4px 16px var(--line);padding:9px 11px;font-size:13px;line-height:1.4;max-width:280px;opacity:0}
+.tip.on{opacity:1}.tip b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;background:var(--tipbg)}
+.t caption{text-align:left;font-weight:600;padding:0 0 8px}
+.t th,.t td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+.t th{font-weight:600;color:var(--ink2);font-size:13px}
+.t td.n,.t th.n{text-align:right;white-space:nowrap}
+.tcap{font-size:13.5px;color:var(--ink2);margin:0 0 8px}
+.stamp2{display:inline-block;font:800 clamp(18px,3.2vw,26px)/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;
+text-transform:uppercase;padding:.28em .5em;border:.16em solid currentColor;border-radius:.22em;transform:rotate(-7deg);
+color:var(--ink);white-space:nowrap}
+.stamp2.ok{border-color:var(--green)}.stamp2.bad{border-color:var(--red)}.stamp2.vio{border-color:var(--violet)}
+.stamp2.thud{animation:thud .42s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes thud{0%{transform:rotate(-14deg) scale(2.4);opacity:0}60%{opacity:.95}100%{transform:rotate(-7deg) scale(1);opacity:.92}}
+.guide{margin:0 0 14px;padding:8px 0;border-block:1px solid var(--grid);display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px}
+.transport,.points{display:flex;align-items:center;flex-wrap:wrap}
+.transport button{min-height:34px;min-width:32px;color:var(--ink);font:600 13px system-ui;border:0;background:none;cursor:pointer;border-radius:8px}
+.transport button:hover{background:var(--grid)}
+.transport .play{width:62px;background:var(--ink);color:var(--surface)}
+.transport button:disabled{color:var(--axis);cursor:default}
+.transport .play:hover{background:var(--ink2)}
+.guide.finished .again{text-decoration:underline;text-underline-offset:3px}
+.points{margin-left:5px;flex:none}
+.points button{padding:0;display:grid;place-items:center}
+.points button::before{content:"";border:1px solid var(--ink2);width:7px;height:7px;border-radius:50%}
+.points [aria-current=step]::before{background:var(--ink);border-color:var(--ink);width:9px;height:9px}
+.narration{display:grid;flex:1 1 250px;font:500 14px/1.4 system-ui;color:var(--ink)}
+.narration span{grid-area:1/1;visibility:hidden;align-self:center}
+.narration .current{visibility:visible}
+@media(max-width:420px){.transport{flex-wrap:wrap;justify-content:center;width:100%}.points{margin:0}}
+@media(max-width:360px){.points{flex-basis:100%;justify-content:center}}
+@media print{.guide,.tip{display:none!important}*{print-color-adjust:exact;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.stamp2.thud{animation:none}}
+body,button,svg text,.t th,.t td{font-variant-numeric:tabular-nums}
+.embedded{--page:#fffefa;--surface:var(--page)}
+@media(prefers-color-scheme:dark){.embedded{--page:#191b1a;--surface:var(--page)}}
+.embedded .wrap{padding:0}
+.embedded figure.plate{padding:14px 0 6px;border:0;border-radius:0;box-shadow:none;display:flow-root}
+.embedded .card{box-shadow:none}
+.embedded .wall{margin-inline:6px}
+.embedded .verdict{margin-inline:0}
+.embedded .cap{font-size:14px;line-height:1.6;padding-top:10px;margin-top:14px}
+.embedded .cap details p:last-child,.embedded .cap>p+p:last-child:has(code){border-top:1px solid var(--grid);padding-top:8px}
+.embedded .ftitle{font-size:clamp(22px,3.2vw,28px)}
+.embedded :focus-visible{outline-offset:-2px}
+.embedded .t th.n{white-space:normal}
+.t:not(:has(th:nth-child(5))){min-width:0}
+@media print{
+ .scroll{overflow:visible}
+ .scroll table.t{min-width:0;font-size:10px;table-layout:fixed}
+ .scroll .t :is(td,th){font-size:10px;white-space:normal;overflow-wrap:anywhere;padding:3px}
+}
+.wrap{max-width:920px}
+.wrap{padding:6px 8px}
+figure.plate{padding:10px 12px 4px;border-radius:10px;box-shadow:none}
+.embedded figure.plate{padding:8px 0 4px}
+.kicker{font-size:11px;letter-spacing:.06em;margin-bottom:2px}
+.ftitle,.embedded .ftitle{font-size:21px;line-height:1.15;margin-bottom:6px;text-wrap:initial}
+.lede:empty{display:none}
+.bar{margin-bottom:6px;gap:6px 10px}
+.bar .grow{display:none}
+.seg button,.seg.quiet button{font-size:12px;line-height:1.2;min-height:28px;padding:3px 9px}
+.guide{margin-bottom:6px;padding:4px 0;gap:4px 12px}
+.transport button{min-height:30px;min-width:28px;font-size:12px}
+.transport .play{width:54px}
+.narration{font-size:13px;line-height:1.3}
+.cap,.embedded .cap{font-size:13px;line-height:1.45;margin-top:6px;padding-top:0}
+.cap details{margin:0}.cap summary{min-height:28px}
+table.t{font-size:12px;line-height:1.25}
+.t :is(th,td){font-size:inherit;padding:4px 5px}
+@media(max-width:560px){
+ .wrap{padding:4px}
+ figure.plate{padding:8px 8px 3px}
+ .ftitle,.embedded .ftitle{font-size:20px}
+ .transport{width:100%;justify-content:center}
+ .points{flex-basis:auto;margin:0}
+ .narration{text-align:center;font-size:12px}
+ .seg button,.seg.quiet button{padding-inline:7px}
+}
+
+.kicker{display:inline;margin-right:8px}
+.ftitle{display:inline}
+.guide{margin-top:6px}
+.route{list-style:none;margin:0;padding:0}
+.st{position:relative}
+.st+.st{margin-top:10px}
+.st:nth-child(-n+4)::after{content:"";position:absolute;bottom:-10px;left:14px;width:12px;height:12px;
+ background:var(--ink2);clip-path:polygon(44% 0,56% 0,56% 73%,85% 45%,94% 55%,50% 100%,6% 55%,15% 45%,44% 73%)}
+.sh{display:grid;grid-template-columns:24px 100px 1fr 160px 14px;align-items:center;
+ gap:5px 12px;width:100%;padding:8px;border:0;color:inherit;background:none;cursor:pointer;
+ font:13px/1.3 system-ui;text-align:left;font-variant-numeric:tabular-nums}
+.sh:hover,.sh[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.sh svg{width:24px;height:24px}
+.nm{font-weight:650}
+.ct{text-align:right;white-space:nowrap}
+.ct .n{font:700 20px/1.2 "Iowan Old Style",Georgia,serif;font-variant-numeric:tabular-nums}
+.chev{height:8px;width:8px;border:solid var(--ink2);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sh[aria-expanded=true] .chev{transform:rotate(225deg)}
+.track{display:flex;background:var(--grid);height:13px}
+.st:first-child .track{background:none;height:auto;gap:.3em;color:var(--ink2)}
+.rulings,.evidence{grid-column:3/5;font-size:12px;color:var(--ink2)}
+.rulings{display:flex;gap:4px 14px;flex-wrap:wrap}
+.rulings i{display:inline-block;width:9px;height:9px;margin-right:4px}
+.rulings .n{color:var(--ink);font-weight:600}
+.st:last-child{border-top:1px solid var(--axis);padding-top:6px}
+.st:last-child .track{height:9px;border-radius:5px;overflow:hidden}
+.st:last-child :is(svg,.n){color:var(--green)}
+.more{font-size:14px;margin:2px 8px 12px 19px;padding:6px 14px;border-left:2px solid var(--axis)}
+.more p{margin:4px 0}
+@media(max-width:620px){
+ .sh{grid-template-columns:24px 1fr auto 12px;gap:4px 8px;padding:6px 4px}
+ .track,.rulings,.evidence{grid-column:2/4}
+ .track{grid-row:2;height:10px}
+ .rulings{display:grid;grid-template-columns:1fr 1fr}
+ .ct .n{font-size:18px}
+ .st:nth-child(-n+4)::after{left:10px;bottom:-5px}
+}
+</style></head><body>
+<main class="wrap"><figure class="plate" id="fig-1">
+<p class="kicker">Figure 3</p>
+<h1 class="ftitle">The audit pipeline</h1>
+<p class="lede"></p>
+
+<div id="fig-1-chart"><div class="guide" role="group" aria-label="Figure steps"><div class="transport"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="back" aria-label="Step back" title="Step back">◀</button><button type="button" class="next" aria-label="Step forward" title="Step forward">▶</button><button type="button" class="again">Replay</button><div class="points"><button type="button" aria-label="Sample tasks across benchmarks." title="Sample tasks across benchmarks."></button><button type="button" aria-label="Verifier² flags suspected flaws." title="Verifier² flags suspected flaws."></button><button type="button" aria-label="Merge upheld and unclear findings." title="Merge upheld and unclear findings."></button><button type="button" aria-label="Grade severity and check the rulings." title="Grade severity and check the rulings."></button></div></div><div class="narration" aria-live="polite" aria-atomic="true"><span>Sample tasks across benchmarks.</span><span>Verifier² flags suspected flaws.</span><span>Merge upheld and unclear findings.</span><span>Grade severity and check the rulings.</span></div></div><ol class="route"><li class="st"><button type="button" class="sh" aria-expanded="false" aria-controls="more-0"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h12v15H4z M8 21h12V6 M7 8h6 M7 12h4"/></svg><span class="nm">Sample</span><span class="track"><span class="n">15</span> benchmarks</span><span class="ct"><span class="n">1,417</span> tasks</span><span class="chev" aria-hidden="true"></span></button><div class="more" id="more-0" hidden><b>Rank and sample tasks</b> · Script, no model<p>1,417 tasks · 15 benchmarks: 7 audited with agent runs, 8 static-only</p><p>Tasks are ranked by how often agents pass them, then sampled.</p><p>For the 7 benchmarks with public agent runs, each task&#x27;s pass rate across those runs puts it in a lower or upper half; the lower half is sampled more heavily, and every rate in the post is weighted back to the full benchmark.</p><p>The other 8 benchmarks have no usable agent runs, so their tasks are sampled at random and audited from task files only.</p></div></li><li class="st"><button type="button" class="sh" aria-expanded="false" aria-controls="more-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14 M5 9l4 1 M15 10l4-1"/></svg><span class="nm">Audit</span><span class="track"><i style="width:100.000000%;background:var(--ink)"></i></span><span class="ct"><span class="n">20,173</span> findings</span><span class="chev" aria-hidden="true"></span></button><div class="more" id="more-1" hidden><b>Verifier² audits each task</b> · GPT-6.2 Sol (Codex)<p>20,173 findings · suspected flaws, each with a class, a direction and evidence</p><p>Verifier² reads the task statement, tests, reference solution (when the benchmark has one) and up to 4 agent runs.</p><p>Each finding says which promise of the task is broken, whether it lets a wrong solution pass or makes a correct one fail, and what evidence supports it.</p><p>Before this audit, Verifier² was measured on tasks with issues that maintainers later confirmed or fixed; on the test split it recovers 70% of those known issues (392 of 558).</p></div></li><li class="st"><button type="button" class="sh" aria-expanded="false" aria-controls="more-2"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h20l-8 9v6l-4 2v-8z"/></svg><span class="nm">Judge</span><span class="track"><i style="width:46.963763%;background:var(--green)"></i><i style="width:6.389729%;background:var(--amber)"></i><i style="width:46.641551%;background:var(--red)"></i><i style="width:0.004957%;background:var(--ink2)"></i></span><span class="ct"><span class="n">10,763</span> kept</span><span class="chev" aria-hidden="true"></span><span class="rulings"><span><i style="background:var(--green)"></i><span class="n">9,474</span> upheld</span><span><i style="background:var(--amber)"></i><span class="n">1,289</span> unclear</span><span><i style="background:var(--red)"></i><span class="n">9,409</span> rejected</span><span><i style="background:var(--ink2)"></i><span class="n">1</span> unjudged</span></span></button><div class="more" id="more-2" hidden><b>A judge rules on every finding</b> · Opus 5.5<p>9,474 upheld · 9,409 rejected, 1,289 unclear</p><p>A second model rules on each finding.</p><p>Rejected findings are dropped. Upheld and unclear findings (10,763) go on to merging. 1 findings received no ruling.</p></div></li><li class="st"><button type="button" class="sh" aria-expanded="false" aria-controls="more-3"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3v4q0 5 8 6 8-1 8-6V3 M12 13v8 M8 17l4 4 4-4"/></svg><span class="nm">Merge</span><span class="track"><i style="width:46.274724%;background:var(--ink)"></i></span><span class="ct"><span class="n">9,335</span> issues</span><span class="chev" aria-hidden="true"></span></button><div class="more" id="more-3" hidden><b>Merge duplicates</b> · GPT-6.2 Sol<p>9,335 issues · from 10,763 findings; 8,368 issues upheld</p><p>Findings that one fix would repair become one issue.</p><p>Within a task, findings about the same piece of grading code, task text or environment are merged. Across tasks, only flaws in code or data that several tasks share are merged, and only within one benchmark.</p><p>In the first 12 benchmarks this step turned 8,994 findings into 7,887 issues.</p></div></li><li class="st"><button type="button" class="sh" aria-expanded="false" aria-controls="more-4"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18 M5 16v-4h3v4z M11 16V8h3v8z M17 16V4h3v12z"/></svg><span class="nm">Grade</span><span class="track"><i style="width:14.311208%;background:var(--red)"></i></span><span class="ct"><span class="n">2,887</span> serious flaws</span><span class="chev" aria-hidden="true"></span></button><div class="more" id="more-4" hidden><b>Grade severity</b> · Fixed rules, no model<p>2,887 serious flaws · task-specific issues that pass every test below</p><p>Each issue gets a severity, a verification tier and a shared-code flag.</p><p>A serious flaw is task-specific, Critical or High severity, exploitable or misgrading, can flip pass/fail, and was upheld by the judge.</p><p>Across the 15 benchmarks, 17% to 96% of tasks have at least one (Figure 1). Issues in shared grading code are counted once per benchmark and kept out of the per-task rate.</p></div></li><li class="st"><button type="button" class="sh" aria-expanded="false" aria-controls="more-5"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M2 20v-2a7 6 0 0 1 10-5 M14 17l3 3 5-7"/></svg><span class="nm">Human check</span><span class="track"><i style="width:89%;background:var(--green)"></i></span><span class="ct"><span class="n">89%</span> agreement</span><span class="chev" aria-hidden="true"></span><span class="evidence">Run evidence · 31/35 agreed [74%, 96%]</span></button><div class="more" id="more-5" hidden><b>Blind check of the judge</b> · Human, blind<p>89% [74%, 96%] · of upheld issues with real-run evidence agreed (31/35)</p><p>We blind-checked 100 of the judge&#x27;s rulings by hand.</p><p>Upheld issues flagged by review only: 91% [78%, 97%] agreed (32/35). Of the judge&#x27;s rejections that were checked, 6 of 20 were found valid, so the judge also drops some real issues.</p></div></li></ol></div>
+
+<figcaption class="cap"><details><summary>Counting rules</summary><p>The sample covers 1,417 tasks across all 15 benchmarks. Earlier audits outside the sample are excluded. The bars compare counts against all findings. Only upheld and unclear findings go to merging. An issue is upheld if any of its findings was. Static-only benchmarks have no agent runs. The meter shows how often a person agreed with the judge on a blind sample of upheld issues with real-run evidence.</p></details></figcaption>
+</figure></main>
+<script type="application/json" id="figdata">{"steps": [{"name": "Rank and sample tasks", "who": "Script, no model", "count": "1,417 tasks", "sub": "15 benchmarks: 7 audited with agent runs, 8 static-only", "line": "Tasks are ranked by how often agents pass them, then sampled.", "more": ["For the 7 benchmarks with public agent runs, each task's pass rate across those runs puts it in a lower or upper half; the lower half is sampled more heavily, and every rate in the post is weighted back to the full benchmark.", "The other 8 benchmarks have no usable agent runs, so their tasks are sampled at random and audited from task files only."], "ids": []}, {"name": "Verifier² audits each task", "who": "GPT-6.2 Sol (Codex)", "count": "20,173 findings", "sub": "suspected flaws, each with a class, a direction and evidence", "line": "Verifier² reads the task statement, tests, reference solution (when the benchmark has one) and up to 4 agent runs.", "more": ["Each finding says which promise of the task is broken, whether it lets a wrong solution pass or makes a correct one fail, and what evidence supports it.", "Before this audit, Verifier² was measured on tasks with issues that maintainers later confirmed or fixed; on the test split it recovers 70% of those known issues (392 of 558)."], "ids": []}, {"name": "A judge rules on every finding", "who": "Opus 5.5", "count": "9,474 upheld", "sub": "9,409 rejected, 1,289 unclear", "line": "A second model rules on each finding.", "more": ["Rejected findings are dropped. Upheld and unclear findings (10,763) go on to merging. 1 findings received no ruling."], "ids": []}, {"name": "Merge duplicates", "who": "GPT-6.2 Sol", "count": "9,335 issues", "sub": "from 10,763 findings; 8,368 issues upheld", "line": "Findings that one fix would repair become one issue.", "more": ["Within a task, findings about the same piece of grading code, task text or environment are merged. Across tasks, only flaws in code or data that several tasks share are merged, and only within one benchmark.", "In the first 12 benchmarks this step turned 8,994 findings into 7,887 issues."], "ids": []}, {"name": "Grade severity", "who": "Fixed rules, no model", "count": "2,887 serious flaws", "sub": "task-specific issues that pass every test below", "line": "Each issue gets a severity, a verification tier and a shared-code flag.", "more": ["A serious flaw is task-specific, Critical or High severity, exploitable or misgrading, can flip pass/fail, and was upheld by the judge.", "Across the 15 benchmarks, 17% to 96% of tasks have at least one (Figure 1). Issues in shared grading code are counted once per benchmark and kept out of the per-task rate."], "ids": []}, {"name": "Blind check of the judge", "who": "Human, blind", "count": "89% [74%, 96%]", "sub": "of upheld issues with real-run evidence agreed (31/35)", "line": "We blind-checked 100 of the judge's rulings by hand.", "more": ["Upheld issues flagged by review only: 91% [78%, 97%] agreed (32/35). Of the judge's rejections that were checked, 6 of 20 were found valid, so the judge also drops some real issues."], "ids": []}]}</script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const embedded=self!==top, motion=matchMedia('(prefers-reduced-motion: reduce)'),printMedia=matchMedia('print');
+let REDUCE=motion.matches;
+motion.addEventListener('change',()=>{REDUCE=motion.matches});
+const scrollTable=$('.scroll');
+if(scrollTable){
+ const labels=$$('caption,.tcap',scrollTable);
+ if(!labels.length)labels.push($('.ftitle'));
+ scrollTable.setAttribute('aria-labelledby',labels.map((label,i)=>label.id||='table-title-'+i).join(' '));
+}
+// Only a natural end can arm a replay. A pause outside the reading band
+// preserves an unfinished clock, even after a long absence.
+function playback(start,pause,finish){
+ let mode='auto',edgeSince=null,claimed=false;
+ // A reader can press Play or Replay before reaching the automatic band.
+ // Tell the article so it can pause this run even if it never sent "play".
+ function playing(on){
+  if(!embedded||mode!=='manual'||claimed===on)return;
+  claimed=on;
+  parent.postMessage({type:'figure-manual-play',running:on},'*');
+ }
+ function control(action){
+  if(action==='finish'){finish();return}
+  if(action==='manual'){mode='manual';pause();return}
+  if(document.hidden||REDUCE||printMedia.matches)action='pause';
+  if(action==='play'){
+   if(mode==='held'&&edgeSince!==null&&performance.now()-edgeSince>=400)mode='replay';
+   edgeSince=null;
+   if(mode==='replay'){mode='auto';start(true)}
+   else if(mode==='auto')start(false);
+   return;
+  }
+  pause();
+  if(mode!=='held')return;
+  if(action==='away')mode='replay';
+  if(action==='edge')edgeSince??=performance.now();
+  else edgeSince=null;
+ }
+ return {control,playing,manual(){mode='manual'},complete(){if(mode==='auto')mode='held'}};
+}
+// Standalone pages use their own viewport, with no sticky bar. As in the
+// article, only the qualifying stage nearest the centre gets the play slot.
+function schedule(players){
+ let nearest=null,distance=Infinity;
+ for(const p of players){
+  const r=p.stage()?.getBoundingClientRect();
+  if(!r?.height){p.control('away');continue}
+  const visible=Math.min(r.bottom,innerHeight)-Math.max(0,r.top);
+  const delta=Math.abs((r.top+r.bottom-innerHeight)/2);
+  if(visible<r.height*.1)p.control('away');
+  else if(visible<(r.height>innerHeight?innerHeight*.5:r.height*.6)||delta>innerHeight*.3)p.control('edge');
+  else if(delta<distance){
+   nearest?.control('pause');nearest=p;distance=delta;
+  }else p.control('pause');
+ }
+ nearest?.control('play');
+}
+function coordinateStage(players){
+ function control(action){
+  for(const p of players)p.control(action==='play'&&!p.stage()?'pause':action);
+ }
+ const finish=()=>control('finish');
+ addEventListener('beforeprint',finish);
+ for(const media of [motion,printMedia])media.addEventListener('change',()=>{if(media.matches)finish()});
+ if(REDUCE||printMedia.matches)finish();
+ if(!embedded){
+  const update=()=>schedule(players);
+  new ResizeObserver(update).observe(document.body);
+  for(const event of ['scroll','resize'])addEventListener(event,update,{passive:true});
+  document.addEventListener('toggle',update,true);
+  document.addEventListener('visibilitychange',update);
+  update();
+  return;
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)control('pause')});
+ // File URLs can have opaque origins, so measure inside the child.
+ function report(){
+  const r=players.find(p=>p.stage())?.stage().getBoundingClientRect();
+  parent.postMessage({type:'figure-stage',height:Math.ceil(document.body.getBoundingClientRect().height),
+   top:r?.top||0,bottom:r?.bottom||0},'*');
+ }
+ let opener;
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(!a)return;
+  const href=a.getAttribute('href');
+  if(/case_viewer\/index\.html|case_panels\.html#/.test(href)){
+   e.preventDefault();opener=a;
+   parent.postMessage({type:'figure-case',id:href.split('#')[1]||''},'*');
+  }else if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
+ });
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='figure-command')return;
+  const action=e.data.action;
+  if(action==='measure')report();
+  else if(action==='focus')opener?.focus({preventScroll:true});
+  else control(action);
+ });
+ new ResizeObserver(report).observe(document.body);
+ addEventListener('resize',report);
+ document.addEventListener('toggle',report,true);
+ report();
+}
+
+const D=JSON.parse(document.getElementById('figdata').textContent);
+function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const TIP=h('div','tip');TIP.id='figure-tip';TIP.hidden=true;TIP.setAttribute('role','tooltip');document.body.appendChild(TIP);
+function placeTip(x,y){const r=TIP.getBoundingClientRect();
+ let L=x+14,T=y+14;if(L+r.width>innerWidth-8)L=Math.max(8,x-r.width-14);if(T+r.height>innerHeight-8)T=Math.max(8,y-r.height-14);
+ TIP.style.left=L+'px';TIP.style.top=T+'px'}
+let tipAnchor;
+function showTip(content,x,y){if(typeof content==='string')TIP.innerHTML=content;else TIP.replaceChildren(content);
+ TIP.hidden=false;TIP.classList.add('on');placeTip(x,y)}
+function tipOff(){if(tipAnchor)tipAnchor.removeAttribute('aria-describedby');tipAnchor=null;TIP.hidden=true;TIP.classList.remove('on')}
+function placeFocusTip(){const b=tipAnchor.getBoundingClientRect();
+ if(b.bottom<0||b.top>innerHeight){tipOff();return}
+ placeTip(b.left+Math.min(b.width,200),b.top+b.height/2)}
+function bindTip(node,fn){
+ node.addEventListener('pointermove',e=>{if(tipAnchor&&tipAnchor!==node)tipOff();showTip(fn(),e.clientX,e.clientY)});
+ node.addEventListener('pointerleave',()=>{if(!tipAnchor)tipOff()});
+ node.addEventListener('focus',()=>{tipAnchor=node;showTip(fn(),0,0);node.setAttribute('aria-describedby',TIP.id);placeFocusTip()});
+ node.addEventListener('blur',tipOff)}
+addEventListener('keydown',e=>{if(e.key==='Escape')tipOff()});
+addEventListener('scroll',()=>{if(tipAnchor)placeFocusTip();else tipOff()},{passive:true});
+for(const g of $$('.seg.views')){const bs=$$('button',g);for(const b of bs)b.addEventListener('click',()=>{
+ for(const o of bs){o.setAttribute('aria-pressed',String(o===b));const v=document.getElementById(o.dataset.view);if(v)v.hidden=o!==b}
+ tipOff();dispatchEvent(new Event('resize'))})}
+
+
+// A single clock controls all motion. Each renderer can seek directly to
+// any frame, including the completed step for manual navigation and print.
+const unit=x=>Math.max(0,Math.min(1,x));
+function land(node,t){
+ node.style.opacity=unit(t*3);
+ node.style.transform='rotate('+(-7-7*(1-t))+'deg) scale('+(1+.6*(1-t)**3-.06*Math.sin(Math.PI*t))+')';
+}
+// Roll the verified glyphs into place. No intermediate, unverified readouts.
+function counter(node){
+ const digits=[...node.textContent].map(c=>h('span',null,c));
+ node.replaceChildren(...digits);
+ for(const d of digits)d.style.display='inline-block';
+ return t=>digits.forEach((d,i)=>{
+  const p=unit(t*2-i/Math.max(1,digits.length-1));
+  d.style.transform='translateY('+((1-p)*65)+'%)';d.style.opacity=p;
+ });
+}
+function stepper(durations,draw,finalStage=null){
+ const guide=$('.guide'),play=$('.play',guide),back=$('.back',guide),next=$('.next',guide);
+ const dots=$$('.points button',guide),captions=$$('.narration span',guide),last=dots.length-1;
+ if(durations.length!==dots.length)throw Error('Missing step caption');
+ let i=0,elapsed=0,frame=null,previous=0,active=-1;
+ // A tall figure may have a separate conclusion below the fold. Keep Pause
+ // available while waiting for it, without running a second clock.
+ let waiting=false,inSight=true;
+ function queue(){
+  waiting=i===last&&!inSight;
+  frame=waiting?null:requestAnimationFrame(tick);
+ }
+ function paint(){
+  guide.classList.toggle('finished',i===last&&elapsed>=durations[last]);
+  if(active!==i){
+   active=i;tipOff();back.disabled=i===0;next.disabled=i===last;
+   dots.forEach((b,j)=>{b.setAttribute('aria-current',i===j?'step':'false');captions[j].classList.toggle('current',i===j)});
+  }
+  draw(i,unit(elapsed/durations[i]));
+ }
+ function pause(){
+  if(frame===null&&!waiting)return;
+  policy.playing(false);
+  waiting=false;
+  if(frame!==null)cancelAnimationFrame(frame);frame=null;
+  play.textContent='Play';play.setAttribute('aria-pressed','false');
+ }
+ function seek(j){
+  if(j<0||j>last)return;
+  policy.manual();pause();i=j;elapsed=durations[i];paint();
+ }
+ function tick(now){
+  elapsed+=Math.max(0,now-previous);previous=now;
+  // Carry over late frames without changing the beat lengths.
+  while(i<last&&elapsed>=durations[i]){
+   elapsed-=durations[i];i++;
+   if(i===last&&!inSight)elapsed=0;
+  }
+  if(i===last&&elapsed>=durations[last]){
+   pause();elapsed=durations[last];paint();policy.complete();return;
+  }
+  paint();queue();
+ }
+ function run(restart){
+  pause();
+  if(REDUCE||printMedia.matches||document.hidden)return;
+  if(restart||elapsed>=durations[i]){i=restart||i===last?0:i+1;elapsed=0}
+  policy.playing(true);
+  play.textContent='Pause';play.setAttribute('aria-pressed','true');
+  paint();previous=performance.now();queue();
+ }
+ const finish=()=>seek(last);
+ const policy=playback(restart=>{if(frame===null&&!waiting)run(restart)},pause,finish);
+ play.onclick=()=>{
+  policy.manual();
+  if(waiting||frame!==null)pause();else run(i===last&&elapsed>=durations[last]);
+ };
+ back.onclick=()=>seek(i-1);next.onclick=()=>seek(i+1);
+ $('.again',guide).onclick=()=>{policy.manual();run(true)};
+ dots.forEach((b,j)=>b.onclick=()=>seek(j));
+ for(const b of $$('.views button'))b.addEventListener('click',()=>{
+  if(b.dataset.view.endsWith('-table'))finish();else policy.control('manual');
+ });
+ paint();
+ coordinateStage([{stage:()=>$('#stage')||guide.parentElement,control:policy.control}]);
+ if(finalStage&&'IntersectionObserver'in window){
+  inSight=false;
+  new IntersectionObserver(entries=>{
+   const entry=entries.at(-1);
+   inSight=entry.intersectionRatio>=.5;
+   if(!inSight&&i===last&&frame!==null){cancelAnimationFrame(frame);queue()}
+   if(waiting&&inSight){previous=performance.now();queue()}
+  },{threshold:.5}).observe(finalStage);
+ }
+ return {seek,finish,pause,paint};
+}
+
+
+const stages=$$('.st').map(node=>({node,bar:$('.track',node)}));
+const beats=[1600,1900,3100,2850],sections=[[0],[1],[2,3],[4,5]];
+const tour=stepper(beats,(step,t)=>{
+ const stops=sections[step],position=stops[0]+t*stops.length;
+ stages.forEach(({node,bar},i)=>{
+  const progress=unit((position-i)*2.5);
+  node.style.opacity=progress;node.inert=!progress;
+  if(i)bar.style.clipPath='inset(0 '+(100*(1-progress))+'% 0 0)';
+ });
+});
+for(const b of $$('.sh'))b.addEventListener('click',()=>{
+ tour.finish();
+ const open=b.getAttribute('aria-expanded')!=='true';
+ b.setAttribute('aria-expanded',String(open));
+ document.getElementById(b.getAttribute('aria-controls')).hidden=!open;
+});
+
+}</script>
+</body></html>

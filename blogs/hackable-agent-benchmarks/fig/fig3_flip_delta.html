@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Score change after flips</title>
+<meta name="claude:search" content="Figure for a research blog post auditing agent benchmarks. A dot plot of the average change in each of eight leaderboards&#x27; scores after flipping flagged pass/fail outcomes, with a bar for the average absolute change, a zero line, a reference note on an official re-grade, and a table view. Dots slide from reported to flipped scores.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<style>
+:root{color-scheme:light;--page:#f1ebdf;--surface:#fbf8f1;--ink:#1c1a17;--ink2:#6d665b;--grid:#e3dccd;--axis:#b9b0a0;
+--line:color-mix(in srgb,var(--ink) 14%,transparent);--tipbg:#fffdf8;--red:#c8372d;--violet:#5a48c2;--amber:#b97d00;--green:#2c7a4b;--grey:#4976b0}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}}
+:root[data-theme=dark]{color-scheme:dark;--page:#161512;--surface:#211f1b;--ink:#f6f0e4;--ink2:#c2b9aa;--grid:#433f37;--axis:#847b6c;--tipbg:#2d2a24;--red:#f56450;--violet:#9d89f9;--amber:#d58b00;--green:#239365;--grey:#5d8aca}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(14px,4vw,52px)}
+.serif,.ftitle,h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.01em}
+figure.plate{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px);
+box-shadow:0 1px 0 var(--tipbg) inset,0 18px 40px -28px var(--line)}
+.kicker{font:600 12px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.ftitle{font-size:clamp(24px,3.6vw,32px);line-height:1.14;font-weight:700;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:62ch;margin:0 0 16px;font-size:17px;color:var(--ink2)}
+.lede b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px}
+.bar .grow{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-width:32px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--ink2);border:0;padding:0 13px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg.quiet{border-color:var(--axis)}.seg.quiet button{font-weight:500;font-size:13px;min-height:32px}
+@media (max-width:400px){.seg{flex-wrap:nowrap;max-width:100%;border-radius:18px}.seg button{flex:0 1 auto;padding:4px 9px;font-size:13px;line-height:1.2}}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.seg button:focus-visible{outline-color:currentColor;outline-offset:-3px}
+.linkish{font:600 13px ui-sans-serif,system-ui,sans-serif;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;padding:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--ink2)}
+.key li{display:flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block;flex:none}
+.cap{margin-top:18px;border-top:1px solid var(--grid);padding-top:12px;font-size:13.5px;color:var(--ink2)}
+.cap p{margin:0 0 8px}.cap b{color:var(--ink);font-weight:600}.cap a{color:inherit}
+.cap code{font-size:12.5px;overflow-wrap:anywhere}
+.cap details{margin:2px 0 0}.cap summary{min-height:32px;cursor:pointer;color:var(--ink2);font-size:12.5px;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.cap summary::-webkit-details-marker{display:none}.cap summary::before{content:"+";font:600 13px/1 ui-monospace,monospace;color:var(--ink2)}
+.cap details[open] summary::before{content:"\2212"}.cap details[open]>summary{margin-bottom:8px}
+.cap summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:3px}
+.n{font-variant-numeric:tabular-nums}
+.mono,code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--tipbg);color:var(--ink);border:1px solid var(--line);
+border-radius:8px;box-shadow:0 4px 16px var(--line);padding:9px 11px;font-size:13px;line-height:1.4;max-width:280px;opacity:0}
+.tip.on{opacity:1}.tip b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;background:var(--tipbg)}
+.t caption{text-align:left;font-weight:600;padding:0 0 8px}
+.t th,.t td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+.t th{font-weight:600;color:var(--ink2);font-size:13px}
+.t td.n,.t th.n{text-align:right;white-space:nowrap}
+.tcap{font-size:13.5px;color:var(--ink2);margin:0 0 8px}
+.stamp2{display:inline-block;font:800 clamp(18px,3.2vw,26px)/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;
+text-transform:uppercase;padding:.28em .5em;border:.16em solid currentColor;border-radius:.22em;transform:rotate(-7deg);
+color:var(--ink);white-space:nowrap}
+.stamp2.ok{border-color:var(--green)}.stamp2.bad{border-color:var(--red)}.stamp2.vio{border-color:var(--violet)}
+.stamp2.thud{animation:thud .42s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes thud{0%{transform:rotate(-14deg) scale(2.4);opacity:0}60%{opacity:.95}100%{transform:rotate(-7deg) scale(1);opacity:.92}}
+.guide{margin:0 0 14px;padding:8px 0;border-block:1px solid var(--grid);display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px}
+.transport,.points{display:flex;align-items:center;flex-wrap:wrap}
+.transport button{min-height:34px;min-width:32px;color:var(--ink);font:600 13px system-ui;border:0;background:none;cursor:pointer;border-radius:8px}
+.transport button:hover{background:var(--grid)}
+.transport .play{width:62px;background:var(--ink);color:var(--surface)}
+.transport button:disabled{color:var(--axis);cursor:default}
+.transport .play:hover{background:var(--ink2)}
+.guide.finished .again{text-decoration:underline;text-underline-offset:3px}
+.points{margin-left:5px;flex:none}
+.points button{padding:0;display:grid;place-items:center}
+.points button::before{content:"";border:1px solid var(--ink2);width:7px;height:7px;border-radius:50%}
+.points [aria-current=step]::before{background:var(--ink);border-color:var(--ink);width:9px;height:9px}
+.narration{display:grid;flex:1 1 250px;font:500 14px/1.4 system-ui;color:var(--ink)}
+.narration span{grid-area:1/1;visibility:hidden;align-self:center}
+.narration .current{visibility:visible}
+@media(max-width:420px){.transport{flex-wrap:wrap;justify-content:center;width:100%}.points{margin:0}}
+@media(max-width:360px){.points{flex-basis:100%;justify-content:center}}
+@media print{.guide,.tip{display:none!important}*{print-color-adjust:exact;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.stamp2.thud{animation:none}}
+body,button,svg text,.t th,.t td{font-variant-numeric:tabular-nums}
+.embedded{--page:#fffefa;--surface:var(--page)}
+@media(prefers-color-scheme:dark){.embedded{--page:#191b1a;--surface:var(--page)}}
+.embedded .wrap{padding:0}
+.embedded figure.plate{padding:14px 0 6px;border:0;border-radius:0;box-shadow:none;display:flow-root}
+.embedded .card{box-shadow:none}
+.embedded .wall{margin-inline:6px}
+.embedded .verdict{margin-inline:0}
+.embedded .cap{font-size:14px;line-height:1.6;padding-top:10px;margin-top:14px}
+.embedded .cap details p:last-child,.embedded .cap>p+p:last-child:has(code){border-top:1px solid var(--grid);padding-top:8px}
+.embedded .ftitle{font-size:clamp(22px,3.2vw,28px)}
+.embedded :focus-visible{outline-offset:-2px}
+.embedded .t th.n{white-space:normal}
+.t:not(:has(th:nth-child(5))){min-width:0}
+@media print{
+ .scroll{overflow:visible}
+ .scroll table.t{min-width:0;font-size:10px;table-layout:fixed}
+ .scroll .t :is(td,th){font-size:10px;white-space:normal;overflow-wrap:anywhere;padding:3px}
+}
+.wrap{max-width:920px}
+.tip .tn{font:700 15px/1.25 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin-bottom:4px}
+.tip .tr{display:flex;gap:8px;align-items:baseline}
+.tip .tr strong{font-size:14px;font-variant-numeric:tabular-nums}
+.tip .def{color:var(--ink2);margin-top:6px}
+.badge{display:inline-block;font:600 11px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:.03em;color:var(--ink2);
+border:1px solid var(--axis);border-radius:3px;padding:1px 5px;white-space:nowrap;background:var(--surface)}
+.gridline{position:absolute;inset:0 auto 0 var(--end);width:1px;background:var(--grid)}
+.gridline.zero{background:var(--axis)}
+.lg{font-style:normal}
+.ticks span{white-space:nowrap}
+.scale-stack,.axt{display:grid}
+.scale-stack>*,.axt>span{grid-area:1/1}
+.ticks.intro{border-top:1px solid var(--axis)}
+.ticks.intro span::before{content:"";position:absolute;top:-3px;left:50%;height:4px;width:1px;background:var(--axis)}
+.ticks.intro span{top:4px;transform:translateX(-50%)}
+.ticks.intro span:first-child{transform:none}.ticks.intro span:last-child{transform:translateX(-100%)}
+.ticks.intro span:first-child::before{left:0}.ticks.intro span:last-child::before{left:100%}
+.intro[aria-hidden=true],.result[aria-hidden=true]{visibility:hidden}
+
+.rows,.dirs{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 4.6em;column-gap:12px;align-items:center}
+.dirs{margin-bottom:4px}.dl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink2)}
+.vh{font-size:13px;color:var(--ink2);text-align:right}
+.row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;cursor:default}.row>div{padding:4px 0}
+.lab{font-size:14px;line-height:1.3;text-align:right}
+.pl{position:relative;height:36px}
+.env{position:absolute;top:15px;height:6px;border-radius:3px;background:var(--soft)}
+.dot{position:absolute;top:11px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2.5px var(--surface)}
+.row.dn{--c:var(--red);--soft:color-mix(in srgb,var(--red) 34%,transparent)}.row.up{--c:var(--violet);--soft:color-mix(in srgb,var(--violet) 34%,transparent)}
+.val{font:700 16px/1 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+.val::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c);vertical-align:middle}
+.individual .row:nth-child(odd){background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.individual .gridline{left:var(--initial);background:var(--grid)}
+.individual :is(.env,.dot,.val,.vh,.dl,.key){visibility:hidden}
+.scores{position:absolute;inset:0;overflow:clip;overflow-clip-margin:3px}
+.trail{position:absolute;height:2px;transform:translateY(-50%);background:var(--c)}
+.trail::after{content:"";position:absolute;right:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.trail.left::after{left:-3px}
+.scores-title{grid-area:1/1;display:none;color:var(--ink2);font-size:13px;align-self:center}
+.individual .scores-title{display:block}
+#fig-3 .bar{position:relative}
+#fig-3 .scores-title{position:absolute;left:0;top:0;max-width:70%}
+.sw.kd{width:12px;height:12px;border-radius:50%}.sw.kd.dn{background:var(--red)}.sw.kd.up{background:var(--violet)}
+.sw.ke{width:22px;height:6px;border-radius:3px;background:var(--axis)}
+.row:hover>div,.row:focus>div{background-color:color-mix(in srgb,var(--ink) 5%,transparent)}
+.row:focus .lab{text-decoration:underline}
+.axis{display:contents}.axis>div{padding:0}
+.ticks{position:relative;height:20px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;top:2px;transform:translateX(-50%)}
+.axt{grid-column:2;margin:2px 0 0;font-size:13px;color:var(--ink2);text-align:center}
+.ref{margin:18px 0 0;font-size:15px;color:var(--ink2);padding:2px 0 2px 14px;border-left:4px solid var(--amber);max-width:70ch}
+.ref b{color:var(--ink);font-weight:700}
+@media (max-width:560px){.rows,.dirs{grid-template-columns:6.8em minmax(0,1fr) 3.4em;column-gap:8px}.lab{font-size:13px}.dl{font-size:13px}.lg,.ticks .minor{display:none}}
+.lab{overflow-wrap:anywhere}
+@media(max-width:420px){
+ .rows,.dirs,.hd{grid-template-columns:minmax(0,1fr) 4em;column-gap:10px}
+ .row .lab{grid-column:1/-1;text-align:left;padding:6px 0 0}
+ .lab .badge{display:inline-block;margin-left:4px}
+ .dirs>div:first-child,.hd>div:first-child,.axis>div:first-child{display:none}
+ .axt{grid-column:1/-1}
+}
+
+</style></head><body>
+<main class="wrap"><figure class="plate" id="fig-3">
+<p class="kicker">Figure 2</p>
+<h1 class="ftitle">Average change in leaderboard scores after flipping flagged outcomes</h1>
+<p class="lede">Flipping the outcomes that issues with real-run evidence point to raises OSWorld scores by +9.7 percentage points on average and lowers τ²-bench telecom (−5.0), MCPMark-Verified (−3.3) and SWE-bench Pro (−1.6). On the other four leaderboards the average absolute change is at most 1.4 points.</p>
+<div class="bar"><span class="scores-title">Score · lower to higher →</span><ul class="key"><li><span class="sw kd dn"></span>Average change (Δ): corrected scores lower</li><li><span class="sw kd up"></span>corrected scores higher</li><li><span class="sw ke"></span>± average absolute change (|Δ|)</li></ul><span class="grow"></span></div>
+<div id="fig-3-chart"><div class="guide" role="group" aria-label="Figure steps"><div class="transport"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="back" aria-label="Step back" title="Step back">◀</button><button type="button" class="next" aria-label="Step forward" title="Step forward">▶</button><button type="button" class="again">Replay</button><div class="points"><button type="button" aria-label="Each dot shows a configuration’s reported score." title="Each dot shows a configuration’s reported score."></button><button type="button" aria-label="Flip the flagged outcomes and follow each score." title="Flip the flagged outcomes and follow each score."></button><button type="button" aria-label="The dot shows the average change on each leaderboard." title="The dot shows the average change on each leaderboard."></button><button type="button" aria-label="At the bar’s end, every configuration moved the same way." title="At the bar’s end, every configuration moved the same way."></button></div></div><div class="narration" aria-live="polite" aria-atomic="true"><span>Each dot shows a configuration’s reported score.</span><span>Flip the flagged outcomes and follow each score.</span><span>The dot shows the average change on each leaderboard.</span><span>At the bar’s end, every configuration moved the same way.</span></div></div><div class="dirs"><div></div><div class="dl"><span>← <i class="lg">corrected scores </i>lower</span><span><i class="lg">corrected scores </i>higher →</span></div><div class="vh">Avg Δ, pp</div></div><div class="rows" role="list" aria-label="Average score change per leaderboard"><div class="row up" role="listitem" tabindex="0" data-i="0" aria-label="OSWorld: average change +9.7 percentage points, average absolute change 9.7, 7 of 7 configurations up, 0 down"><div class="lab">OSWorld</div><div class="pl"><span class="env" style="left:5.87%;width:88.26%"></span><span class="dot" style="left:94.13%"></span></div><div class="val">+9.7</div></div><div class="row up" role="listitem" tabindex="0" data-i="1" aria-label="Toolathlon-Verified: average change +0.7 percentage points, average absolute change 1.4, 9 of 12 configurations up, 2 down"><div class="lab">Toolathlon-Verified</div><div class="pl"><span class="env" style="left:43.86%;width:12.28%"></span><span class="dot" style="left:52.97%"></span></div><div class="val">+0.7</div></div><div class="row dn" role="listitem" tabindex="0" data-i="2" aria-label="Terminal-Bench Science: average change −0.1 percentage points, average absolute change 0.4, 3 of 12 configurations up, 3 down"><div class="lab">Terminal-Bench Science</div><div class="pl"><span class="env" style="left:48.33%;width:3.34%"></span><span class="dot" style="left:49.76%"></span></div><div class="val">−0.1</div></div><div class="row dn" role="listitem" tabindex="0" data-i="3" aria-label="DeepSWE: average change −0.2 percentage points, average absolute change 0.3, 11 of 70 configurations up, 35 down"><div class="lab">DeepSWE</div><div class="pl"><span class="env" style="left:48.71%;width:2.58%"></span><span class="dot" style="left:49.21%"></span></div><div class="val">−0.2</div></div><div class="row dn" role="listitem" tabindex="0" data-i="4" aria-label="τ²-bench banking: average change −0.6 percentage points, average absolute change 1.2, 4 of 13 configurations up, 6 down"><div class="lab">τ²-bench banking</div><div class="pl"><span class="env" style="left:44.33%;width:11.34%"></span><span class="dot" style="left:47.13%"></span></div><div class="val">−0.6</div></div><div class="row dn" role="listitem" tabindex="0" data-i="5" aria-label="SWE-bench Pro (v1): average change −1.6 percentage points, average absolute change 1.9, 3 of 12 configurations up, 6 down"><div class="lab">SWE-bench Pro (v1)</div><div class="pl"><span class="env" style="left:41.47%;width:17.06%"></span><span class="dot" style="left:42.65%"></span></div><div class="val">−1.6</div></div><div class="row dn" role="listitem" tabindex="0" data-i="6" aria-label="MCPMark-Verified: average change −3.3 percentage points, average absolute change 4.0, 1 of 6 configurations up, 5 down"><div class="lab">MCPMark-Verified</div><div class="pl"><span class="env" style="left:31.85%;width:36.30%"></span><span class="dot" style="left:35.01%"></span></div><div class="val">−3.3</div></div><div class="row dn" role="listitem" tabindex="0" data-i="7" aria-label="τ²-bench telecom: average change −5.0 percentage points, average absolute change 5.0, 0 of 4 configurations up, 4 down"><div class="lab">τ²-bench telecom</div><div class="pl"><span class="env" style="left:27.43%;width:45.14%"></span><span class="dot" style="left:27.44%"></span></div><div class="val">−5.0</div></div><div class="axis"><div></div><div class="scale-stack"><div class="ticks intro" aria-hidden="true"><span style="left:0%">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div><div class="ticks result"><span style="left:4.55%">−10</span><span class=minor style="left:27.27%">−5</span><span style="left:50.00%">0</span><span class=minor style="left:72.73%">+5</span><span style="left:95.45%">+10</span></div></div><div></div></div><p class="axt"><span class="intro" aria-hidden="true">Score, % of tasks passed</span><span class="result">Change in score, percentage points of tasks passed</span></p></div><p class="ref"><b>For scale.</b> The maintainers' own re-grade in Terminal-Bench 4.1 changed the outcome of 63 of 5,933 matched runs; the average absolute score change was 0.6 percentage points and the ranking did not change (τ<sub>b</sub> = 1.000).</p></div>
+<div id="fig-3-table" class="scroll" role="region" tabindex="0" hidden><table class='t'><thead><tr><th>Leaderboard</th><th class='n'>Average Δ (pp)</th><th class='n'>Average |Δ| (pp)</th><th class='n'>Configurations (up / down / no change)</th><th class='n'>Flipped runs</th><th class='n'>Audited tasks</th></tr></thead><tbody><tr><td>OSWorld</td><td class='n'>+9.7</td><td class='n'>9.7</td><td class='n'>7 (7 / 0 / 0)</td><td class='n'>71</td><td class='n'>81</td></tr><tr><td>Toolathlon-Verified</td><td class='n'>+0.7</td><td class='n'>1.4</td><td class='n'>12 (9 / 2 / 1)</td><td class='n'>73</td><td class='n'>81</td></tr><tr><td>Terminal-Bench Science</td><td class='n'>−0.1</td><td class='n'>0.4</td><td class='n'>12 (3 / 3 / 6)</td><td class='n'>9</td><td class='n'>53</td></tr><tr><td>DeepSWE</td><td class='n'>−0.2</td><td class='n'>0.3</td><td class='n'>70 (11 / 35 / 24)</td><td class='n'>129</td><td class='n'>85</td></tr><tr><td>τ²-bench banking</td><td class='n'>−0.6</td><td class='n'>1.2</td><td class='n'>13 (4 / 6 / 3)</td><td class='n'>114</td><td class='n'>84</td></tr><tr><td>SWE-bench Pro (v1)</td><td class='n'>−1.6</td><td class='n'>1.9</td><td class='n'>12 (3 / 6 / 3)</td><td class='n'>191</td><td class='n'>200</td></tr><tr><td>MCPMark-Verified</td><td class='n'>−3.3</td><td class='n'>4.0</td><td class='n'>6 (1 / 5 / 0)</td><td class='n'>67</td><td class='n'>96</td></tr><tr><td>τ²-bench telecom</td><td class='n'>−5.0</td><td class='n'>5.0</td><td class='n'>4 (0 / 4 / 0)</td><td class='n'>86</td><td class='n'>73</td></tr></tbody></table></div>
+<figcaption class="cap"><p><b>Setting:</b> eight leaderboards from the benchmarks audited with agent runs; audited tasks only.</p><details><summary>Setting</summary><p>For each configuration (a model with its agent setup) we flip the pass/fail outcome of every run that a judge-upheld issue with real-run evidence names, when the issue's direction matches the recorded outcome, and take Δ = corrected score − original score, in percentage points of tasks passed. The dot is the average Δ over the leaderboard's configurations; the bar spans ± the average |Δ|, so a dot at the end of its bar means every configuration moved the same way. Upper-bound version: every judge-upheld issue counts as real (in the blind check, 89% of upheld issues with real-run evidence were agreed). Flips cover only the runs in our audit materials. The answer-readable class (reference fix recoverable from git history) is excluded. τ²-bench airline (one configuration) and single models are not shown.</p></details></figcaption>
+</figure></main>
+<script type="application/json" id="figdata">{"rows": [{"key": "OSWorld", "name": "OSWorld", "mean": 9.708571428571428, "mabs": 9.708994708994709, "mean_s": "+9.7", "mabs_s": "9.7", "n_cfg": 7, "up": 7, "down": 0, "flat": 0, "trials": 71, "tasks": 81}, {"key": "ToolV", "name": "Toolathlon-Verified", "mean": 0.6533333333333333, "mabs": 1.3504225920716788, "mean_s": "+0.7", "mabs_s": "1.4", "n_cfg": 12, "up": 9, "down": 2, "flat": 1, "trials": 73, "tasks": 81}, {"key": "TBSci", "name": "Terminal-Bench Science", "mean": -0.0525, "mabs": 0.36687631027253664, "mean_s": "−0.1", "mabs_s": "0.4", "n_cfg": 12, "up": 3, "down": 3, "flat": 6, "trials": 9, "tasks": 53}, {"key": "DeepSWE", "name": "DeepSWE", "mean": -0.17457142857142857, "mabs": 0.2843137254901961, "mean_s": "−0.2", "mabs_s": "0.3", "n_cfg": 70, "up": 11, "down": 35, "flat": 24, "trials": 129, "tasks": 85}, {"key": "tau2-banking_knowledge", "name": "τ²-bench banking", "mean": -0.6307692307692307, "mabs": 1.2472216538481598, "mean_s": "−0.6", "mabs_s": "1.2", "n_cfg": 13, "up": 4, "down": 6, "flat": 3, "trials": 114, "tasks": 84}, {"key": "SWEPro", "name": "SWE-bench Pro (v1)", "mean": -1.6175, "mabs": 1.8764551772455857, "mean_s": "−1.6", "mabs_s": "1.9", "n_cfg": 12, "up": 3, "down": 6, "flat": 3, "trials": 191, "tasks": 200}, {"key": "MCPMarkV", "name": "MCPMark-Verified", "mean": -3.298333333333333, "mabs": 3.9930555555555545, "mean_s": "−3.3", "mabs_s": "4.0", "n_cfg": 6, "up": 1, "down": 5, "flat": 0, "trials": 67, "tasks": 96}, {"key": "tau2-telecom", "name": "τ²-bench telecom", "mean": -4.9625, "mabs": 4.965753424657534, "mean_s": "−5.0", "mabs_s": "5.0", "n_cfg": 4, "up": 0, "down": 4, "flat": 0, "trials": 86, "tasks": 73}], "tb41_reference": {"flips": 63, "runs": 5933, "tau": "1.000", "mabs": "0.6", "configs": 18, "tasks": 66}, "domain": [-11, 11], "scores": [[[0.0247, 0.0988], [0.1111, 0.284], [0.037, 0.1605], [0.0741, 0.2222], [0.1111, 0.1728], [0.1625, 0.2125], [0.0, 0.0494]], [[0.7016, 0.6893], [0.7857, 0.7857], [0.7257, 0.6962], [0.6584, 0.6605], [0.6564, 0.6728], [0.65, 0.6708], [0.5062, 0.5185], [0.5083, 0.5167], [0.6097, 0.6245], [0.5082, 0.5288], [0.4815, 0.4979], [0.7063, 0.7146]], [[0.1384, 0.1447], [0.0692, 0.0692], [0.0755, 0.0755], [0.0566, 0.0503], [0.195, 0.1887], [0.5597, 0.5472], [0.0189, 0.0189], [0.2013, 0.2075], [0.0566, 0.0566], [0.5912, 0.5912], [0.0629, 0.0629], [0.1195, 0.1258]], [[0.6284, 0.6255], [0.5255, 0.5225], [0.6176, 0.6147], [0.5951, 0.5843], [0.6294, 0.6265], [0.4353, 0.4265], [0.3431, 0.3402], [0.5, 0.5], [0.4206, 0.4206], [0.4745, 0.4657], [0.6608, 0.6549], [0.5118, 0.5147], [0.6961, 0.6931], [0.6167, 0.6078], [0.6833, 0.6804], [0.2618, 0.2588], [0.4265, 0.4235], [0.25, 0.25], [0.4755, 0.4784], [0.3235, 0.3265], [0.4275, 0.4216], [0.4765, 0.4706], [0.5735, 0.5735], [0.1059, 0.1029], [0.3, 0.3029], [0.3882, 0.3882], [0.6118, 0.6118], [0.5088, 0.5147], [0.5941, 0.5941], [0.6853, 0.6853], [0.6706, 0.6706], [0.3088, 0.3059], [0.3696, 0.3637], [0.5686, 0.5657], [0.6382, 0.6412], [0.4471, 0.4529], [0.5588, 0.5588], [0.2118, 0.2118], [0.4794, 0.4794], [0.5971, 0.5941], [0.3882, 0.3824], [0.0147, 0.0147], [0.6294, 0.6265], [0.0824, 0.0824], [0.5029, 0.5029], [0.6216, 0.6186], [0.3794, 0.3794], [0.6618, 0.6647], [0.5412, 0.5382], [0.6412, 0.6353], [0.4912, 0.4882], [0.2127, 0.2069], [0.6471, 0.65], [0.2794, 0.2765], [0.5147, 0.5147], [0.6765, 0.6765], [0.6176, 0.6176], [0.6794, 0.6794], [0.6794, 0.6794], [0.6824, 0.6824], [0.4618, 0.4647], [0.5971, 0.5912], [0.3353, 0.3324], [0.6294, 0.6294], [0.6186, 0.6127], [0.2676, 0.2618], [0.6127, 0.6069], [0.4794, 0.4824], [0.4824, 0.4794], [0.4853, 0.4853]], [[0.3701, 0.3864], [0.3244, 0.3214], [0.3155, 0.3185], [0.4226, 0.4375], [0.6905, 0.6071], [0.2589, 0.2589], [0.3095, 0.3155], [0.371, 0.3651], [0.4016, 0.3956], [0.4048, 0.4048], [0.1786, 0.1696], [0.2887, 0.2887], [0.4881, 0.4732]], [[0.3636, 0.3232], [0.3604, 0.2843], [0.1713, 0.1492], [0.1515, 0.1515], [0.1558, 0.1608], [0.0484, 0.0538], [0.2764, 0.2312], [0.2732, 0.2732], [0.2256, 0.2308], [0.2062, 0.1959], [0.1257, 0.1257], [0.2268, 0.2113]], [[0.8229, 0.8125], [0.625, 0.5417], [0.9062, 0.8646], [0.9062, 0.9271], [0.7604, 0.7396], [0.9479, 0.8854]], [[0.8938, 0.8253], [0.7877, 0.7397], [0.4795, 0.4589], [0.8527, 0.7911]]]}</script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const embedded=self!==top, motion=matchMedia('(prefers-reduced-motion: reduce)'),printMedia=matchMedia('print');
+let REDUCE=motion.matches;
+motion.addEventListener('change',()=>{REDUCE=motion.matches});
+const scrollTable=$('.scroll');
+if(scrollTable){
+ const labels=$$('caption,.tcap',scrollTable);
+ if(!labels.length)labels.push($('.ftitle'));
+ scrollTable.setAttribute('aria-labelledby',labels.map((label,i)=>label.id||='table-title-'+i).join(' '));
+}
+// Only a natural end can arm a replay. A pause outside the reading band
+// preserves an unfinished clock, even after a long absence.
+function playback(start,pause,finish){
+ let mode='auto',edgeSince=null,claimed=false;
+ // A reader can press Play or Replay before reaching the automatic band.
+ // Tell the article so it can pause this run even if it never sent "play".
+ function playing(on){
+  if(!embedded||mode!=='manual'||claimed===on)return;
+  claimed=on;
+  parent.postMessage({type:'figure-manual-play',running:on},'*');
+ }
+ function control(action){
+  if(action==='finish'){finish();return}
+  if(action==='manual'){mode='manual';pause();return}
+  if(document.hidden||REDUCE||printMedia.matches)action='pause';
+  if(action==='play'){
+   if(mode==='held'&&edgeSince!==null&&performance.now()-edgeSince>=400)mode='replay';
+   edgeSince=null;
+   if(mode==='replay'){mode='auto';start(true)}
+   else if(mode==='auto')start(false);
+   return;
+  }
+  pause();
+  if(mode!=='held')return;
+  if(action==='away')mode='replay';
+  if(action==='edge')edgeSince??=performance.now();
+  else edgeSince=null;
+ }
+ return {control,playing,manual(){mode='manual'},complete(){if(mode==='auto')mode='held'}};
+}
+// Standalone pages use their own viewport, with no sticky bar. As in the
+// article, only the qualifying stage nearest the centre gets the play slot.
+function schedule(players){
+ let nearest=null,distance=Infinity;
+ for(const p of players){
+  const r=p.stage()?.getBoundingClientRect();
+  if(!r?.height){p.control('away');continue}
+  const visible=Math.min(r.bottom,innerHeight)-Math.max(0,r.top);
+  const delta=Math.abs((r.top+r.bottom-innerHeight)/2);
+  if(visible<r.height*.1)p.control('away');
+  else if(visible<(r.height>innerHeight?innerHeight*.5:r.height*.6)||delta>innerHeight*.3)p.control('edge');
+  else if(delta<distance){
+   nearest?.control('pause');nearest=p;distance=delta;
+  }else p.control('pause');
+ }
+ nearest?.control('play');
+}
+function coordinateStage(players){
+ function control(action){
+  for(const p of players)p.control(action==='play'&&!p.stage()?'pause':action);
+ }
+ const finish=()=>control('finish');
+ addEventListener('beforeprint',finish);
+ for(const media of [motion,printMedia])media.addEventListener('change',()=>{if(media.matches)finish()});
+ if(REDUCE||printMedia.matches)finish();
+ if(!embedded){
+  const update=()=>schedule(players);
+  new ResizeObserver(update).observe(document.body);
+  for(const event of ['scroll','resize'])addEventListener(event,update,{passive:true});
+  document.addEventListener('toggle',update,true);
+  document.addEventListener('visibilitychange',update);
+  update();
+  return;
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)control('pause')});
+ // File URLs can have opaque origins, so measure inside the child.
+ function report(){
+  const r=players.find(p=>p.stage())?.stage().getBoundingClientRect();
+  parent.postMessage({type:'figure-stage',height:Math.ceil(document.body.getBoundingClientRect().height),
+   top:r?.top||0,bottom:r?.bottom||0},'*');
+ }
+ let opener;
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(!a)return;
+  const href=a.getAttribute('href');
+  if(/case_viewer\/index\.html|case_panels\.html#/.test(href)){
+   e.preventDefault();opener=a;
+   parent.postMessage({type:'figure-case',id:href.split('#')[1]||''},'*');
+  }else if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
+ });
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='figure-command')return;
+  const action=e.data.action;
+  if(action==='measure')report();
+  else if(action==='focus')opener?.focus({preventScroll:true});
+  else control(action);
+ });
+ new ResizeObserver(report).observe(document.body);
+ addEventListener('resize',report);
+ document.addEventListener('toggle',report,true);
+ report();
+}
+
+const D=JSON.parse(document.getElementById('figdata').textContent);
+function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const TIP=h('div','tip');TIP.id='figure-tip';TIP.hidden=true;TIP.setAttribute('role','tooltip');document.body.appendChild(TIP);
+function placeTip(x,y){const r=TIP.getBoundingClientRect();
+ let L=x+14,T=y+14;if(L+r.width>innerWidth-8)L=Math.max(8,x-r.width-14);if(T+r.height>innerHeight-8)T=Math.max(8,y-r.height-14);
+ TIP.style.left=L+'px';TIP.style.top=T+'px'}
+let tipAnchor;
+function showTip(content,x,y){if(typeof content==='string')TIP.innerHTML=content;else TIP.replaceChildren(content);
+ TIP.hidden=false;TIP.classList.add('on');placeTip(x,y)}
+function tipOff(){if(tipAnchor)tipAnchor.removeAttribute('aria-describedby');tipAnchor=null;TIP.hidden=true;TIP.classList.remove('on')}
+function placeFocusTip(){const b=tipAnchor.getBoundingClientRect();
+ if(b.bottom<0||b.top>innerHeight){tipOff();return}
+ placeTip(b.left+Math.min(b.width,200),b.top+b.height/2)}
+function bindTip(node,fn){
+ node.addEventListener('pointermove',e=>{if(tipAnchor&&tipAnchor!==node)tipOff();showTip(fn(),e.clientX,e.clientY)});
+ node.addEventListener('pointerleave',()=>{if(!tipAnchor)tipOff()});
+ node.addEventListener('focus',()=>{tipAnchor=node;showTip(fn(),0,0);node.setAttribute('aria-describedby',TIP.id);placeFocusTip()});
+ node.addEventListener('blur',tipOff)}
+addEventListener('keydown',e=>{if(e.key==='Escape')tipOff()});
+addEventListener('scroll',()=>{if(tipAnchor)placeFocusTip();else tipOff()},{passive:true});
+for(const g of $$('.seg.views')){const bs=$$('button',g);for(const b of bs)b.addEventListener('click',()=>{
+ for(const o of bs){o.setAttribute('aria-pressed',String(o===b));const v=document.getElementById(o.dataset.view);if(v)v.hidden=o!==b}
+ tipOff();dispatchEvent(new Event('resize'))})}
+
+
+// A single clock controls all motion. Each renderer can seek directly to
+// any frame, including the completed step for manual navigation and print.
+const unit=x=>Math.max(0,Math.min(1,x));
+function land(node,t){
+ node.style.opacity=unit(t*3);
+ node.style.transform='rotate('+(-7-7*(1-t))+'deg) scale('+(1+.6*(1-t)**3-.06*Math.sin(Math.PI*t))+')';
+}
+// Roll the verified glyphs into place. No intermediate, unverified readouts.
+function counter(node){
+ const digits=[...node.textContent].map(c=>h('span',null,c));
+ node.replaceChildren(...digits);
+ for(const d of digits)d.style.display='inline-block';
+ return t=>digits.forEach((d,i)=>{
+  const p=unit(t*2-i/Math.max(1,digits.length-1));
+  d.style.transform='translateY('+((1-p)*65)+'%)';d.style.opacity=p;
+ });
+}
+function stepper(durations,draw,finalStage=null){
+ const guide=$('.guide'),play=$('.play',guide),back=$('.back',guide),next=$('.next',guide);
+ const dots=$$('.points button',guide),captions=$$('.narration span',guide),last=dots.length-1;
+ if(durations.length!==dots.length)throw Error('Missing step caption');
+ let i=0,elapsed=0,frame=null,previous=0,active=-1;
+ // A tall figure may have a separate conclusion below the fold. Keep Pause
+ // available while waiting for it, without running a second clock.
+ let waiting=false,inSight=true;
+ function queue(){
+  waiting=i===last&&!inSight;
+  frame=waiting?null:requestAnimationFrame(tick);
+ }
+ function paint(){
+  guide.classList.toggle('finished',i===last&&elapsed>=durations[last]);
+  if(active!==i){
+   active=i;tipOff();back.disabled=i===0;next.disabled=i===last;
+   dots.forEach((b,j)=>{b.setAttribute('aria-current',i===j?'step':'false');captions[j].classList.toggle('current',i===j)});
+  }
+  draw(i,unit(elapsed/durations[i]));
+ }
+ function pause(){
+  if(frame===null&&!waiting)return;
+  policy.playing(false);
+  waiting=false;
+  if(frame!==null)cancelAnimationFrame(frame);frame=null;
+  play.textContent='Play';play.setAttribute('aria-pressed','false');
+ }
+ function seek(j){
+  if(j<0||j>last)return;
+  policy.manual();pause();i=j;elapsed=durations[i];paint();
+ }
+ function tick(now){
+  elapsed+=Math.max(0,now-previous);previous=now;
+  // Carry over late frames without changing the beat lengths.
+  while(i<last&&elapsed>=durations[i]){
+   elapsed-=durations[i];i++;
+   if(i===last&&!inSight)elapsed=0;
+  }
+  if(i===last&&elapsed>=durations[last]){
+   pause();elapsed=durations[last];paint();policy.complete();return;
+  }
+  paint();queue();
+ }
+ function run(restart){
+  pause();
+  if(REDUCE||printMedia.matches||document.hidden)return;
+  if(restart||elapsed>=durations[i]){i=restart||i===last?0:i+1;elapsed=0}
+  policy.playing(true);
+  play.textContent='Pause';play.setAttribute('aria-pressed','true');
+  paint();previous=performance.now();queue();
+ }
+ const finish=()=>seek(last);
+ const policy=playback(restart=>{if(frame===null&&!waiting)run(restart)},pause,finish);
+ play.onclick=()=>{
+  policy.manual();
+  if(waiting||frame!==null)pause();else run(i===last&&elapsed>=durations[last]);
+ };
+ back.onclick=()=>seek(i-1);next.onclick=()=>seek(i+1);
+ $('.again',guide).onclick=()=>{policy.manual();run(true)};
+ dots.forEach((b,j)=>b.onclick=()=>seek(j));
+ for(const b of $$('.views button'))b.addEventListener('click',()=>{
+  if(b.dataset.view.endsWith('-table'))finish();else policy.control('manual');
+ });
+ paint();
+ coordinateStage([{stage:()=>$('#stage')||guide.parentElement,control:policy.control}]);
+ if(finalStage&&'IntersectionObserver'in window){
+  inSight=false;
+  new IntersectionObserver(entries=>{
+   const entry=entries.at(-1);
+   inSight=entry.intersectionRatio>=.5;
+   if(!inSight&&i===last&&frame!==null){cancelAnimationFrame(frame);queue()}
+   if(waiting&&inSight){previous=performance.now();queue()}
+  },{threshold:.5}).observe(finalStage);
+ }
+ return {seek,finish,pause,paint};
+}
+
+
+const el=h;
+function tipRow(v,l){const r=h('div','tr');r.append(h('strong',null,v),h('span',null,l));return r}
+function bindTips(sel,build){for(const node of $$(sel))bindTip(node,()=>build(node))}
+// Both titles occupy the same grid cell so the longer one reserves its height.
+function rowAxis(){
+ const layers=['intro','result'].map(cls=>$$('.scale-stack .'+cls+',.axt .'+cls));
+ return mix=>{
+  layers.forEach((nodes,i)=>{
+   // Fade through the midpoint so the two sets of units never overlap.
+   const alpha=unit((i?mix:1-mix)*2-1);
+   for(const node of nodes){
+    node.style.opacity=alpha;node.setAttribute('aria-hidden',String(!alpha));
+   }
+  });
+ };
+}
+
+const plate=$('#fig-3'),axis=rowAxis();
+const tickPairs=$$('.ticks.result span').map((tick,i)=>({
+ from:$$('.ticks.intro span')[i].style.left,to:tick.style.left
+}));
+const boards=$$('.row').map((row,i)=>{
+ tickPairs.forEach(({from,to})=>{
+  const line=h('i','gridline');
+  line.style.setProperty('--initial',from);line.style.setProperty('--end',to);
+  if(parseFloat(to)===50)line.classList.add('zero');
+  $('.pl',row).prepend(line);
+ });
+ const scores=h('div','scores');scores.setAttribute('aria-hidden','true');$('.pl',row).append(scores);
+ // Neighbouring scores use different lanes. Both endpoints share the same y.
+ const ordered=[...D.scores[i]].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const trails=ordered.map(([a,b],j)=>{
+  const mark=h('i','trail'+(b<a?' left':''));
+  mark.style.top=[50,30,70][j%3]+'%';scores.append(mark);
+  return {a,b,mark};
+ });
+ return {row,scores,trails,bar:$('.env',row),dot:$('.dot',row),val:$('.val',row)};
+});
+const beats=[1800,2300,2100,850];
+stepper(beats,(step,t)=>{
+ const ms=step<2?0:step===2?t*beats[2]:beats[2],delta=ms>=250;
+ plate.classList.toggle('individual',!delta);
+ axis(delta?1:0);
+ boards.forEach(({row,scores,trails,bar,dot,val},i)=>{
+  const x=D.rows[i],p=unit(t*1.65-i*.045);
+  scores.style.opacity=1-unit(ms/250);
+  if(!delta){
+   const k=step===2?1:step?p*p*(3-2*p):0;
+   for(const {a,b,mark} of trails){
+    const end=a+(b-a)*k;
+    mark.style.left=100*Math.min(a,end)+'%';mark.style.width=100*Math.abs(a-end)+'%';
+    mark.style.setProperty('--c',!step||a===b?'var(--ink)':b<a?'var(--red)':'var(--violet)');
+    mark.style.opacity=step?1:unit(p*3);
+   }
+  }
+  // Hold the new zero line alone before growing both halves from the centre.
+  const age=ms-600-i*45,extent=unit(age/450),point=unit((age-150)/300);
+  bar.style.transform='scaleX('+extent+')';
+  dot.style.opacity=unit(point*3);
+  dot.style.left=(50+50*x.mean*point/D.domain[1])+'%';
+  val.style.opacity=unit((age-450)/180);
+
+  const same=Math.max(x.up,x.down)===x.n_cfg;
+  row.style.background=step===3&&same?'color-mix(in srgb,var(--c) '+(14*(1-t))+'%,transparent)':'';
+ });
+});
+bindTips('.row',m=>{const x=D.rows[+m.dataset.i],f=document.createDocumentFragment();
+ f.append(el('div','tn',x.name));
+ f.append(tipRow(x.mean_s,'average change in score (Δ)'));
+ f.append(tipRow(x.mabs_s,'average absolute change (|Δ|)'));
+ f.append(tipRow(`${x.up} up / ${x.down} down / ${x.flat} unchanged`,`of ${x.n_cfg} configurations`));
+ f.append(tipRow(String(x.trials),'runs flipped'));
+ f.append(tipRow(String(x.tasks),'audited tasks (denominator of each score)'));
+ f.append(el('div','def','Δ = corrected − original score per configuration, averaged over configurations. Flip variant, upper bound, answer-readable class excluded.'));
+ return f});
+
+}</script>
+</body></html>
