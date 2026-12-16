@@ -19,9 +19,10 @@ short_title: TraceGym
 abstract: Terminal agents repeat the same kinds of mistakes across tasks. TraceGym turns these failures into executable training environments that put the agent back in the situation where it erred, using the task's existing verifier as the only reward. It produces 225 environments and lifts Qwen3.6-27B on Terminal-Bench 2.1 from 48.8% to 56.2%.
 links:
   arXiv: https://arxiv.org/abs/2612.23755
+  alphaXiv: https://www.alphaxiv.org/abs/2612.23755
+  GitHub: https://github.com/OpenLAIR/TraceGym
   PDF: "/files/TraceGym.pdf"
   Project: "/tracegym/"
-  GitHub: https://github.com/OpenLAIR/TraceGym
 list_order: 0
 catalog: true
 permalink: "/publication/tracegym/"
