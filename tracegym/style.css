@@ -249,7 +249,6 @@ sup { font-size: .72em; color: var(--mint); margin-left: .14em; line-height: 0; 
   background: var(--mid);
   color: var(--paper);
 }
-.btn:disabled { background: #17395d; color: #c9ddf1; white-space: nowrap; }
 .btn:not(:disabled):hover { color: var(--navy); background: var(--paper); }
 .btn.primary { color: var(--navy); background: var(--mint); }
 .btn.primary:hover { background: var(--paper); }
@@ -494,10 +493,10 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
 @media (max-width: 490px) {
   .actions {
     display: grid;
-    grid-template-columns: minmax(44px, 1fr) minmax(46px, 1.1fr) minmax(max-content, 2.7fr) minmax(52px, 1.3fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
-  .actions .btn { font-size: .875rem; padding-inline: 8px; gap: 4px; }
+  .actions .btn { font-size: .875rem; padding-inline: 4px; gap: 4px; }
   .authors { font-size: .94rem; column-gap: .9em; }
   .affiliations { margin-top: 9px; }
   nav .wrap { width: calc(100% - 20px); }
@@ -507,10 +506,11 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
   .toolbar span { font-size: .875rem; }
 }
 @media (max-width: 590px) {
-  .actions svg, .actions .paper-label { display: none; }
+  .actions .paper-label { display: none; }
   .actions .pdf-label { display: inline; }
 }
 @media (max-width: 374px) {
+  .actions svg { display: none; }
   .actions .btn, nav a { font-size: .8125rem; padding-inline: 4px; }
   #copy svg { display: none; }
   nav .home { display: none; }
