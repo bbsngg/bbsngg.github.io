@@ -1,17 +1,22 @@
 <!doctype html>
-<!--
-  Maintenance
-  • When the arXiv number exists, add an <a class="btn">arXiv</a> beside Paper
-    with href="https://arxiv.org/abs/<id>" using the assigned identifier.
-    Replace the contents of #bibtex with the corresponding arXiv BibTeX.
-  • Keep assets/tracegym-paper.pdf and /files/TraceGym.pdf in sync when updating the paper.
--->
+<!-- Keep both local PDF paths in sync with the version cited below. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TraceGym: Failure-Driven Environment Synthesis for Training Terminal Agents</title>
   <meta name="description" content="TraceGym is an automated pipeline that turns an agent's failures into executable training environments.">
+  <meta name="citation_title" content="TraceGym: Failure-Driven Environment Synthesis for Training Terminal Agents">
+  <meta name="citation_author" content="Song, Dingjie">
+  <meta name="citation_author" content="Dai, Yutong">
+  <meta name="citation_author" content="Mei, Kai">
+  <meta name="citation_author" content="Sun, Lichao">
+  <meta name="citation_author" content="Chen, Zeyuan">
+  <meta name="citation_author" content="Xu, Ran">
+  <meta name="citation_date" content="2026/12/15">
+  <meta name="citation_arxiv_id" content="2612.23755">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.23755">
+  <meta name="citation_doi" content="10.48550/arXiv.2612.23755">
   <link rel="canonical" href="https://bbsngg.github.io/tracegym/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="TraceGym: Failure-Driven Environment Synthesis for Training Terminal Agents">
@@ -26,8 +31,8 @@
   <meta name="twitter:image" content="https://bbsngg.github.io/tracegym/assets/social-card.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b2445">
-  <link rel="stylesheet" href="style.css?v=10">
-  <script src="script.js?v=7" defer></script>
+  <link rel="stylesheet" href="style.css?v=13">
+  <script src="script.js?v=8" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#overview">Skip to overview</a>
@@ -56,12 +61,12 @@
       <p class="subtitle">Failure-Driven Environment Synthesis for Training Terminal Agents</p>
       <div class="credits">
         <ul class="authors">
-          <li>Dingjie Song<sup>1,2*</sup></li>
-          <li>Yutong Dai<sup>1</sup></li>
-          <li>Kai Mei<sup>1,3</sup></li>
-          <li>Lichao Sun<sup>2</sup></li>
-          <li>Zeyuan Chen<sup>1</sup></li>
-          <li>Ran Xu<sup>1</sup></li>
+          <li><a href="https://bbsngg.github.io/">Dingjie Song</a><sup>1,2*</sup> <span class="internship"><span>Seeking a summer internship</span></span></li>
+          <li><a href="https://roth.rbind.io/">Yutong Dai</a><sup>1</sup></li>
+          <li><a href="https://dongyuanjushi.github.io/">Kai Mei</a><sup>1,3</sup></li>
+          <li><a href="https://lichao-sun.github.io/">Lichao Sun</a><sup>2</sup></li>
+          <li><a href="https://www.salesforce.com/blog/author/zeyuan-chen/">Zeyuan Chen</a><sup>1</sup></li>
+          <li><a href="https://www.salesforce.com/blog/author/ran-xu/">Ran Xu</a><sup>1</sup></li>
         </ul>
         <p class="affiliations">
           <span><sup>1</sup> Salesforce AI Research</span> <i aria-hidden="true">·</i>
@@ -74,9 +79,12 @@
       <div class="actions">
         <a class="btn primary" href="assets/tracegym-paper.pdf">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6m-6 4h6"/></svg>
-          Paper (PDF)
+          <span class="paper-label">Paper (PDF)</span><span class="pdf-label">PDF</span>
         </a>
-        <!-- When the arXiv number exists: add an arXiv button (https://arxiv.org/abs/<id>) and replace the BibTeX entry. -->
+        <a class="btn arxiv" href="https://arxiv.org/abs/2612.23755" title="arXiv:2612.23755">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m-1-5-8 8M9 6H5v13h13v-4"/></svg>
+          arXiv
+        </a>
         <button type="button" class="btn code-status" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
           Code coming soon
@@ -98,7 +106,6 @@
       <a href="#results">Results</a>
       <a href="#scope">Scope</a>
       <a href="#citation">Citation</a>
-      <a class="lab" href="https://bbsngg.github.io/">Dingjie Song <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
     </div>
   </nav>
 
@@ -367,7 +374,7 @@
 
       <figure class="glance" data-lens="results">
         <a class="diagram" href="assets/results_glance.webp">
-          <img width="2200" height="450" src="assets/results_glance.webp" loading="lazy"
+          <img width="2200" height="491" src="assets/results_glance.webp" loading="lazy"
                alt="Three panels. Left: 120 failed attempts of Qwen3.6-27B on 41 Terminal-Bench 2.1 tasks give 10 failure codes and 225 training environments. Middle: Terminal-Bench 2.1 success for Qwen3.6-27B: base 48.8, Tmax-27B 50.3, TraceGym 56.2; for Qwen3.5-4B: base 17.2, TraceGym 20.2. Right: attempts finished but rejected by the verifier fall from 23.0 to 14.0 percent; targeted codes (mean of 10) from 24.7 to 20.5; other codes (mean of 20) from 9.4 to 7.2.">
         </a>
         <div class="figure-tools"><a class="expand" href="assets/results_glance.webp" aria-label="Full figure for results at a glance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg> Full figure</a></div>
@@ -507,7 +514,7 @@
         <ul>
           <li>The failures that seed construction come from Terminal-Bench 2.1, so <strong>Terminal-Bench 2.1 is not a fully held-out test.</strong></li>
           <li>Controls and Tmax-27B score lower by margins within trial-to-trial variation. Their intervals are approximate and not paired by task. Which design choice drives the gain remains open, as does a direct comparison with other failure-driven methods.</li>
-          <li>The added file can affect only rollouts that read it. Across 186 environments with 8 base-model rollouts each, the agent reads the file in 28.7% [23.5, 34.1] of rollouts. Base success is 71.4% with the file and 72.2% without (−0.8 pp [−2.8, +1.3]).</li>
+          <li>The added file can affect only rollouts that read it. Across 186 environments with 8 base-model rollouts each, the agent reads the file in 28.7% of rollouts. Base success is 71.4% with the file and 72.2% without.</li>
           <li>Matching a re-diagnosed failure to the intended code checks observational consistency. It cannot establish causality.</li>
           <li>The TerminalWorld-Verified results remain inconclusive.</li>
         </ul>
@@ -523,11 +530,14 @@
           <span aria-live="polite">Copy BibTeX</span>
         </button>
       </div>
-      <pre><code id="bibtex">@misc{song2026tracegym,
-  title        = {TraceGym: Failure-Driven Environment Synthesis for Training Terminal Agents},
-  author       = {Song, Dingjie and Dai, Yutong and Mei, Kai and Sun, Lichao and Chen, Zeyuan and Xu, Ran},
-  year         = {2026},
-  howpublished = {\url{https://bbsngg.github.io/tracegym/}}
+      <pre><code id="bibtex">@misc{song2026tracegymfailuredrivenenvironmentsynthesis,
+  title = {TraceGym: Failure-Driven Environment Synthesis for Training Terminal Agents},
+  author = {Dingjie Song and Yutong Dai and Kai Mei and Lichao Sun and Zeyuan Chen and Ran Xu},
+  year = {2026},
+  eprint = {2612.23755},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2612.23755},
 }</code></pre>
     </section>
   </main>
@@ -537,9 +547,9 @@
     <div class="wrap">
       <a class="wordmark" href="#top"><img src="assets/favicon.svg" width="96" height="88" alt="">TraceGym</a>
       <div class="footer-links">
-        <a class="repo" href="https://github.com/OpenLAIR/TraceGym" title="Private repository. Sign in with a GitHub account that has access." target="_blank" rel="noopener noreferrer">
+        <a class="repo" href="https://github.com/OpenLAIR/TraceGym" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.5M15 22v-3.8c0-1.1-.4-1.7-.8-2.1 2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.4 7c.2-.8.2-2-.1-3-1.3-.4-3.3 1.2-3.3 1.2a11 11 0 0 0-6 0S7 3.6 5.7 4c-.3 1-.3 2.2-.1 3a4.7 4.7 0 0 0-1.3 3.1c0 4.7 2.8 5.7 5.5 6-.4.4-.8 1.2-.8 2.1V22"/></svg>
-          GitHub · Private
+          GitHub
         </a>
         <a href="https://openlair.github.io/">OpenLAIR <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
       </div>

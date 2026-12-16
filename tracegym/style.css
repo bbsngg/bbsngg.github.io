@@ -169,10 +169,61 @@ h1 img, .wordmark img { width: 1.03em; margin-top: -.05em; }
 }
 .authors {
   list-style: none;
-  gap: 2px 1.35em;
+  gap: 4px 1.35em;
+  align-items: baseline;
   font-weight: 520;
-  padding: 0;
+  padding: 1.35rem 0 0;
 }
+.authors li { white-space: nowrap; }
+.authors a {
+  display: inline-block;
+  min-height: 24px;
+  color: inherit;
+  text-decoration-color: #6987a6;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+.authors a:is(:hover, :focus-visible) { color: var(--mint); text-decoration-color: currentColor; }
+/* Align the flag's pin with the end of Song, just above the name. */
+.authors li:first-child { position: relative; }
+.internship {
+  position: absolute;
+  --pin: 34%;
+  left: 74%;
+  bottom: calc(100% + .58em);
+  width: max-content;
+  color: var(--navy);
+  font-size: max(.72rem, 11px);
+  font-weight: 600;
+  line-height: 1.2;
+  transform-origin: var(--pin) bottom;
+  transform: translateX(calc(-1 * var(--pin))) rotate(-1.5deg);
+}
+.internship span {
+  display: block;
+  padding: .25em 1.35em .25em .66em;
+  background: var(--mint);
+  clip-path: polygon(0 0, 100% 0, calc(100% - .64em) 50%, 100% 100%, 0 100%);
+}
+.internship::before, .internship::after {
+  content: "";
+  position: absolute;
+  left: var(--pin);
+  transform: translateX(-50%);
+  background: var(--mint);
+}
+.internship::before {
+  top: calc(100% - 1px);
+  width: 1.5px;
+  height: .7em;
+}
+.internship::after {
+  top: calc(100% + .6em - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+.pdf-label { display: none; }
 sup { font-size: .72em; color: var(--mint); margin-left: .14em; line-height: 0; }
 .affiliations, .footnote { color: var(--light); }
 .affiliations { font-size: 1rem; margin-top: 5px; }
@@ -212,19 +263,15 @@ nav a {
   color: #dfedfc;
   padding-inline: clamp(13px, 2.1vw, 32px);
   min-height: 46px;
-}
-nav a:not(.lab) {
+  flex: 1 1 auto;
   background: var(--mid);
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
   border-top-left-radius: 7px;
 }
-nav a:not(.lab):hover { background: #2c5583; }
-nav a[aria-current]:not(.lab), nav a[aria-current]:not(.lab):hover { background: var(--paper); }
-nav a:hover { color: var(--paper); }
-nav a[aria-current] { color: var(--navy); }
+nav a:hover { background: #2c5583; color: var(--paper); }
+nav a[aria-current] { color: var(--navy); background: var(--paper); }
 nav a:focus-visible { outline-offset: -4px; }
 nav a[aria-current]:focus-visible { outline-color: var(--blue); }
-nav .lab { margin-left: auto; padding: 0; color: var(--light); gap: .2em; }
 
 /* Overview and full-resolution figures */
 .overview { padding-block: clamp(22px, 2.1vw, 32px) calc(.62 * var(--space)); }
@@ -383,17 +430,26 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
   html { font-size: 90%; }
   body { font-size: clamp(1.08rem, 1.35vw, 1.125rem); }
   .masthead { padding-block: clamp(20px, 2vw, 29px) clamp(14px, 1.45vw, 21px); }
-  .credits { margin-top: 16px; }
+  .credits { margin-top: 15px; }
   .overview { padding-top: min(2.1vw, 28px); }
   .btn { padding: 10px 19px; min-height: 44px; }
   nav a { padding-inline: min(2.1vw, 29px); }
+}
+
+@media (max-width: 840px) {
+  .authors { column-gap: 1em; }
+}
+@media (max-width: 740px) {
+  .authors { display: grid; grid-template-columns: repeat(3, max-content); }
+}
+@media (max-width: 369px) {
+  .authors { grid-template-columns: repeat(2, max-content); }
 }
 
 /* Compact screens */
 @media (max-width: 990px) {
   .split { grid-template-columns: 1fr 2.25fr; gap: 24px; }
   nav a { padding-inline: 1em; }
-  nav .lab { display: none; }
   .subtitle { max-width: 35ch; font-size: 2rem; }
   .intro { align-items: start; }
   figcaption { display: block; }
@@ -403,7 +459,6 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
 @media (max-width: 800px) {
   .split { grid-template-columns: 1fr; gap: 18px; }
   .credits { margin-inline: auto; }
-  .authors { gap: 4px 1em; }
   nav .wrap { width: calc(100% - 24px); }
   nav a { flex: auto; padding-inline: .6em; }
   .intro { display: block; }
@@ -419,27 +474,30 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
   figure:not(.example) figcaption { padding-top: 0; }
   figure:not(.example) .expand { margin-top: 4px; }
 }
+@media (max-width: 720px) {
+  .btn { padding-inline: 14px; font-size: .94rem; gap: .35em; }
+  .actions { gap: 6px; }
+}
 @media (max-width: 675px) {
-  .authors { display: grid; grid-template-columns: repeat(3, auto); column-gap: 1.2em; }
   .subtitle { font-size: clamp(1.45rem, 5.6vw, 1.85rem); max-width: 31ch; }
   h1 { font-size: clamp(3.1rem, 14.8vw, 4.25rem); }
   .affiliations { font-size: .925rem; display: flex; flex-wrap: wrap; gap: 0 1em; justify-content: center; }
   .affiliations i { display: none; }
   .footnote { font-size: .8125rem; letter-spacing: -.02em; text-wrap: balance; }
   nav .home span { display: none; }
-  nav a { font-size: .9rem; padding-inline: .48em .8em; }
-  nav a:not(.lab) { clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 100%, 0 100%); }
-  .btn { padding-inline: 14px; font-size: .94rem; gap: .35em; }
-  .actions { gap: 6px; }
+  nav a { font-size: .9rem; padding-inline: .48em .8em; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 100%, 0 100%); }
   th, td { padding: .75em .5em; }
   code { font-size: .875rem; }
   .citation-head { gap: 6px; }
   #copy { min-width: 124px; }
 }
 @media (max-width: 490px) {
-  .actions { display: grid; grid-template-columns: auto 1fr auto; }
+  .actions {
+    display: grid;
+    grid-template-columns: minmax(44px, 1fr) minmax(46px, 1.1fr) minmax(max-content, 2.7fr) minmax(52px, 1.3fr);
+    gap: 4px;
+  }
   .actions .btn { font-size: .875rem; padding-inline: 8px; gap: 4px; }
-  .actions .code-status svg { display: none; }
   .authors { font-size: .94rem; column-gap: .9em; }
   .affiliations { margin-top: 9px; }
   nav .wrap { width: calc(100% - 20px); }
@@ -448,14 +506,14 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
   .toolbar { padding-left: 12px; }
   .toolbar span { font-size: .875rem; }
 }
-@media (max-width: 389px) {
-  .actions svg { display: none; }
+@media (max-width: 590px) {
+  .actions svg, .actions .paper-label { display: none; }
+  .actions .pdf-label { display: inline; }
 }
 @media (max-width: 374px) {
   .actions .btn, nav a { font-size: .8125rem; padding-inline: 4px; }
   #copy svg { display: none; }
   nav .home { display: none; }
-  .authors { grid-template-columns: repeat(2, auto); }
   #copy { min-width: auto; }
 }
 
@@ -465,7 +523,7 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
 @media (prefers-reduced-motion: no-preference) {
   a, button { transition: color .18s, background-color .18s, transform .18s var(--ease); }
   .btn:not(:disabled):active, .pager button:active, .toolbar button:active { transform: scale(.96); }
-  nav a:not(.lab):hover { transform: translateY(-2px); }
+  nav a:hover { transform: translateY(-2px); }
   .expand:hover svg { transform: scale(1.12); }
   h1, .subtitle, .credits, .actions { animation: arrive .48s var(--ease) backwards; }
   .subtitle { animation-delay: .06s; }
@@ -732,6 +790,7 @@ dialog .lens { padding: 10px 16px; background: var(--pale); }
 @media print {
   body { font-size: 11pt; }
   nav, .btn, .text-link, .figure-tools, .skip, .walkthrough, .lens, .filters, .filter-info, footer, dialog { display: none !important; }
+  .internship { display: none; }
   .masthead, .scope, .scope h2, .scope strong, .footnote, .affiliations, .subtitle, sup, thead th {
     background: white;
     color: black;

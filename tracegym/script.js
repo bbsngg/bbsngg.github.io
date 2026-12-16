@@ -347,9 +347,9 @@ const regions = {
     ['Training pool', 1390, 0, 610, 360, '231 failures match the intended code. Removing 6 with missing inputs or unreachable targets leaves 225 training environments.']
   ],
   results: [
-    ['Environments', 0, 0, 827, 450, '120 failures on 41 Terminal-Bench 2.1 tasks yield 10 failure codes. The 225 training environments use tasks from a separate pool.'],
-    ['Success rates', 827, 0, 694, 450, 'Under the paper’s protocol, success rises by 7.4 pp for the 27B model and 3.0 pp for the 4B model. Terminal-Bench 2.1 also supplied the original failures.'],
-    ['Errors', 1521, 0, 679, 450, 'Across trials 1–2, finished attempts rejected by the verifier drop from 23.0% to 14.0%. Targeted codes fall more on average, but the gap is within noise.']
+    ['Environments', 0, 0, 827, 491, '120 failures on 41 Terminal-Bench 2.1 tasks yield 10 failure codes. The 225 training environments use tasks from a separate pool.'],
+    ['Success rates', 827, 0, 694, 491, 'Under the paper’s protocol, success rises by 7.4 pp for the 27B model and 3.0 pp for the 4B model. Terminal-Bench 2.1 also supplied the original failures.'],
+    ['Errors', 1521, 0, 679, 491, 'Across trials 1–2, finished attempts rejected by the verifier drop from 23.0% to 14.0%. Targeted codes fall more on average, but the gap is within noise.']
   ]
 };
 const lens = viewer.querySelector('.lens');
