@@ -473,9 +473,12 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
   figure:not(.example) figcaption { padding-top: 0; }
   figure:not(.example) .expand { margin-top: 4px; }
 }
-@media (max-width: 720px) {
-  .btn { padding-inline: 14px; font-size: .94rem; gap: .35em; }
+@media (max-width: 760px) {
+  .actions .btn { padding-inline: 11px; font-size: .94rem; gap: .35em; }
   .actions { gap: 6px; }
+}
+@media (max-width: 720px) {
+  #copy { padding-inline: 14px; font-size: .94rem; gap: .35em; }
 }
 @media (max-width: 675px) {
   .subtitle { font-size: clamp(1.45rem, 5.6vw, 1.85rem); max-width: 31ch; }
@@ -490,13 +493,15 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
   .citation-head { gap: 6px; }
   #copy { min-width: 124px; }
 }
+@media (max-width: 590px) {
+  .actions .paper-label { display: none; }
+  .actions .pdf-label { display: inline; }
+}
+@media (max-width: 540px) {
+  .actions { gap: 4px; }
+  .actions .btn { flex: 1 0 auto; min-width: 44px; font-size: .875rem; padding-inline: 4px; gap: 4px; }
+}
 @media (max-width: 490px) {
-  .actions {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-  }
-  .actions .btn { font-size: .875rem; padding-inline: 4px; gap: 4px; }
   .authors { font-size: .94rem; column-gap: .9em; }
   .affiliations { margin-top: 9px; }
   nav .wrap { width: calc(100% - 20px); }
@@ -505,12 +510,10 @@ dialog::backdrop { background: rgb(6 22 42 / 82%); }
   .toolbar { padding-left: 12px; }
   .toolbar span { font-size: .875rem; }
 }
-@media (max-width: 590px) {
-  .actions .paper-label { display: none; }
-  .actions .pdf-label { display: inline; }
+@media (max-width: 419px) {
+  .actions svg { display: none; }
 }
 @media (max-width: 374px) {
-  .actions svg { display: none; }
   .actions .btn, nav a { font-size: .8125rem; padding-inline: 4px; }
   #copy svg { display: none; }
   nav .home { display: none; }
